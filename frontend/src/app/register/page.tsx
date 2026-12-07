@@ -10,7 +10,7 @@ import {
 } from "@/components/game";
 import { HudHeader, StageContainer } from "@/components/layout";
 import { Button } from "@/components/ui";
-import { useHydrated } from "@/hooks";
+import { useHydrated, useReturnToHome } from "@/hooks";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type { AvatarId } from "@/types";
@@ -23,6 +23,7 @@ import {
 export default function RegisterPage() {
   const router = useRouter();
   const hydrated = useHydrated();
+  const returnToHome = useReturnToHome();
 
   const sessionId = useGameStore((state) => state.sessionId);
   const storedName = useGameStore((state) => state.playerName);
@@ -118,10 +119,7 @@ export default function RegisterPage() {
               type="button"
               variant="secondary"
               size="md"
-              onClick={() => {
-                audioService.playSfx("click");
-                router.push("/");
-              }}
+              onClick={returnToHome}
               leftIcon={<ArrowLeft size={18} aria-hidden="true" />}
             >
               Back

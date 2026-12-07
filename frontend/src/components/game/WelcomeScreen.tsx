@@ -3,17 +3,21 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  HelpCircle,
   History,
+  Info,
   MoonStar,
   Music,
   Play,
   Trophy,
   VolumeX,
 } from "lucide-react";
-import { FadeIn, MidnightClock } from "@/components/animations";
+import {
+  FadeIn,
+  MidnightClock,
+  useCinematicTransition,
+} from "@/components/animations";
 import { HudHeader, StageContainer } from "@/components/layout";
-import { Button } from "@/components/ui";
+import { HauntedButton } from "@/components/ui";
 import { LEVEL_METADATA_BY_ID } from "@/data";
 import { useHydrated } from "@/hooks";
 import { audioService } from "@/services";
@@ -24,8 +28,8 @@ import {
   hasActiveUnfinishedSession,
   hasRegisteredSession,
 } from "@/utils";
+import { CinematicWelcomeBackdrop } from "./CinematicWelcomeBackdrop";
 import { ConfirmationModal } from "./ConfirmationModal";
-import { SCHOOL_MIDNIGHT_BACKDROP_DATA_URI } from "./SchoolMidnightBackdrop";
 
 export function WelcomeScreen() {
   const router = useRouter();
@@ -45,11 +49,17 @@ export function WelcomeScreen() {
   const soundPreferences = useGameStore((state) => state.soundPreferences);
   const toggleMusic = useGameStore((state) => state.toggleMusic);
   const resetProgress = useGameStore((state) => state.resetProgress);
+  const abandonAndResetAsync = useGameStore(
+    (state) => state.abandonAndResetAsync,
+  );
 
   const [confirmNewGameOpen, setConfirmNewGameOpen] = useState(false);
+  const { direction, playTransition } = useCinematicTransition();
+  const isTransitioning = direction === "forward";
 
   // Guard persisted LocalStorage preferences behind hydration so SSR and initial render match.
   const musicEnabled = hydrated ? soundPreferences.musicEnabled : true;
+  const userReducedMotion = hydrated ? soundPreferences.reducedMotion : false;
   const hasSavedSession =
     hydrated &&
     hasRegisteredSession({
@@ -65,22 +75,32 @@ export function WelcomeScreen() {
       gameStatus,
     });
 
+  const finishEntranceTransition = useCallback(() => {
+    if (hasSavedSession) {
+      void abandonAndResetAsync();
+    }
+    router.push("/register");
+  }, [hasSavedSession, abandonAndResetAsync, router]);
+
+  const beginCinematicEntrance = useCallback(() => {
+    void playTransition({ direction: "forward", onNavigate: finishEntranceTransition });
+  }, [playTransition, finishEntranceTransition]);
+
   const handleToggleMusic = useCallback(() => {
+    if (isTransitioning) return;
     audioService.playSfx("click");
     toggleMusic();
-  }, [toggleMusic]);
+  }, [isTransitioning, toggleMusic]);
 
   const handleStartGame = useCallback(() => {
+    if (isTransitioning) return;
     audioService.playSfx("click");
     if (hasUnfinishedSession) {
       setConfirmNewGameOpen(true);
       return;
     }
-    if (hasSavedSession) {
-      resetProgress();
-    }
-    router.push("/register");
-  }, [hasUnfinishedSession, hasSavedSession, resetProgress, router]);
+    beginCinematicEntrance();
+  }, [isTransitioning, hasUnfinishedSession, beginCinematicEntrance]);
 
   const handleContinueGame = useCallback(() => {
     if (!hasSavedSession) return;
@@ -131,14 +151,25 @@ export function WelcomeScreen() {
 
   return (
     <StageContainer
-      scrimVariant="hero"
-      showFog
-      fogIntensity="medium"
-      backgroundImage={SCHOOL_MIDNIGHT_BACKDROP_DATA_URI}
+      hideScrim
+      showFog={false}
+      customBackdrop={
+        <CinematicWelcomeBackdrop
+          isTransitioning={false}
+          reducedMotion={userReducedMotion}
+        />
+      }
       className="min-h-dvh"
-      mainClassName="items-center justify-end md:justify-center px-gutter-md md:px-gutter-xl pb-gutter-xl pt-gutter-lg md:py-gutter-xl text-center"
+      mainClassName={`items-center justify-end md:justify-center px-gutter-md md:px-gutter-xl pb-gutter-xl pt-gutter-lg md:py-gutter-xl text-center transition-opacity duration-300 ${
+        isTransitioning ? "opacity-0 pointer-events-none" : "opacity-100"
+      }`}
       header={
-        <HudHeader
+        <div
+          className={`transition-opacity duration-300 ${
+            isTransitioning ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        >
+          <HudHeader
           variant="minimal"
           leftSlot={
             <>
@@ -185,9 +216,14 @@ export function WelcomeScreen() {
             </button>
           }
         />
+        </div>
       }
       footer={
-        <footer className="hidden md:flex w-full max-w-7xl mx-auto px-gutter-xl pb-gutter-lg items-center justify-between text-on-surface-variant">
+        <footer
+          className={`hidden md:flex w-full max-w-7xl mx-auto px-gutter-xl pb-gutter-lg items-center justify-between text-on-surface-variant transition-opacity duration-300 ${
+            isTransitioning ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        >
           <span className="font-mono text-mono-sm tabular-nums">
             OAKRIDGE HIGH • LOCKDOWN ACTIVE
           </span>
@@ -222,53 +258,54 @@ export function WelcomeScreen() {
         </div>
 
         {/* Primary & Saved Progress Actions */}
-        <div className="flex flex-col items-center gap-gutter-sm md:gap-gutter-md w-full md:max-w-md pt-gutter-sm">
-          <div className="flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center justify-center gap-gutter-sm md:gap-gutter-md w-full">
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full md:flex-1 md:min-w-[200px]"
-              leftIcon={
-                <Play size={20} className="fill-current" aria-hidden="true" />
+        <div className="flex flex-col items-center gap-gutter-md w-full md:max-w-xl pt-gutter-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm md:gap-gutter-md w-full">
+            <HauntedButton
+              variant="start"
+              disabled={isTransitioning}
+              fullWidth
+              icon={
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-on-primary-container/70 bg-primary/35 text-on-primary-container shadow-[0_0_14px_rgba(192,132,252,0.85)]">
+                  <Play size={16} className="fill-current ml-0.5" aria-hidden="true" />
+                </span>
               }
               onClick={handleStartGame}
             >
               Start Game
-            </Button>
+            </HauntedButton>
 
-            <Button
-              variant="secondary"
-              size="lg"
+            <HauntedButton
+              variant="continue"
               disabled={!hasSavedSession}
+              fullWidth
               title={
                 hasSavedSession
                   ? "Resume your saved session"
                   : "No saved session in this browser yet"
               }
-              className="w-full md:flex-1 md:min-w-[200px]"
-              leftIcon={
-                <History size={20} className="text-gold" aria-hidden="true" />
+              icon={
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gold/65 bg-gold/15 text-gold shadow-[0_0_12px_rgba(251,191,36,0.55)]">
+                  <History size={17} aria-hidden="true" />
+                </span>
               }
               onClick={handleContinueGame}
             >
               Continue Game
-            </Button>
+            </HauntedButton>
           </div>
 
           {/* Secondary Utility Navigation */}
           <nav
             aria-label="Game information"
-            className="grid grid-cols-2 md:flex md:flex-wrap items-center justify-center gap-gutter-sm md:gap-gutter-md w-full md:w-auto pt-gutter-xs"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm md:gap-gutter-md w-full"
           >
-            <Button
-              variant="utility"
-              className="min-h-[44px] px-gutter-sm md:px-gutter-lg py-gutter-sm text-label-sm md:text-label-lg"
-              leftIcon={
-                <Trophy
-                  size={16}
-                  className="text-gold md:w-[18px] md:h-[18px]"
-                  aria-hidden="true"
-                />
+            <HauntedButton
+              variant="leaderboard"
+              fullWidth
+              icon={
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gold/70 bg-gold/15 text-gold shadow-[0_0_14px_rgba(251,191,36,0.65)]">
+                  <Trophy size={17} aria-hidden="true" />
+                </span>
               }
               onClick={() => {
                 audioService.playSfx("click");
@@ -276,17 +313,15 @@ export function WelcomeScreen() {
               }}
             >
               Leaderboard
-            </Button>
+            </HauntedButton>
 
-            <Button
-              variant="utility"
-              className="min-h-[44px] px-gutter-sm md:px-gutter-lg py-gutter-sm text-label-sm md:text-label-lg"
-              leftIcon={
-                <HelpCircle
-                  size={16}
-                  className="text-on-primary-container md:w-[18px] md:h-[18px]"
-                  aria-hidden="true"
-                />
+            <HauntedButton
+              variant="howto"
+              fullWidth
+              icon={
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-on-primary-container/85 bg-primary/25 text-on-primary-container shadow-[0_0_14px_rgba(192,132,252,0.75)]">
+                  <Info size={17} aria-hidden="true" />
+                </span>
               }
               onClick={() => {
                 audioService.playSfx("click");
@@ -294,7 +329,7 @@ export function WelcomeScreen() {
               }}
             >
               How to Play
-            </Button>
+            </HauntedButton>
           </nav>
 
           {/* LocalStorage Saved-Session Indicator */}
@@ -338,9 +373,10 @@ export function WelcomeScreen() {
         onConfirm={() => {
           setConfirmNewGameOpen(false);
           resetProgress();
-          router.push("/register");
+          beginCinematicEntrance();
         }}
       />
+
     </StageContainer>
   );
 }

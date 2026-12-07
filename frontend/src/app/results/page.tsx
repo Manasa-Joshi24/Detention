@@ -18,7 +18,7 @@ import {
 } from "@/components/game";
 import { StageContainer } from "@/components/layout";
 import { Badge, Button, Card, ProgressIndicator } from "@/components/ui";
-import { useHydrated } from "@/hooks";
+import { useHydrated, useReturnToHome } from "@/hooks";
 import { apiClient, audioService, leaderboardService } from "@/services";
 import { useGameStore } from "@/stores";
 import type { LeaderboardSnapshot } from "@/types";
@@ -31,6 +31,7 @@ import {
 function ResultsContent() {
   const router = useRouter();
   const hydrated = useHydrated();
+  const returnToHome = useReturnToHome();
 
   const finalResult = useGameStore((state) => state.finalResult);
   const sessionSource = useGameStore((state) => state.sessionSource);
@@ -344,10 +345,7 @@ function ResultsContent() {
                   type="button"
                   variant="utility"
                   size="lg"
-                  onClick={() => {
-                    audioService.playSfx("click");
-                    router.push("/");
-                  }}
+                  onClick={returnToHome}
                   leftIcon={<Home size={18} aria-hidden="true" />}
                 >
                   Return to Home

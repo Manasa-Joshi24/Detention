@@ -22,6 +22,11 @@ export {
   type CardProps,
   type CardVariant,
 } from "./Card";
+export {
+  HauntedButton,
+  type HauntedButtonProps,
+  type HauntedButtonVariant,
+} from "./HauntedButton";
 export { Modal, type ModalProps } from "./Modal";
 export {
   ProgressIndicator,
