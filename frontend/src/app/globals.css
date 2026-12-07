@@ -296,6 +296,159 @@
   will-change: transform, opacity;
 }
 
+@keyframes fogDriftSlow {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) scale(1.04);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(4%, -8px, 0) scale(1.08);
+    opacity: 0.62;
+  }
+}
+
+@keyframes fogDriftFast {
+  0%,
+  100% {
+    transform: translate3d(5%, 0, 0);
+    opacity: 0.26;
+  }
+  50% {
+    transform: translate3d(-5%, -10px, 0);
+    opacity: 0.48;
+  }
+}
+
+@keyframes dustFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(18px, -72px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes leafFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(42px, 105vh, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes windowFlicker {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  35% {
+    opacity: 0.68;
+  }
+  42% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.62;
+  }
+  78% {
+    opacity: 0.34;
+  }
+}
+
+.welcome-fog-slow {
+  animation: fogDriftSlow 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.welcome-fog-fast {
+  animation: fogDriftFast 13s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.welcome-dust {
+  animation: dustFloat var(--dust-duration, 9s) ease-in-out var(--dust-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.welcome-leaf {
+  animation: leafFall var(--leaf-duration, 14s) linear var(--leaf-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.welcome-window-flicker {
+  animation: windowFlicker var(--flicker-duration, 6s) ease-in-out var(--flicker-delay, 0s) infinite;
+  will-change: opacity;
+}
+
+/* Cinematic entrance / exit ground fog */
+@keyframes cinematicFogDriftA {
+  0%,
+  100% {
+    transform: translate3d(-5%, 2%, 0) scale(1.02);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(5%, -3%, 0) scale(1.1);
+    opacity: 0.58;
+  }
+}
+
+@keyframes cinematicFogDriftB {
+  0%,
+  100% {
+    transform: translate3d(4%, 0, 0) scale(1.05);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(-6%, -4%, 0) scale(1.12);
+    opacity: 0.42;
+  }
+}
+
+.cinematic-fog {
+  pointer-events: none;
+  filter: blur(22px);
+  will-change: transform, opacity;
+}
+
+.cinematic-fog-a {
+  background: radial-gradient(
+    ellipse 62% 70% at 46% 82%,
+    rgba(129, 140, 248, 0.42) 0%,
+    rgba(88, 28, 135, 0.24) 42%,
+    transparent 76%
+  );
+  animation: cinematicFogDriftA 9s ease-in-out infinite;
+}
+
+.cinematic-fog-b {
+  background: radial-gradient(
+    ellipse 58% 64% at 58% 88%,
+    rgba(168, 85, 247, 0.34) 0%,
+    rgba(23, 21, 46, 0.3) 50%,
+    transparent 80%
+  );
+  animation: cinematicFogDriftB 7s ease-in-out infinite;
+}
+
 .clock-colon-tick {
   animation: clockColonPulse 2s ease-in-out infinite;
 }
@@ -325,6 +478,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .fog-layer,
+  .welcome-fog-slow,
+  .welcome-fog-fast,
+  .welcome-dust,
+  .welcome-leaf,
+  .welcome-window-flicker,
+  .cinematic-fog,
   .clock-colon-tick,
   .clock-ambient-glow {
     animation: none !important;
@@ -338,6 +497,12 @@ body {
 }
 
 [data-reduced-motion="true"] .fog-layer,
+[data-reduced-motion="true"] .welcome-fog-slow,
+[data-reduced-motion="true"] .welcome-fog-fast,
+[data-reduced-motion="true"] .welcome-dust,
+[data-reduced-motion="true"] .welcome-leaf,
+[data-reduced-motion="true"] .welcome-window-flicker,
+[data-reduced-motion="true"] .cinematic-fog,
 [data-reduced-motion="true"] .clock-colon-tick,
 [data-reduced-motion="true"] .clock-ambient-glow {
   animation: none !important;

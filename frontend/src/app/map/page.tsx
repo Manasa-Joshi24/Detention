@@ -16,6 +16,7 @@ import {
   LEVEL_METADATA_BY_SLUG,
   LEVEL_METADATA_LIST,
 } from "@/data";
+import { useReturnToHome } from "@/hooks";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type { LevelId, LevelMetadata, RoomVisualState } from "@/types";
@@ -32,6 +33,7 @@ function getLockedRoomMessage(level: LevelMetadata): string {
 function SchoolMapContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const returnToHome = useReturnToHome();
 
   const currentLevel = useGameStore((state) => state.currentLevel);
   const unlockedLevels = useGameStore((state) => state.unlockedLevels);
@@ -238,10 +240,7 @@ function SchoolMapContent() {
               </h3>
               <button
                 type="button"
-                onClick={() => {
-                  audioService.playSfx("click");
-                  router.push("/");
-                }}
+                onClick={returnToHome}
                 className="inline-flex items-center gap-1 font-label text-label-sm text-on-surface-variant hover:text-on-surface cursor-pointer"
               >
                 <Home size={14} aria-hidden="true" />

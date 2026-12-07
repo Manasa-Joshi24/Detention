@@ -7,6 +7,7 @@ import {
   Space_Mono,
 } from "next/font/google";
 import { MotionProvider } from "@/components/animations/MotionProvider";
+import { CinematicTransitionProvider } from "@/components/animations/CinematicTransitionProvider";
 import "./globals.css";
 
 const cinzelDecorative = Cinzel_Decorative({
@@ -60,7 +61,9 @@ export default function RootLayout({
       className={`dark ${cinzelDecorative.variable} ${spaceGrotesk.variable} ${inter.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary overflow-x-hidden">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <CinematicTransitionProvider>{children}</CinematicTransitionProvider>
+        </MotionProvider>
       </body>
     </html>
   );

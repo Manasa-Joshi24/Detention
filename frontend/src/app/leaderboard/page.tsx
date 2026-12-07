@@ -14,7 +14,7 @@ import { FadeIn } from "@/components/animations";
 import { AvatarPortrait, ConfirmationModal } from "@/components/game";
 import { StageContainer } from "@/components/layout";
 import { Badge, Button, Card } from "@/components/ui";
-import { useHydrated } from "@/hooks";
+import { useHydrated, useReturnToHome } from "@/hooks";
 import { apiClient, ApiClientError, audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type { LeaderboardSnapshot, RankedLeaderboardEntry } from "@/types";
@@ -27,6 +27,7 @@ import {
 export default function LeaderboardPage() {
   const router = useRouter();
   const hydrated = useHydrated();
+  const returnToHome = useReturnToHome();
 
   const sessionId = useGameStore((state) => state.sessionId);
   const playerId = useGameStore((state) => state.playerId);
@@ -176,10 +177,7 @@ export default function LeaderboardPage() {
               type="button"
               variant="secondary"
               size="md"
-              onClick={() => {
-                audioService.playSfx("click");
-                router.push("/");
-              }}
+              onClick={returnToHome}
               leftIcon={<Home size={18} aria-hidden="true" />}
             >
               Return to Home

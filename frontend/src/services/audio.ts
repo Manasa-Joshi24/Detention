@@ -1,8 +1,11 @@
 import type { SoundPreferences } from '@/types';
 import { DEFAULT_SOUND_PREFERENCES } from './storage';
 
+export type CinematicDirection = 'forward' | 'reverse';
+
 export type AudioCue =
   | 'click'
+  | 'hover'
   | 'select'
   | 'illuminate'
   | 'countdown'
@@ -68,6 +71,10 @@ interface ToneStep {
 
 const SYNTH_CUE_STEPS: Record<AudioCue, readonly ToneStep[]> = {
   click: [{ freq: 540, durationSec: 0.045, offsetSec: 0, type: 'sine', gain: 0.04 }],
+  hover: [
+    { freq: 392, durationSec: 0.06, offsetSec: 0, type: 'sine', gain: 0.018 },
+    { freq: 523.25, durationSec: 0.08, offsetSec: 0.025, type: 'sine', gain: 0.014 },
+  ],
   select: [
     { freq: 620, durationSec: 0.06, offsetSec: 0, type: 'triangle', gain: 0.045 },
   ],
@@ -221,6 +228,229 @@ class AudioService {
     } catch {
       // Audio playback must never break UI interactions.
     }
+  }
+
+  private activeEntranceNodes: AudioNode[] = [];
+  private activeEntranceTimers: number[] = [];
+
+  stopWelcomeEntranceSequence(): void {
+    if (typeof window === 'undefined') return;
+    for (const timerId of this.activeEntranceTimers) {
+      window.clearTimeout(timerId);
+    }
+    this.activeEntranceTimers = [];
+
+    for (const node of this.activeEntranceNodes) {
+      try {
+        if ('stop' in node && typeof (node as AudioScheduledSourceNode).stop === 'function') {
+          (node as AudioScheduledSourceNode).stop();
+        }
+        node.disconnect();
+      } catch {
+        // Ignore already-stopped Web Audio nodes
+      }
+    }
+    this.activeEntranceNodes = [];
+  }
+
+  stopCinematicTransitionSequence(): void {
+    this.stopWelcomeEntranceSequence();
+  }
+
+  /**
+   * Synthesizes the 3s cinematic home <-> entrance sequence.
+   * Forward: wind, low drone, stone footsteps, wooden door creak, bass impact.
+   * Reverse: the same palette re-ordered so the doors close and the camera retreats.
+   * Purely procedural, so the animation never depends on missing audio files.
+   */
+  playCinematicTransitionSequence(direction: CinematicDirection): void {
+    if (typeof window === 'undefined' || !this.preferences.sfxEnabled || !this.preferences.musicEnabled) {
+      return;
+    }
+
+    this.stopWelcomeEntranceSequence();
+
+    const ctx = this.getAudioContext();
+    if (!ctx) {
+      return;
+    }
+
+    try {
+      const now = ctx.currentTime;
+      const totalSec = 3;
+      const isForward = direction === 'forward';
+
+      // 1. Eerie wind wash (filtered pink-ish noise)
+      const bufferSize = Math.floor(ctx.sampleRate * totalSec);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i += 1) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + 0.03 * white) / 1.03;
+        lastOut = output[i];
+      }
+
+      const windSource = ctx.createBufferSource();
+      windSource.buffer = noiseBuffer;
+      const windFilter = ctx.createBiquadFilter();
+      windFilter.type = 'bandpass';
+      windFilter.frequency.setValueAtTime(200, now);
+      windFilter.frequency.linearRampToValueAtTime(
+        isForward ? 520 : 300,
+        now + 1.6,
+      );
+      windFilter.frequency.linearRampToValueAtTime(160, now + totalSec);
+      windFilter.Q.value = 1.3;
+
+      const windGain = ctx.createGain();
+      windGain.gain.setValueAtTime(0.0001, now);
+      windGain.gain.linearRampToValueAtTime(0.14, now + 0.55);
+      windGain.gain.linearRampToValueAtTime(
+        isForward ? 0.1 : 0.07,
+        now + 1.8,
+      );
+      windGain.gain.linearRampToValueAtTime(0.0001, now + totalSec);
+
+      windSource.connect(windFilter);
+      windFilter.connect(windGain);
+      windGain.connect(ctx.destination);
+      windSource.start(now);
+      windSource.stop(now + totalSec + 0.05);
+      this.activeEntranceNodes.push(windSource, windFilter, windGain);
+
+      // 2. Low-frequency horror ambience / rising drone
+      const drone = ctx.createOscillator();
+      const droneGain = ctx.createGain();
+      const droneFilter = ctx.createBiquadFilter();
+      drone.type = 'triangle';
+      drone.frequency.setValueAtTime(isForward ? 58.27 : 49, now);
+      drone.frequency.linearRampToValueAtTime(
+        isForward ? 65.41 : 55,
+        now + totalSec,
+      );
+      droneFilter.type = 'lowpass';
+      droneFilter.frequency.value = 240;
+      droneGain.gain.setValueAtTime(0.0001, now);
+      droneGain.gain.linearRampToValueAtTime(0.06, now + 0.9);
+      droneGain.gain.linearRampToValueAtTime(0.045, now + 2.45);
+      droneGain.gain.linearRampToValueAtTime(0.0001, now + totalSec);
+      drone.connect(droneFilter);
+      droneFilter.connect(droneGain);
+      droneGain.connect(ctx.destination);
+      drone.start(now);
+      drone.stop(now + totalSec + 0.05);
+      this.activeEntranceNodes.push(drone, droneFilter, droneGain);
+
+      // 3. Footsteps on wet stone (heavier and faster while rushing inside)
+      const stepOffsets = isForward
+        ? [0.18, 0.62, 1.02, 1.38, 1.70, 1.98]
+        : [0.22, 0.53, 0.87, 1.24, 1.65, 2.10];
+      for (const offset of stepOffsets) {
+        const stepOsc = ctx.createOscillator();
+        const stepGain = ctx.createGain();
+        const t0 = now + offset;
+        stepOsc.type = 'sine';
+        stepOsc.frequency.setValueAtTime(isForward ? 118 : 104, t0);
+        stepOsc.frequency.exponentialRampToValueAtTime(40, t0 + 0.11);
+        stepGain.gain.setValueAtTime(0.0001, t0);
+        stepGain.gain.exponentialRampToValueAtTime(0.09, t0 + 0.012);
+        stepGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+        stepOsc.connect(stepGain);
+        stepGain.connect(ctx.destination);
+        stepOsc.start(t0);
+        stepOsc.stop(t0 + 0.17);
+        this.activeEntranceNodes.push(stepOsc, stepGain);
+      }
+
+      // 4. Heavy wooden door creak (opening forward / closing in reverse)
+      const creakOsc = ctx.createOscillator();
+      const creakFilter = ctx.createBiquadFilter();
+      const creakGain = ctx.createGain();
+      const cStart = now + (isForward ? 1.59 : 0.86);
+      creakOsc.type = 'sawtooth';
+      creakOsc.frequency.setValueAtTime(isForward ? 185 : 138, cStart);
+      creakOsc.frequency.linearRampToValueAtTime(
+        isForward ? 138 : 196,
+        cStart + 0.24,
+      );
+      creakOsc.frequency.linearRampToValueAtTime(
+        isForward ? 226 : 132,
+        cStart + 0.52,
+      );
+      creakOsc.frequency.linearRampToValueAtTime(
+        isForward ? 124 : 172,
+        cStart + 0.72,
+      );
+
+      creakFilter.type = 'bandpass';
+      creakFilter.frequency.setValueAtTime(560, cStart);
+      creakFilter.frequency.linearRampToValueAtTime(760, cStart + 0.4);
+      creakFilter.Q.value = 5;
+
+      creakGain.gain.setValueAtTime(0.0001, cStart);
+      creakGain.gain.linearRampToValueAtTime(0.055, cStart + 0.12);
+      creakGain.gain.linearRampToValueAtTime(0.038, cStart + 0.5);
+      creakGain.gain.exponentialRampToValueAtTime(0.0001, cStart + 0.74);
+
+      creakOsc.connect(creakFilter);
+      creakFilter.connect(creakGain);
+      creakGain.connect(ctx.destination);
+      creakOsc.start(cStart);
+      creakOsc.stop(cStart + 0.78);
+      this.activeEntranceNodes.push(creakOsc, creakFilter, creakGain);
+
+      // 5. Subtle bass impact at the doorway threshold
+      const impact = ctx.createOscillator();
+      const impactGain = ctx.createGain();
+      const impactTime = now + (isForward ? 2.25 : 0.36);
+      impact.type = 'sine';
+      impact.frequency.setValueAtTime(78, impactTime);
+      impact.frequency.exponentialRampToValueAtTime(27, impactTime + 0.55);
+      impactGain.gain.setValueAtTime(0.0001, impactTime);
+      impactGain.gain.exponentialRampToValueAtTime(0.16, impactTime + 0.02);
+      impactGain.gain.exponentialRampToValueAtTime(0.0001, impactTime + 0.62);
+      impact.connect(impactGain);
+      impactGain.connect(ctx.destination);
+      impact.start(impactTime);
+      impact.stop(impactTime + 0.65);
+      this.activeEntranceNodes.push(impact, impactGain);
+
+      // 6. Interior rush — hollow air pressure once through the doorway
+      if (isForward) {
+        const rushSource = ctx.createBufferSource();
+        rushSource.buffer = noiseBuffer;
+        const rushFilter = ctx.createBiquadFilter();
+        rushFilter.type = 'lowpass';
+        rushFilter.frequency.setValueAtTime(420, now + 2.12);
+        rushFilter.frequency.linearRampToValueAtTime(180, now + 2.74);
+        const rushGain = ctx.createGain();
+        rushGain.gain.setValueAtTime(0.0001, now + 2.12);
+        rushGain.gain.linearRampToValueAtTime(0.07, now + 2.32);
+        rushGain.gain.linearRampToValueAtTime(0.0001, now + 2.90);
+        rushSource.connect(rushFilter);
+        rushFilter.connect(rushGain);
+        rushGain.connect(ctx.destination);
+        rushSource.start(now + 2.12);
+        rushSource.stop(now + 2.95);
+        this.activeEntranceNodes.push(rushSource, rushFilter, rushGain);
+      }
+
+      const cleanupId = window.setTimeout(() => {
+        this.activeEntranceNodes = [];
+        this.activeEntranceTimers = this.activeEntranceTimers.filter(
+          (id) => id !== cleanupId,
+        );
+      }, 3200);
+      this.activeEntranceTimers.push(cleanupId);
+    } catch {
+      // Ignore Web Audio errors if blocked by browser autoplay policy
+    }
+  }
+
+  /** Backwards-compatible alias for the forward entrance sequence. */
+  playWelcomeEntranceSequence(): void {
+    this.playCinematicTransitionSequence('forward');
   }
 
   isMusicActive(): boolean {

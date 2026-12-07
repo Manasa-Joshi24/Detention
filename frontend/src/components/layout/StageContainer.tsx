@@ -10,6 +10,8 @@ export interface StageContainerProps {
   header?: ReactNode;
   footer?: ReactNode;
   backgroundImage?: string;
+  customBackdrop?: ReactNode;
+  hideScrim?: boolean;
   scrimVariant?: ScrimVariant;
   showFog?: boolean;
   fogIntensity?: "subtle" | "medium";
@@ -28,6 +30,8 @@ export function StageContainer({
   header,
   footer,
   backgroundImage,
+  customBackdrop,
+  hideScrim = false,
   scrimVariant = "hero",
   showFog = true,
   fogIntensity = "medium",
@@ -39,37 +43,43 @@ export function StageContainer({
       className={`relative min-h-dvh w-full max-w-full overflow-x-hidden flex flex-col justify-between bg-surface text-on-surface ${className}`.trim()}
     >
       {/* Atmospheric Moonlight & Midnight Sky Base */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
+      {customBackdrop ? (
+        customBackdrop
+      ) : (
         <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.16) 0%, rgba(99, 102, 241, 0.12) 28%, rgba(23, 21, 46, 0.85) 62%, #090814 100%)",
-          }}
-        />
-        <div
-          className="absolute left-1/2 top-12 -translate-x-1/2 h-64 w-64 sm:h-96 sm:w-96 rounded-full opacity-25 blur-3xl"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(240, 219, 255, 0.45) 0%, rgba(168, 85, 247, 0.2) 50%, transparent 75%)",
-          }}
-        />
-        {backgroundImage && (
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
           <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url("${backgroundImage}")` }}
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 18%, rgba(168, 85, 247, 0.16) 0%, rgba(99, 102, 241, 0.12) 28%, rgba(23, 21, 46, 0.85) 62%, #090814 100%)",
+            }}
           />
-        )}
-      </div>
+          <div
+            className="absolute left-1/2 top-12 -translate-x-1/2 h-64 w-64 sm:h-96 sm:w-96 rounded-full opacity-25 blur-3xl"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(240, 219, 255, 0.45) 0%, rgba(168, 85, 247, 0.2) 50%, transparent 75%)",
+            }}
+          />
+          {backgroundImage && (
+            <div
+              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+              style={{ backgroundImage: `url("${backgroundImage}")` }}
+            />
+          )}
+        </div>
+      )}
 
       {/* Gradient Scrim */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${SCRIM_CLASSES[scrimVariant]}`}
-      />
+      {!hideScrim && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${SCRIM_CLASSES[scrimVariant]}`}
+        />
+      )}
 
       {/* Atmospheric Drifting Purple Fog */}
       {showFog && <AtmosphereFog intensity={fogIntensity} />}

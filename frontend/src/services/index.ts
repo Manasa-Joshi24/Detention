@@ -14,6 +14,7 @@ export {
   audioService,
   MISSING_AUDIO_ASSETS,
   type AudioCue,
+  type CinematicDirection,
   type MissingAudioAsset,
 } from './audio';
 export {

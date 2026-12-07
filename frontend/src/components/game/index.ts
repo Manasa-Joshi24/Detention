@@ -1,6 +1,11 @@
 export { AvatarPortrait, type AvatarPortraitProps } from "./AvatarPortrait";
 export { AvatarSelector, type AvatarSelectorProps } from "./AvatarSelector";
 export {
+  CinematicWelcomeBackdrop,
+  WELCOME_BACKDROP_IMAGE,
+  type CinematicWelcomeBackdropProps,
+} from "./CinematicWelcomeBackdrop";
+export {
   ConfirmationModal,
   type ConfirmationModalProps,
 } from "./ConfirmationModal";
