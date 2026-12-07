@@ -18,6 +18,8 @@ export interface PlayerRegistrationFormProps {
   selectedAvatarId: AvatarId;
   onSelectAvatar: (avatarId: AvatarId) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  isSubmitting?: boolean;
+  submitError?: string | null;
 }
 
 export function PlayerRegistrationForm({
@@ -28,6 +30,8 @@ export function PlayerRegistrationForm({
   selectedAvatarId,
   onSelectAvatar,
   onSubmit,
+  isSubmitting = false,
+  submitError = null,
 }: PlayerRegistrationFormProps) {
   const selectedAvatar = AVATAR_BY_ID[selectedAvatarId] ?? AVATAR_BY_ID.maya;
   const hasError = showValidation && !validation.valid;
@@ -143,15 +147,25 @@ export function PlayerRegistrationForm({
             onSelectAvatar={onSelectAvatar}
           />
 
+          {submitError && (
+            <div
+              role="alert"
+              className="rounded-lg bg-danger-container/50 border border-danger/50 px-gutter-md py-gutter-sm font-body text-body-sm text-on-danger-container"
+            >
+              {submitError}
+            </div>
+          )}
+
           <div className="pt-gutter-xs sm:pt-gutter-sm flex items-center justify-end gap-gutter-md md:border-t md:border-outline-variant">
             <Button
               type="submit"
               variant="primary"
               size="lg"
+              disabled={isSubmitting}
               className="w-full sm:w-auto"
               leftIcon={<Compass size={20} aria-hidden="true" />}
             >
-              Start Adventure
+              {isSubmitting ? "Creating Student Pass..." : "Start Adventure"}
             </Button>
           </div>
         </div>

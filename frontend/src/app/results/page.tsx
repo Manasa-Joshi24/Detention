@@ -19,8 +19,9 @@ import {
 import { StageContainer } from "@/components/layout";
 import { Badge, Button, Card, ProgressIndicator } from "@/components/ui";
 import { useHydrated } from "@/hooks";
-import { audioService, leaderboardService } from "@/services";
+import { apiClient, audioService, leaderboardService } from "@/services";
 import { useGameStore } from "@/stores";
+import type { LeaderboardSnapshot } from "@/types";
 import {
   formatDurationSeconds,
   formatScoreDisplay,
@@ -32,6 +33,7 @@ function ResultsContent() {
   const hydrated = useHydrated();
 
   const finalResult = useGameStore((state) => state.finalResult);
+  const sessionSource = useGameStore((state) => state.sessionSource);
   const classroom = useGameStore((state) => state.classroom);
   const library = useGameStore((state) => state.library);
   const corridor = useGameStore((state) => state.corridor);
@@ -42,9 +44,24 @@ function ResultsContent() {
   const playAgainSameProfile = useGameStore(
     (state) => state.playAgainSameProfile,
   );
-  const resetProgress = useGameStore((state) => state.resetProgress);
+  const playAgainSameProfileAsync = useGameStore(
+    (state) => state.playAgainSameProfileAsync,
+  );
+  const abandonAndResetAsync = useGameStore(
+    (state) => state.abandonAndResetAsync,
+  );
 
   const [animatedScore, setAnimatedScore] = useState<number>(0);
+  const [serverSnapshot, setServerSnapshot] =
+    useState<LeaderboardSnapshot | null>(null);
+  const [replaying, setReplaying] = useState(false);
+
+  const localSnapshot = useMemo(() => {
+    if (!hydrated || !finalResult || sessionSource === "server") return null;
+    return leaderboardService.getLeaderboard(finalResult.playerId, 50);
+  }, [hydrated, finalResult, sessionSource]);
+
+  const snapshot = sessionSource === "server" ? serverSnapshot : localSnapshot;
 
   const targetScore = finalResult?.totalScore ?? 0;
 
@@ -71,31 +88,69 @@ function ResultsContent() {
     return () => window.cancelAnimationFrame(frameId);
   }, [hydrated, finalResult, targetScore, userReducedMotion]);
 
-  const snapshot = useMemo(() => {
-    if (!hydrated || !finalResult) return null;
-    return leaderboardService.getLeaderboard(finalResult.playerId, 50);
-  }, [hydrated, finalResult]);
+  useEffect(() => {
+    if (!hydrated || !finalResult || sessionSource !== "server") return;
+
+    let cancelled = false;
+    apiClient
+      .getLeaderboard(50, finalResult.playerId, finalResult.sessionId)
+      .then((res) => {
+        if (!cancelled) {
+          setServerSnapshot(res);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setServerSnapshot(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, finalResult, sessionSource]);
 
   if (!finalResult) {
     return null;
   }
 
   const achievement = getAchievementForScore(finalResult.totalScore);
+  const matchedEntry = snapshot?.topEntries.find(
+    (e) =>
+      (e.playerId && e.playerId === finalResult.playerId) ||
+      (e.playerName === finalResult.playerName &&
+        e.totalScore === finalResult.totalScore &&
+        e.durationSeconds === finalResult.durationSeconds),
+  );
+  const resolvedRank = snapshot?.currentPlayerRank ?? matchedEntry?.rank ?? null;
   const rankDisplay =
-    snapshot?.currentPlayerRank !== null &&
-    snapshot?.currentPlayerRank !== undefined
-      ? `Rank #${snapshot.currentPlayerRank} of ${snapshot.totalPlayers}`
-      : "Ranked Locally";
+    resolvedRank !== null && snapshot
+      ? `Rank #${resolvedRank} of ${snapshot.totalPlayers}`
+      : sessionSource === "server"
+        ? "Global Ranking Recorded"
+        : "Ranked Locally";
 
-  const handlePlayAgain = () => {
+  const handlePlayAgain = async () => {
+    if (replaying) return;
     audioService.playSfx("click");
+    if (sessionSource === "server") {
+      setReplaying(true);
+      const res = await playAgainSameProfileAsync();
+      setReplaying(false);
+      if (res.ok) {
+        router.push("/map");
+      } else {
+        router.push("/register");
+      }
+      return;
+    }
     playAgainSameProfile();
     router.push("/map");
   };
 
-  const handleChangeProfile = () => {
+  const handleChangeProfile = async () => {
     audioService.playSfx("click");
-    resetProgress();
+    await abandonAndResetAsync();
     router.push("/register");
   };
 
@@ -277,11 +332,12 @@ function ResultsContent() {
                   type="button"
                   variant="secondary"
                   size="lg"
+                  disabled={replaying}
                   data-testid="play-again-btn"
-                  onClick={handlePlayAgain}
+                  onClick={() => void handlePlayAgain()}
                   leftIcon={<RotateCcw size={18} aria-hidden="true" />}
                 >
-                  Play Again
+                  {replaying ? "Starting..." : "Play Again"}
                 </Button>
 
                 <Button
@@ -300,7 +356,7 @@ function ResultsContent() {
 
               <button
                 type="button"
-                onClick={handleChangeProfile}
+                onClick={() => void handleChangeProfile()}
                 className="self-center inline-flex items-center gap-1.5 min-h-[40px] px-gutter-md rounded-md font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
               >
                 <UserPlus size={15} aria-hidden="true" />

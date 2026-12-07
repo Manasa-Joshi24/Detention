@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { LEVEL_METADATA_BY_ID } from "@/data";
 import { useHydrated } from "@/hooks";
@@ -31,12 +31,24 @@ export function RouteGuard({
   const hydrated = useHydrated();
 
   const sessionId = useGameStore((state) => state.sessionId);
+  const sessionSource = useGameStore((state) => state.sessionSource);
   const playerName = useGameStore((state) => state.playerName);
   const gameStatus = useGameStore((state) => state.gameStatus);
   const introCompleted = useGameStore((state) => state.introCompleted);
   const unlockedLevels = useGameStore((state) => state.unlockedLevels);
   const completedLevels = useGameStore((state) => state.completedLevels);
   const finalResult = useGameStore((state) => state.finalResult);
+  const reconcileServerSessionAction = useGameStore(
+    (state) => state.reconcileServerSessionAction,
+  );
+  const reconciledSessionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!hydrated || sessionSource !== "server" || !sessionId) return;
+    if (reconciledSessionRef.current === sessionId) return;
+    reconciledSessionRef.current = sessionId;
+    void reconcileServerSessionAction();
+  }, [hydrated, sessionSource, sessionId, reconcileServerSessionAction]);
 
   const isRegistered = hasRegisteredSession({
     sessionId,

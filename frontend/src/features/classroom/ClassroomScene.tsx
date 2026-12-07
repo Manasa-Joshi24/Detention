@@ -43,6 +43,11 @@ export function ClassroomScene() {
 
   const classroom = useGameStore((state) => state.classroom);
   const completedLevels = useGameStore((state) => state.completedLevels);
+  const levelSyncStatus = useGameStore((state) => state.levelSyncStatus[1]);
+  const levelSyncError = useGameStore((state) => state.levelSyncErrors[1]);
+  const syncLevelCompletionAction = useGameStore(
+    (state) => state.syncLevelCompletionAction,
+  );
   const levelScores = useGameStore((state) => state.levelScores);
   const totalScore = useGameStore((state) => state.totalScore);
 
@@ -224,6 +229,9 @@ export function ClassroomScene() {
           nextRoomUnlockedLabel="Level 2: The Library is now open on the school map."
           rewardBadgeText="Classroom Key stored in your persistent inventory."
           isReviewMode={completedLevels.includes(1)}
+          syncStatus={levelSyncStatus}
+          syncError={levelSyncError}
+          onRetrySync={() => void syncLevelCompletionAction(1)}
           onContinueAdventure={() => {
             audioService.playSfx("click");
             router.push("/game/library");

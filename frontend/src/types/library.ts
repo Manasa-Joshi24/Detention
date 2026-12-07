@@ -87,6 +87,16 @@ export interface LibraryState {
   answerDeadline: number | null;
   doorUnlocked: boolean;
   completed: boolean;
+  completedRoundSubmissions?: Partial<
+    Record<
+      LibraryRoundNumber,
+      {
+        round: LibraryRoundNumber;
+        seed: string;
+        submittedSequence: LibrarySymbolId[];
+      }
+    >
+  >;
   actionHistory: LibraryActionLogEntry[];
 }
 

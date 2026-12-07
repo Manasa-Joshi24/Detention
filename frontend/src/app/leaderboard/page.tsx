@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Award,
@@ -15,8 +15,9 @@ import { AvatarPortrait, ConfirmationModal } from "@/components/game";
 import { StageContainer } from "@/components/layout";
 import { Badge, Button, Card } from "@/components/ui";
 import { useHydrated } from "@/hooks";
-import { audioService, leaderboardService } from "@/services";
+import { apiClient, ApiClientError, audioService } from "@/services";
 import { useGameStore } from "@/stores";
+import type { LeaderboardSnapshot, RankedLeaderboardEntry } from "@/types";
 import {
   formatDurationSeconds,
   formatScoreDisplay,
@@ -31,18 +32,69 @@ export default function LeaderboardPage() {
   const playerId = useGameStore((state) => state.playerId);
   const playerName = useGameStore((state) => state.playerName);
   const gameStatus = useGameStore((state) => state.gameStatus);
+  const sessionSource = useGameStore((state) => state.sessionSource);
   const finalResult = useGameStore((state) => state.finalResult);
   const playAgainSameProfile = useGameStore(
     (state) => state.playAgainSameProfile,
   );
-  const resetProgress = useGameStore((state) => state.resetProgress);
+  const playAgainSameProfileAsync = useGameStore(
+    (state) => state.playAgainSameProfileAsync,
+  );
+  const abandonAndResetAsync = useGameStore(
+    (state) => state.abandonAndResetAsync,
+  );
 
   const [confirmNewGameOpen, setConfirmNewGameOpen] = useState(false);
+  const [snapshot, setSnapshot] = useState<LeaderboardSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [replaying, setReplaying] = useState(false);
 
-  const snapshot = useMemo(() => {
-    if (!hydrated) return null;
-    return leaderboardService.getLeaderboard(playerId, 50);
-  }, [hydrated, playerId]);
+  const fetchLeaderboard = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const data = await apiClient.getLeaderboard(50, playerId, sessionId);
+      setSnapshot(data);
+    } catch (err) {
+      const msg =
+        err instanceof ApiClientError || err instanceof Error
+          ? err.message
+          : "Unable to load Global Leaderboard.";
+      setLoadError(msg);
+      setSnapshot(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [playerId, sessionId]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+    apiClient
+      .getLeaderboard(50, playerId, sessionId)
+      .then((data) => {
+        if (!cancelled) {
+          setSnapshot(data);
+          setLoadError(null);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          const msg =
+            err instanceof ApiClientError || err instanceof Error
+              ? err.message
+              : "Unable to load Global Leaderboard.";
+          setLoadError(msg);
+          setSnapshot(null);
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, playerId, sessionId]);
 
   const hasUnfinished =
     hydrated &&
@@ -52,13 +104,21 @@ export default function LeaderboardPage() {
       gameStatus,
     });
 
-  const handlePlayAgain = () => {
+  const handlePlayAgain = async () => {
+    if (replaying) return;
     audioService.playSfx("click");
     if (hasUnfinished) {
       setConfirmNewGameOpen(true);
       return;
     }
     if (playerName.trim().length >= 2) {
+      if (sessionSource === "server" && playerId) {
+        setReplaying(true);
+        const res = await playAgainSameProfileAsync();
+        setReplaying(false);
+        router.push(res.ok ? "/map" : "/register");
+        return;
+      }
       playAgainSameProfile();
       router.push("/map");
     } else {
@@ -71,8 +131,14 @@ export default function LeaderboardPage() {
   const second = topEntries[1] ?? null;
   const third = topEntries[2] ?? null;
 
-  const isCurrentPlayer = (entryPlayerId: string) =>
-    Boolean(playerId && entryPlayerId === playerId);
+  const isCurrentPlayer = (entry: RankedLeaderboardEntry) =>
+    Boolean(
+      (playerId && entry.playerId && entry.playerId === playerId) ||
+        (finalResult &&
+          entry.playerName === finalResult.playerName &&
+          entry.totalScore === finalResult.totalScore &&
+          entry.durationSeconds === finalResult.durationSeconds),
+    );
 
   return (
     <StageContainer
@@ -123,23 +189,24 @@ export default function LeaderboardPage() {
               type="button"
               variant="primary"
               size="md"
-              onClick={handlePlayAgain}
+              disabled={replaying}
+              onClick={() => void handlePlayAgain()}
               leftIcon={<RotateCcw size={18} aria-hidden="true" />}
             >
-              Play Again
+              {replaying ? "Starting..." : "Play Again"}
             </Button>
           </div>
         </header>
       }
     >
       <FadeIn className="flex flex-col gap-gutter-lg">
-        {/* Local Leaderboard Disclaimer */}
+        {/* Global Leaderboard Banner */}
         <div className="rounded-lg bg-surface-container-low border border-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
           <span className="font-body text-body-sm text-on-surface-variant inline-flex items-center gap-2">
             <Info size={16} className="text-gold shrink-0" aria-hidden="true" />
             <span>
-              Local Leaderboard — scores saved on this browser. Global rankings
-              will be available after online integration.
+              Global Leaderboard — live server-validated escapes ranked by
+              highest score and fastest completion time.
             </span>
           </span>
           {playerName.trim().length >= 2 && (
@@ -150,8 +217,9 @@ export default function LeaderboardPage() {
                 if (hasUnfinished) {
                   setConfirmNewGameOpen(true);
                 } else {
-                  resetProgress();
-                  router.push("/register");
+                  void abandonAndResetAsync().then(() =>
+                    router.push("/register"),
+                  );
                 }
               }}
               className="inline-flex items-center gap-1 font-label text-label-sm text-on-primary-container hover:text-gold cursor-pointer"
@@ -162,8 +230,39 @@ export default function LeaderboardPage() {
           )}
         </div>
 
-        {/* Empty Leaderboard State */}
-        {hydrated && topEntries.length === 0 ? (
+        {/* Loading / Error / Empty / Rankings States */}
+        {!hydrated || loading ? (
+          <Card
+            variant="elevated"
+            padding="lg"
+            className="items-center text-center py-gutter-xl border-primary/35"
+          >
+            <p className="font-body text-body-md text-on-surface-variant">
+              Loading Global Leaderboard rankings...
+            </p>
+          </Card>
+        ) : loadError ? (
+          <Card
+            variant="elevated"
+            padding="lg"
+            className="items-center text-center py-gutter-xl border-danger/45"
+          >
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Unable to Load Global Leaderboard
+            </h2>
+            <p className="font-body text-body-md text-on-surface-variant max-w-md">
+              {loadError}
+            </p>
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              onClick={() => void fetchLeaderboard()}
+            >
+              Retry
+            </Button>
+          </Card>
+        ) : topEntries.length === 0 ? (
           <Card
             variant="elevated"
             padding="lg"
@@ -182,7 +281,7 @@ export default function LeaderboardPage() {
               type="button"
               variant="primary"
               size="lg"
-              onClick={handlePlayAgain}
+              onClick={() => void handlePlayAgain()}
             >
               Start Escape
             </Button>
@@ -199,16 +298,16 @@ export default function LeaderboardPage() {
                 {second ? (
                   <article
                     className={`order-2 md:order-1 rounded-xl bg-surface-container/90 backdrop-blur-md p-gutter-lg flex flex-col items-center text-center gap-gutter-xs ${
-                      isCurrentPlayer(second.playerId)
+                      isCurrentPlayer(second)
                         ? "border-2 border-primary shadow-[0_0_28px_rgba(168,85,247,0.3)]"
                         : "border border-outline-variant"
                     }`}
                   >
                     <Badge
-                      variant={isCurrentPlayer(second.playerId) ? "primary" : "neutral"}
+                      variant={isCurrentPlayer(second) ? "primary" : "neutral"}
                       size="sm"
                     >
-                      #2{isCurrentPlayer(second.playerId) ? " • YOU" : ""}
+                      #2{isCurrentPlayer(second) ? " • YOU" : ""}
                     </Badge>
                     <AvatarPortrait avatarId={second.avatarId} size="lg" />
                     <h2 className="font-headline text-headline-sm text-on-surface">
@@ -240,7 +339,7 @@ export default function LeaderboardPage() {
                     />
                     <Badge variant="gold" size="sm">
                       #1 • CHAMPION
-                      {isCurrentPlayer(first.playerId) ? " (YOU)" : ""}
+                      {isCurrentPlayer(first) ? " (YOU)" : ""}
                     </Badge>
                     <AvatarPortrait avatarId={first.avatarId} size="lg" />
                     <h2 className="font-headline text-headline-md text-on-surface">
@@ -262,16 +361,16 @@ export default function LeaderboardPage() {
                 {third ? (
                   <article
                     className={`order-3 rounded-xl bg-surface-container/90 backdrop-blur-md p-gutter-lg flex flex-col items-center text-center gap-gutter-xs ${
-                      isCurrentPlayer(third.playerId)
+                      isCurrentPlayer(third)
                         ? "border-2 border-primary shadow-[0_0_28px_rgba(168,85,247,0.3)]"
                         : "border border-outline-variant"
                     }`}
                   >
                     <Badge
-                      variant={isCurrentPlayer(third.playerId) ? "primary" : "neutral"}
+                      variant={isCurrentPlayer(third) ? "primary" : "neutral"}
                       size="sm"
                     >
-                      #3{isCurrentPlayer(third.playerId) ? " • YOU" : ""}
+                      #3{isCurrentPlayer(third) ? " • YOU" : ""}
                     </Badge>
                     <AvatarPortrait avatarId={third.avatarId} size="lg" />
                     <h2 className="font-headline text-headline-sm text-on-surface">
@@ -332,10 +431,10 @@ export default function LeaderboardPage() {
 
               <div className="divide-y divide-outline-variant">
                 {topEntries.map((entry) => {
-                  const mine = isCurrentPlayer(entry.playerId);
+                  const mine = isCurrentPlayer(entry);
                   return (
                     <div
-                      key={entry.sessionId}
+                      key={`${entry.rank}-${entry.playerName}-${entry.completedAt}`}
                       data-testid={`leaderboard-row-${entry.rank}`}
                       className={`px-gutter-md sm:px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm ${
                         mine ? "bg-primary-container/30" : ""
@@ -399,8 +498,7 @@ export default function LeaderboardPage() {
         onCancel={() => setConfirmNewGameOpen(false)}
         onConfirm={() => {
           setConfirmNewGameOpen(false);
-          resetProgress();
-          router.push("/register");
+          void abandonAndResetAsync().then(() => router.push("/register"));
         }}
       />
     </StageContainer>

@@ -62,6 +62,11 @@ export function LabScene() {
 
   const laboratory = useGameStore((state) => state.laboratory);
   const completedLevels = useGameStore((state) => state.completedLevels);
+  const levelSyncStatus = useGameStore((state) => state.levelSyncStatus[4]);
+  const levelSyncError = useGameStore((state) => state.levelSyncErrors[4]);
+  const syncLevelCompletionAction = useGameStore(
+    (state) => state.syncLevelCompletionAction,
+  );
   const levelScores = useGameStore((state) => state.levelScores);
   const totalScore = useGameStore((state) => state.totalScore);
 
@@ -265,6 +270,9 @@ export function LabScene() {
           continueButtonLabel="Escape School"
           inspectReadOnlyLabel="Inspect Solved Lab (Read-Only)"
           isReviewMode={completedLevels.includes(4)}
+          syncStatus={levelSyncStatus}
+          syncError={levelSyncError}
+          onRetrySync={() => void syncLevelCompletionAction(4)}
           onContinueAdventure={() => {
             audioService.playSfx("click");
             router.push("/escape");

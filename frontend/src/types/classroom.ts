@@ -48,6 +48,7 @@ export interface ClassroomState {
   keyCollected: boolean;
   doorUnlocked: boolean;
   completed: boolean;
+  submittedAnswers?: Partial<Record<ClassroomRiddleId, string>>;
   actionHistory: ClassroomActionLogEntry[];
 }
 

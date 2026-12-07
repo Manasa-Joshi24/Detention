@@ -1,0 +1,115 @@
+import { z } from 'zod';
+import type { LevelId } from '../types';
+import { DEFAULT_GAME_VERSION } from './common';
+
+export interface PuzzleValidatorSet {
+  version: string;
+  classroom: z.ZodTypeAny;
+  library: z.ZodTypeAny;
+  corridor: z.ZodTypeAny;
+  laboratory: z.ZodTypeAny;
+  byLevel: Record<LevelId, z.ZodTypeAny>;
+}
+
+const classroomMvpPayloadSchema = z.object({
+  answers: z.object({
+    blackboard: z.string().trim().min(1).max(100),
+    notebook: z.string().trim().min(1).max(100),
+    textbook: z.string().trim().min(1).max(100),
+  }),
+  wrongAnswers: z.number().int().min(0).max(500).optional(),
+  hintsUsed: z
+    .union([
+      z.number().int().min(0).max(3),
+      z.array(z.enum(['blackboard', 'notebook', 'textbook'])).max(3),
+    ])
+    .optional(),
+  drawerOpened: z.boolean(),
+  keyCollected: z.boolean(),
+  doorUnlocked: z.boolean(),
+  durationSeconds: z.number().int().min(0).max(86400).optional(),
+});
+
+const librarySymbolSchema = z.enum([
+  'star',
+  'moon',
+  'diamond',
+  'clover',
+  'triangle',
+  'circle',
+]);
+
+const libraryMvpPayloadSchema = z.object({
+  rounds: z
+    .array(
+      z.object({
+        round: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+        seed: z.string().trim().min(1).max(128).optional(),
+        targetSequence: z.array(librarySymbolSchema).min(3).max(5).optional(),
+        submittedSequence: z.array(librarySymbolSchema).min(3).max(5),
+      }),
+    )
+    .length(3),
+  incorrectAttempts: z.number().int().min(0).max(500).optional(),
+  timeoutCount: z.number().int().min(0).max(500).optional(),
+  doorExited: z.boolean().optional(),
+  durationSeconds: z.number().int().min(0).max(86400).optional(),
+});
+
+const corridorMvpPayloadSchema = z.object({
+  moves: z.array(z.enum(['up', 'down', 'left', 'right'])).min(1).max(200),
+  failedAttempts: z.number().int().min(0).max(500).optional(),
+  includeChangingWall: z.boolean().optional(),
+  durationSeconds: z.number().int().min(0).max(86400).optional(),
+});
+
+const laboratoryMvpPayloadSchema = z.object({
+  rotations: z
+    .array(
+      z.object({
+        row: z.number().int().min(0).max(4),
+        col: z.number().int().min(0).max(4),
+      }),
+    )
+    .max(8)
+    .optional(),
+  mirrorStates: z.record(z.string(), z.enum(['/', '\\'])).optional(),
+  rotationsUsed: z.number().int().min(0).max(8).optional(),
+  failedAttempts: z.number().int().min(0).max(500).optional(),
+  durationSeconds: z.number().int().min(0).max(86400).optional(),
+});
+
+const mvpValidatorSet: PuzzleValidatorSet = {
+  version: DEFAULT_GAME_VERSION,
+  classroom: classroomMvpPayloadSchema,
+  library: libraryMvpPayloadSchema,
+  corridor: corridorMvpPayloadSchema,
+  laboratory: laboratoryMvpPayloadSchema,
+  byLevel: {
+    1: classroomMvpPayloadSchema,
+    2: libraryMvpPayloadSchema,
+    3: corridorMvpPayloadSchema,
+    4: laboratoryMvpPayloadSchema,
+  },
+};
+
+export const PUZZLE_VALIDATOR_REGISTRY: Record<string, PuzzleValidatorSet> = {
+  [DEFAULT_GAME_VERSION]: mvpValidatorSet,
+};
+
+export function hasPuzzleVersion(version: string): boolean {
+  return Object.prototype.hasOwnProperty.call(
+    PUZZLE_VALIDATOR_REGISTRY,
+    version
+  );
+}
+
+export function getPuzzleValidators(
+  version: string = DEFAULT_GAME_VERSION
+): PuzzleValidatorSet {
+  const validatorSet = PUZZLE_VALIDATOR_REGISTRY[version];
+  if (!validatorSet) {
+    throw new Error(`Unsupported puzzle version: ${version}`);
+  }
+  return validatorSet;
+}

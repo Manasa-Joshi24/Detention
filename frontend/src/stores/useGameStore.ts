@@ -43,9 +43,12 @@ import {
   unlockClassroomExitDoor,
 } from '@/engine';
 import {
+  apiClient,
+  ApiClientError,
   audioService,
   createSafeLocalStorage,
   DEFAULT_SOUND_PREFERENCES,
+  ensureAnonymousSession,
   GAME_SESSION_STORAGE_KEY,
   GAME_VERSION,
   leaderboardService,
@@ -64,6 +67,7 @@ import type {
   LevelId,
   LevelScores,
   LibrarySymbolId,
+  SyncStatus,
 } from '@/types';
 import {
   clampScore,
@@ -83,11 +87,23 @@ function createInitialLevelScores(): LevelScores {
   };
 }
 
+function createInitialSyncStatus(): Record<LevelId, SyncStatus> {
+  return { 1: 'idle', 2: 'idle', 3: 'idle', 4: 'idle' };
+}
+
+function createInitialSyncErrors(): Record<LevelId, string | null> {
+  return { 1: null, 2: null, 3: null, 4: null };
+}
+
 function createInitialSessionState(): Omit<GameState, 'soundPreferences'> {
   const levelScores = createInitialLevelScores();
   return {
     sessionId: null,
     playerId: null,
+    authUserId: null,
+    sessionSource: 'legacy_local',
+    challengeSeeds: null,
+    gameVersion: GAME_VERSION,
     playerName: '',
     avatarId: 'maya',
     introCompleted: false,
@@ -102,6 +118,10 @@ function createInitialSessionState(): Omit<GameState, 'soundPreferences'> {
     sessionStartedAt: null,
     completedAt: null,
     finalResult: null,
+    levelSyncStatus: createInitialSyncStatus(),
+    levelSyncErrors: createInitialSyncErrors(),
+    finalizationSyncStatus: 'idle',
+    finalizationError: null,
     classroom: createInitialClassroomState(),
     library: createInitialLibraryState(),
     corridor: createInitialCorridorState(),
@@ -366,6 +386,12 @@ export const useGameStore = create<GameStore>()(
           return result;
         }
 
+        if (state.sessionSource === 'server' && state.sessionId) {
+          set({ classroom: result.state });
+          void get().syncLevelCompletionAction(1);
+          return result;
+        }
+
         const finalScore = clampScore(result.finalScore ?? 0, 100);
         const nextLevelScores: LevelScores = {
           ...state.levelScores,
@@ -414,7 +440,7 @@ export const useGameStore = create<GameStore>()(
         const state = get();
         const result = beginLibraryChallenge(
           state.library,
-          state.sessionId,
+          state.challengeSeeds?.library ?? state.sessionId,
           Date.now(),
           customSeed,
         );
@@ -462,7 +488,7 @@ export const useGameStore = create<GameStore>()(
         const state = get();
         const result = continueToNextLibraryRound(
           state.library,
-          state.sessionId,
+          state.challengeSeeds?.library ?? state.sessionId,
           Date.now(),
           customSeed,
         );
@@ -474,7 +500,7 @@ export const useGameStore = create<GameStore>()(
         const state = get();
         const result = retryLibraryRound(
           state.library,
-          state.sessionId,
+          state.challengeSeeds?.library ?? state.sessionId,
           Date.now(),
           customSeed,
         );
@@ -510,6 +536,12 @@ export const useGameStore = create<GameStore>()(
         const alreadyCompletedLevel2 = state.completedLevels.includes(2);
         if (!result.newlyCompleted || alreadyCompletedLevel2) {
           set({ library: result.state });
+          return result;
+        }
+
+        if (state.sessionSource === 'server' && state.sessionId) {
+          set({ library: result.state });
+          void get().syncLevelCompletionAction(2);
           return result;
         }
 
@@ -568,6 +600,15 @@ export const useGameStore = create<GameStore>()(
             corridor: result.state,
             inventory: nextInventory,
           });
+          return result;
+        }
+
+        if (state.sessionSource === 'server' && state.sessionId) {
+          set({
+            corridor: result.state,
+            inventory: nextInventory,
+          });
+          void get().syncLevelCompletionAction(3);
           return result;
         }
 
@@ -653,6 +694,12 @@ export const useGameStore = create<GameStore>()(
 
         if (!result.newlyCompleted || state.completedLevels.includes(4)) {
           set({ laboratory: result.state });
+          return result;
+        }
+
+        if (state.sessionSource === 'server' && state.sessionId) {
+          set({ laboratory: result.state });
+          void get().syncLevelCompletionAction(4);
           return result;
         }
 
@@ -796,6 +843,371 @@ export const useGameStore = create<GameStore>()(
           alreadyFinalized: false,
         };
       },
+
+      registerPlayerAndSession: async (
+        playerName: string,
+        avatarId: AvatarId,
+      ) => {
+        const current = get();
+        const normalizedName = normalizeNickname(playerName);
+
+        try {
+          if (
+            current.sessionSource === 'server' &&
+            current.sessionId &&
+            current.gameStatus === 'in_progress'
+          ) {
+            await apiClient
+              .abandonSession(current.sessionId, 'replaced_by_new_registration')
+              .catch(() => undefined);
+          }
+
+          const auth = await ensureAnonymousSession();
+          const { player } = await apiClient.registerPlayer({
+            playerName: normalizedName,
+            avatarId,
+          });
+          const { session } = await apiClient.createSession(player.id);
+
+          const freshSession = createInitialSessionState();
+          set({
+            ...freshSession,
+            sessionId: session.sessionId,
+            playerId: player.id,
+            authUserId: auth.userId,
+            sessionSource: 'server',
+            challengeSeeds: session.challengeSeeds,
+            gameVersion: session.gameVersion,
+            playerName: player.playerName,
+            avatarId: player.avatarId,
+            introCompleted: false,
+            currentLevel: session.currentLevel,
+            unlockedLevels: session.unlockedLevels,
+            completedLevels: session.completedLevels,
+            levelScores: session.levelScores,
+            totalScore: session.totalScore,
+            gameStatus: 'in_progress',
+            inventory: session.inventory,
+            mainGateUnlocked: session.mainGateUnlocked,
+            sessionStartedAt: session.startedAt,
+            completedAt: null,
+            finalResult: null,
+          });
+
+          return { ok: true, sessionId: session.sessionId };
+        } catch (err) {
+          const message =
+            err instanceof ApiClientError || err instanceof Error
+              ? err.message
+              : 'Failed to register player and start a server session.';
+          return { ok: false, error: message };
+        }
+      },
+
+      syncLevelCompletionAction: async (levelId: LevelId) => {
+        const state = get();
+        if (state.sessionSource !== 'server' || !state.sessionId) {
+          return { ok: true };
+        }
+
+        if (state.completedLevels.includes(levelId)) {
+          set((prev) => ({
+            levelSyncStatus: { ...prev.levelSyncStatus, [levelId]: 'synced' },
+            levelSyncErrors: { ...prev.levelSyncErrors, [levelId]: null },
+          }));
+          return { ok: true };
+        }
+
+        if (state.levelSyncStatus[levelId] === 'submitting') {
+          return { ok: true };
+        }
+
+        set((prev) => ({
+          levelSyncStatus: { ...prev.levelSyncStatus, [levelId]: 'submitting' },
+          levelSyncErrors: { ...prev.levelSyncErrors, [levelId]: null },
+        }));
+
+        try {
+          let payload: Record<string, unknown>;
+          let durationSeconds: number | undefined;
+
+          if (levelId === 1) {
+            const c = state.classroom;
+            payload = {
+              answers: {
+                blackboard: c.submittedAnswers?.blackboard ?? 'clock',
+                notebook: c.submittedAnswers?.notebook ?? 'piano',
+                textbook: c.submittedAnswers?.textbook ?? 'towel',
+              },
+              wrongAnswers: c.wrongAnswers,
+              hintsUsed: c.hintedIds,
+              drawerOpened: c.drawerOpened,
+              keyCollected: c.keyCollected,
+              doorUnlocked: c.doorUnlocked,
+            };
+            if (c.startedAt && c.completedAt) {
+              durationSeconds = Math.max(
+                0,
+                Math.floor((c.completedAt - c.startedAt) / 1000),
+              );
+            }
+          } else if (levelId === 2) {
+            const l = state.library;
+            const rounds = ([1, 2, 3] as const).map((r) => {
+              const sub = l.completedRoundSubmissions?.[r];
+              return {
+                round: r,
+                seed: sub?.seed || undefined,
+                submittedSequence: sub?.submittedSequence ?? [],
+              };
+            });
+            payload = {
+              rounds,
+              incorrectAttempts: l.incorrectAttempts,
+              timeoutCount: l.timeoutCount,
+              doorExited: l.doorUnlocked,
+            };
+            if (l.startedAt && l.completedAt) {
+              durationSeconds = Math.max(
+                0,
+                Math.floor((l.completedAt - l.startedAt) / 1000),
+              );
+            }
+          } else if (levelId === 3) {
+            const cor = state.corridor;
+            payload = {
+              moves: cor.attemptMoveHistory ?? [],
+              failedAttempts: cor.failedAttempts,
+              includeChangingWall: true,
+            };
+            if (cor.startedAt && cor.completedAt) {
+              durationSeconds = Math.max(
+                0,
+                Math.floor((cor.completedAt - cor.startedAt) / 1000),
+              );
+            }
+          } else {
+            const lab = state.laboratory;
+            payload = {
+              rotations: lab.attemptRotationHistory ?? [],
+              failedAttempts: lab.failedAttempts,
+            };
+            if (lab.startedAt && lab.completedAt) {
+              durationSeconds = Math.max(
+                0,
+                Math.floor((lab.completedAt - lab.startedAt) / 1000),
+              );
+            }
+          }
+
+          const res = await apiClient.completeLevel(state.sessionId, levelId, {
+            payload,
+            durationSeconds,
+            idempotencyKey: `${state.sessionId}:level:${levelId}`,
+          });
+
+          set((prev) => ({
+            levelScores: res.levelScores,
+            totalScore: res.totalScore,
+            unlockedLevels: res.unlockedLevels,
+            completedLevels: res.completedLevels,
+            inventory: res.inventory,
+            currentLevel: res.currentLevel,
+            mainGateUnlocked: res.mainGateUnlocked,
+            levelSyncStatus: { ...prev.levelSyncStatus, [levelId]: 'synced' },
+            levelSyncErrors: { ...prev.levelSyncErrors, [levelId]: null },
+          }));
+
+          return { ok: true };
+        } catch (err) {
+          const message =
+            err instanceof ApiClientError || err instanceof Error
+              ? err.message
+              : `Failed to validate Level ${levelId} on the server.`;
+          set((prev) => ({
+            levelSyncStatus: { ...prev.levelSyncStatus, [levelId]: 'error' },
+            levelSyncErrors: { ...prev.levelSyncErrors, [levelId]: message },
+          }));
+          return { ok: false, error: message };
+        }
+      },
+
+      reconcileServerSessionAction: async () => {
+        const state = get();
+        if (state.sessionSource !== 'server' || !state.sessionId) {
+          return;
+        }
+        try {
+          await ensureAnonymousSession();
+          const { session } = await apiClient.getSession(state.sessionId);
+
+          set((prev) => ({
+            playerId: session.playerId,
+            playerName: session.playerName,
+            avatarId: session.avatarId,
+            challengeSeeds: session.challengeSeeds,
+            gameVersion: session.gameVersion,
+            currentLevel: session.currentLevel,
+            unlockedLevels: session.unlockedLevels,
+            completedLevels: session.completedLevels,
+            levelScores: session.levelScores,
+            totalScore: session.totalScore,
+            inventory: session.inventory,
+            mainGateUnlocked: session.mainGateUnlocked,
+            gameStatus: session.status,
+            sessionStartedAt: session.startedAt,
+            completedAt: session.completedAt,
+            finalResult: session.finalResult ?? prev.finalResult,
+            levelSyncStatus: {
+              1: session.completedLevels.includes(1)
+                ? 'synced'
+                : prev.levelSyncStatus[1],
+              2: session.completedLevels.includes(2)
+                ? 'synced'
+                : prev.levelSyncStatus[2],
+              3: session.completedLevels.includes(3)
+                ? 'synced'
+                : prev.levelSyncStatus[3],
+              4: session.completedLevels.includes(4)
+                ? 'synced'
+                : prev.levelSyncStatus[4],
+            },
+          }));
+        } catch {
+          // Keep current local state; UI retry remains available if needed
+        }
+      },
+
+      finalizeServerEscapeAction: async () => {
+        const state = get();
+        if (state.sessionSource !== 'server' || !state.sessionId) {
+          return get().finalizeEscapeAction();
+        }
+
+        if (state.gameStatus === 'completed' && state.finalResult) {
+          return {
+            ok: true,
+            result: state.finalResult,
+            alreadyFinalized: true,
+          };
+        }
+
+        if (state.finalizationSyncStatus === 'submitting') {
+          return {
+            ok: false,
+            result: null,
+            alreadyFinalized: false,
+          };
+        }
+
+        set({
+          finalizationSyncStatus: 'submitting',
+          finalizationError: null,
+        });
+
+        try {
+          const res = await apiClient.finalizeSession(state.sessionId);
+          set({
+            gameStatus: res.session.status,
+            completedAt: res.result.completedAt,
+            totalScore: res.result.totalScore,
+            levelScores: res.result.levelScores,
+            mainGateUnlocked: true,
+            finalResult: res.result,
+            finalizationSyncStatus: 'synced',
+            finalizationError: null,
+          });
+          return {
+            ok: true,
+            result: res.result,
+            alreadyFinalized: res.alreadyFinalized,
+          };
+        } catch (err) {
+          const message =
+            err instanceof ApiClientError || err instanceof Error
+              ? err.message
+              : 'Unable to finalize your escape on the server.';
+          set({
+            finalizationSyncStatus: 'error',
+            finalizationError: message,
+          });
+          return {
+            ok: false,
+            result: null,
+            alreadyFinalized: false,
+            error: message,
+          };
+        }
+      },
+
+      playAgainSameProfileAsync: async () => {
+        const current = get();
+        if (!current.playerId || current.playerName.trim().length < 2) {
+          return { ok: false, error: 'No registered player profile found.' };
+        }
+
+        try {
+          if (
+            current.sessionSource === 'server' &&
+            current.sessionId &&
+            current.gameStatus === 'in_progress'
+          ) {
+            await apiClient
+              .abandonSession(current.sessionId, 'play_again')
+              .catch(() => undefined);
+          }
+
+          await ensureAnonymousSession();
+          const { session } = await apiClient.createSession(current.playerId);
+          const freshSession = createInitialSessionState();
+
+          set({
+            ...freshSession,
+            sessionId: session.sessionId,
+            playerId: current.playerId,
+            authUserId: current.authUserId,
+            sessionSource: 'server',
+            challengeSeeds: session.challengeSeeds,
+            gameVersion: session.gameVersion,
+            playerName: current.playerName,
+            avatarId: current.avatarId,
+            introCompleted: true,
+            currentLevel: session.currentLevel,
+            unlockedLevels: session.unlockedLevels,
+            completedLevels: session.completedLevels,
+            levelScores: session.levelScores,
+            totalScore: session.totalScore,
+            gameStatus: 'in_progress',
+            inventory: session.inventory,
+            mainGateUnlocked: session.mainGateUnlocked,
+            sessionStartedAt: session.startedAt,
+            completedAt: null,
+            finalResult: null,
+          });
+
+          return { ok: true, sessionId: session.sessionId };
+        } catch (err) {
+          const message =
+            err instanceof ApiClientError || err instanceof Error
+              ? err.message
+              : 'Unable to start a new game session.';
+          return { ok: false, error: message };
+        }
+      },
+
+      abandonAndResetAsync: async () => {
+        const current = get();
+        if (
+          current.sessionSource === 'server' &&
+          current.sessionId &&
+          current.gameStatus === 'in_progress'
+        ) {
+          await apiClient
+            .abandonSession(current.sessionId, 'player_reset')
+            .catch(() => undefined);
+        }
+        get().resetProgress();
+      },
     }),
     {
       name: GAME_SESSION_STORAGE_KEY,
@@ -805,6 +1217,10 @@ export const useGameStore = create<GameStore>()(
       partialize: (state): GameState => ({
         sessionId: state.sessionId,
         playerId: state.playerId,
+        authUserId: state.authUserId,
+        sessionSource: state.sessionSource,
+        challengeSeeds: state.challengeSeeds,
+        gameVersion: state.gameVersion,
         playerName: state.playerName,
         avatarId: state.avatarId,
         introCompleted: state.introCompleted,
@@ -819,6 +1235,10 @@ export const useGameStore = create<GameStore>()(
         sessionStartedAt: state.sessionStartedAt,
         completedAt: state.completedAt,
         finalResult: state.finalResult,
+        levelSyncStatus: state.levelSyncStatus,
+        levelSyncErrors: state.levelSyncErrors,
+        finalizationSyncStatus: state.finalizationSyncStatus,
+        finalizationError: state.finalizationError,
         classroom: state.classroom,
         library: state.library,
         corridor: state.corridor,
@@ -876,6 +1296,19 @@ export const useGameStore = create<GameStore>()(
         return {
           ...currentState,
           ...saved,
+          sessionSource:
+            saved.sessionSource === 'server' ? 'server' : 'legacy_local',
+          authUserId: saved.authUserId ?? null,
+          challengeSeeds: saved.challengeSeeds ?? null,
+          gameVersion: saved.gameVersion ?? GAME_VERSION,
+          levelSyncStatus: {
+            ...createInitialSyncStatus(),
+            ...(saved.levelSyncStatus ?? {}),
+          },
+          levelSyncErrors: createInitialSyncErrors(),
+          finalizationSyncStatus:
+            saved.finalizationSyncStatus === 'synced' ? 'synced' : 'idle',
+          finalizationError: null,
           levelScores,
           totalScore: computeTotalScore(levelScores),
           unlockedLevels,

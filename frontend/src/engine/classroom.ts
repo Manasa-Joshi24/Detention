@@ -73,6 +73,7 @@ export function createInitialClassroomState(
     keyCollected: false,
     doorUnlocked: false,
     completed: false,
+    submittedAnswers: {},
     actionHistory: [],
   };
 }
@@ -389,6 +390,10 @@ export function submitClassroomAnswer(
       discoveredIds,
       solvedIds: nextSolvedIds,
       drawerUnlocked,
+      submittedAnswers: {
+        ...(state.submittedAnswers ?? {}),
+        [clueId]: rawAnswer.trim(),
+      },
       actionHistory: [
         ...state.actionHistory,
         {

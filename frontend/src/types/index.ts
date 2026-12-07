@@ -27,6 +27,7 @@ export type {
   AchievementBand,
   AvatarId,
   AvatarOption,
+  ChallengeSeeds,
   GameActions,
   GameState,
   GameStatus,
@@ -38,8 +39,10 @@ export type {
   MilestoneDestinationStatus,
   RoomVisualState,
   ScreenDestination,
+  SessionSource,
   SoundPreferences,
   StoryScene,
+  SyncStatus,
 } from './game';
 export {
   LabTileType,

@@ -349,6 +349,7 @@ export function createInitialLaboratoryState(
     securityUnlocked: false,
     winningRotations: null,
     completed: false,
+    attemptRotationHistory: [],
     actionHistory: [],
   };
 }
@@ -679,6 +680,10 @@ export function rotateLabMirror(
         completed: true,
         attemptStatus: 'completed',
         challengeState: 'LEVEL_COMPLETE',
+        attemptRotationHistory: [
+          ...(state.attemptRotationHistory ?? []),
+          { row, col },
+        ],
         actionHistory: [
           ...state.actionHistory,
           rotateLog,
@@ -761,6 +766,10 @@ export function rotateLabMirror(
       mirrorOrientations: nextOrientations,
       rotationsUsed: nextRotationsUsed,
       rotationsRemaining: nextRotationsRemaining,
+      attemptRotationHistory: [
+        ...(state.attemptRotationHistory ?? []),
+        { row, col },
+      ],
       actionHistory: [...state.actionHistory, rotateLog],
     },
     message,
@@ -839,6 +848,7 @@ export function retryLaboratoryAttempt(
     penalizedAttemptId: null,
     targetActivated: false,
     securityUnlocked: false,
+    attemptRotationHistory: [],
     actionHistory: newLogs,
   };
 

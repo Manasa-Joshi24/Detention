@@ -98,6 +98,11 @@ export function LibraryScene() {
 
   const library = useGameStore((state) => state.library);
   const completedLevels = useGameStore((state) => state.completedLevels);
+  const levelSyncStatus = useGameStore((state) => state.levelSyncStatus[2]);
+  const levelSyncError = useGameStore((state) => state.levelSyncErrors[2]);
+  const syncLevelCompletionAction = useGameStore(
+    (state) => state.syncLevelCompletionAction,
+  );
   const levelScores = useGameStore((state) => state.levelScores);
   const totalScore = useGameStore((state) => state.totalScore);
   const userReducedMotion = useGameStore(
@@ -457,6 +462,9 @@ export function LibraryScene() {
           rewardBadgeText="Library Pass stored in your persistent inventory."
           inspectReadOnlyLabel="Inspect Solved Library (Read-Only)"
           isReviewMode={completedLevels.includes(2)}
+          syncStatus={levelSyncStatus}
+          syncError={levelSyncError}
+          onRetrySync={() => void syncLevelCompletionAction(2)}
           onContinueAdventure={() => {
             audioService.playSfx("click");
             router.push("/game/corridor");

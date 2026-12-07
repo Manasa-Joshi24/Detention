@@ -80,9 +80,13 @@ function EscapeSequenceContent() {
   const userReducedMotion = useGameStore(
     (state) => state.soundPreferences.reducedMotion,
   );
-  const finalizeEscapeAction = useGameStore(
-    (state) => state.finalizeEscapeAction,
+  const finalizeServerEscapeAction = useGameStore(
+    (state) => state.finalizeServerEscapeAction,
   );
+  const finalizationSyncStatus = useGameStore(
+    (state) => state.finalizationSyncStatus,
+  );
+  const finalizationError = useGameStore((state) => state.finalizationError);
 
   const [sceneIndex, setSceneIndex] = useState(0);
   const disableMotion = Boolean(prefersReduced || userReducedMotion);
@@ -92,7 +96,7 @@ function EscapeSequenceContent() {
   // Auto-advance scenes smoothly (3.2s per scene unless skipped or final scene reached)
   useEffect(() => {
     if (isFinalScene) {
-      finalizeEscapeAction();
+      void finalizeServerEscapeAction();
       audioService.playSfx("victory");
       return;
     }
@@ -102,19 +106,21 @@ function EscapeSequenceContent() {
     }, disableMotion ? 2200 : 3200);
 
     return () => window.clearTimeout(timer);
-  }, [isFinalScene, disableMotion, finalizeEscapeAction]);
+  }, [isFinalScene, disableMotion, finalizeServerEscapeAction]);
 
-  const handleSkipOrFinish = useCallback(() => {
+  const handleSkipOrFinish = useCallback(async () => {
     audioService.playSfx("victory");
-    finalizeEscapeAction();
-    router.push("/results");
-  }, [finalizeEscapeAction, router]);
+    const res = await finalizeServerEscapeAction();
+    if (res.ok) {
+      router.push("/results");
+    }
+  }, [finalizeServerEscapeAction, router]);
 
   const handleSkipToFinal = useCallback(() => {
     audioService.playSfx("unlock");
-    finalizeEscapeAction();
+    void finalizeServerEscapeAction();
     setSceneIndex(ESCAPE_SCENES.length - 1);
-  }, [finalizeEscapeAction]);
+  }, [finalizeServerEscapeAction]);
 
   return (
     <StageContainer
@@ -298,17 +304,45 @@ function EscapeSequenceContent() {
               </Button>
             </>
           ) : (
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              fullWidth
-              data-testid="continue-to-results-btn"
-              onClick={handleSkipOrFinish}
-              rightIcon={<ArrowRight size={18} aria-hidden="true" />}
-            >
-              Continue to Results
-            </Button>
+            <div className="w-full flex flex-col gap-gutter-sm">
+              {finalizationSyncStatus === "error" && (
+                <div
+                  role="alert"
+                  className="rounded-lg bg-danger-container/50 border border-danger/50 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm"
+                >
+                  <span className="font-body text-body-sm text-on-danger-container">
+                    {finalizationError ??
+                      "Failed to save your final escape on the server."}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    onClick={() => void finalizeServerEscapeAction()}
+                  >
+                    Retry Finalization
+                  </Button>
+                </div>
+              )}
+
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                fullWidth
+                disabled={
+                  finalizationSyncStatus === "submitting" ||
+                  finalizationSyncStatus === "error"
+                }
+                data-testid="continue-to-results-btn"
+                onClick={() => void handleSkipOrFinish()}
+                rightIcon={<ArrowRight size={18} aria-hidden="true" />}
+              >
+                {finalizationSyncStatus === "submitting"
+                  ? "Finalizing Escape..."
+                  : "Continue to Results"}
+              </Button>
+            </div>
           )}
         </footer>
       </Card>
