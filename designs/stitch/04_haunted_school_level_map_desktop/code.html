@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — Haunted School Level Map</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] w-full flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Game HUD Header -->
+    <header class="w-full border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-md z-30">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <!-- Player Identity -->
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrADtSJDID2_CYhLKimEU7tdZy5KLSys-7jkoeurkw_Zy_i57gX5k6kzKQsOY2WQoBGM-biIq3loQzvMjATmY0jVPGSnbvo-CKe4ozBHJ30k2LnHWs25bYilAzh79gxsNiQ7SxXNSOcHU_Rw-ktUWhMkipQloVUKS7FqamSo2LX-Y77PwhqWHTnptXqDrwVExG4oGbVlkqcxizWv1qr5T_-ftL-axXM4qVcgfpNi9-Yd0Uw1_FEO" alt="Maya Lin" class="w-11 h-11 rounded-full object-cover border-2 border-primary">
+          <div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Room 1 of 4</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Oakridge High • Midnight Map</p>
+          </div>
+        </div>
+
+        <!-- Score & Overall Completion Progress -->
+        <div class="flex items-center gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs min-w-[200px]">
+            <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-on-surface-variant" data-design-text-token="mono-sm">ESCAPE PROGRESS</span>
+              <span class="text-on-surface" data-design-text-token="mono-sm">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+              <div class="h-full w-[8%] rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-surface-container border border-gold/40">
+            <span class="material-symbols-outlined text-[20px] text-gold" aria-hidden="true">stars</span>
+            <span class="font-mono text-mono-md text-gold tabular-nums" data-design-text-token="mono-md">000 / 400</span>
+          </div>
+        </div>
+
+        <!-- Sound, Settings & Pause Controls -->
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" aria-label="Toggle sound" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+          </button>
+          <button type="button" aria-label="Game settings" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          </button>
+          <button type="button" aria-label="Pause game" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Illustrated School Map Canvas -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-xl py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+      <!-- Left: Interactive Illustrated Campus Map (8 cols) -->
+      <section aria-label="Haunted School Map" class="lg:col-span-8 relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low min-h-[540px] flex flex-col justify-between">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCq2lm3KTxzY5ms8q45h9gf9ZZf1E12I3XnoqEQwNpAPRY8CW0hzqM6VoccyzmGCArsHmrWvepDXMQiELUxF5DKcH6KNSX0a6-QX0YMx79tvF-khMOGVVoTSZS0SxF86_V_1sSpnkQRBwu30dAqe0xxLNyeTuEiRZu8kxms2fyDHp3LEUxl8vk4KvMhOsQl9TtzHp6KhuypKUYId39FAt7xwDGIKQ7V3oT0ClaqaMhwSHlZbpBdbBP3PPy3CEI0MQ" alt="Illustrated midnight floorplan of Oakridge High School" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none">
+        <div class="absolute inset-0 bg-gradient-to-br from-surface/70 via-surface-container-low/60 to-surface/85 pointer-events-none"></div>
+
+        <!-- Glowing Pathway SVG Connecting All 5 Nodes -->
+        <svg viewBox="0 0 800 500" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Completed / Active Path Segment -->
+          <path d="M 120 350 C 200 350, 210 170, 290 170" fill="none" stroke="#A855F7" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 8" opacity="0.85"></path>
+          <!-- Locked Path Segments -->
+          <path d="M 290 170 C 370 170, 390 310, 470 310 C 550 310, 560 160, 640 160 C 690 160, 700 330, 700 370" fill="none" stroke="#474554" stroke-width="3" stroke-dasharray="6 6" opacity="0.7"></path>
+        </svg>
+
+        <!-- Map Header Legend -->
+        <div class="relative z-10 p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-display text-display-md text-on-surface" data-design-text-token="display-md">Oakridge High</h1>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Follow the glowing path to unlock the main gate.</p>
+          </div>
+          <!-- 3 Level States Legend -->
+          <div class="flex flex-wrap items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface/85 backdrop-blur-md border border-outline-variant">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-success" data-design-text-token="label-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-success"></span> Completed
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Available
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-outline"></span> Locked
+            </span>
+          </div>
+        </div>
+
+        <!-- Positioned Room Nodes Along the Glowing Pathway -->
+        <div class="relative z-10 flex-1 grid grid-cols-5 gap-gutter-sm items-center px-gutter-lg py-gutter-lg">
+          <!-- Node 1: Classroom (Currently Available) -->
+          <button type="button" class="room-node self-end mb-gutter-xl flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/95 backdrop-blur-md border-2 border-primary shadow-[0_0_28px_rgba(168,85,247,0.5)] hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu_book</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Classroom</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Available</span>
+          </button>
+
+          <!-- Node 2: Library (Locked) -->
+          <div class="self-start mt-gutter-lg flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant">
+            <div class="w-12 h-12 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center border border-outline">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface-variant" data-design-text-token="title-md">Library</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Locked</span>
+          </div>
+
+          <!-- Node 3: Corridor (Locked) -->
+          <div class="self-end mb-gutter-lg flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant">
+            <div class="w-12 h-12 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center border border-outline">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface-variant" data-design-text-token="title-md">Corridor</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Locked</span>
+          </div>
+
+          <!-- Node 4: Science Lab (Locked) -->
+          <div class="self-start mt-gutter-md flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-outline-variant">
+            <div class="w-12 h-12 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center border border-outline">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock</span>
+            </div>
+            <span class="font-headline text-title-md text-on-surface-variant" data-design-text-token="title-md">Science Lab</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Locked</span>
+          </div>
+
+          <!-- Node 5: Main Exit Gate (Locked) -->
+          <div class="self-end mb-gutter-sm flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-gold/30">
+            <div class="w-12 h-12 rounded-full bg-gold-container text-gold flex items-center justify-center border border-gold/40">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">door_front</span>
+            </div>
+            <span class="font-headline text-title-md text-gold" data-design-text-token="title-md">Exit Gate</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">4 Seals</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Current Objective & Journey Panel (4 cols) -->
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-lg justify-between">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-primary/40 p-gutter-lg flex flex-col gap-gutter-md shadow-[0_0_24px_rgba(168,85,247,0.18)]">
+          <header class="flex items-center justify-between">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+              Current Objective
+            </span>
+            <span class="font-mono text-mono-sm text-gold tabular-nums" data-design-text-token="mono-sm">MAX 100 PTS</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Level 1: The Classroom</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Inspect the blackboard, student notebooks, and teacher&#39;s desk to uncover three clues and unlock the classroom door.
+            </p>
+          </div>
+
+          <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Reward</span>
+            <span class="font-body text-body-sm text-gold flex items-center gap-gutter-xs" data-design-text-token="body-sm">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">key</span>
+              Classroom Key &amp; Library Access
+            </span>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-outline-variant">
+            <button type="button" onclick="document.getElementById(&#39;next-phase-notice&#39;).classList.remove(&#39;hidden&#39;)" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg shadow-[0_0_24px_rgba(168,85,247,0.45)] hover:bg-on-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">door_open</span>
+              <span data-design-text-token="label-lg">Enter Room</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Level Progression Indicators -->
+        <section class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Escape Route</h3>
+          <ol class="flex flex-col gap-gutter-sm">
+            <li class="flex items-center justify-between p-gutter-sm rounded-md bg-primary-container/30 border border-primary/40">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">1. Classroom</span>
+              <span class="font-mono text-mono-sm text-on-primary-container" data-design-text-token="mono-sm">ACTIVE</span>
+            </li>
+            <li class="flex items-center justify-between p-gutter-sm rounded-md bg-surface-container border border-outline-variant">
+              <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">2. Library</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">LOCKED</span>
+            </li>
+            <li class="flex items-center justify-between p-gutter-sm rounded-md bg-surface-container border border-outline-variant">
+              <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">3. Corridor</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">LOCKED</span>
+            </li>
+            <li class="flex items-center justify-between p-gutter-sm rounded-md bg-surface-container border border-outline-variant">
+              <span class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">4. Science Lab</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">LOCKED</span>
+            </li>
+          </ol>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Notice for Next Phase -->
+    <div id="next-phase-notice" class="hidden fixed bottom-6 right-6 z-50 rounded-lg bg-surface-container border border-primary/50 px-gutter-lg py-gutter-md flex items-center gap-gutter-md shadow-[0_0_24px_rgba(168,85,247,0.3)]" role="status">
+      <span class="material-symbols-outlined text-[22px] text-gold" aria-hidden="true">auto_awesome</span>
+      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Level 1: The Classroom is ready to build in the next phase!</span>
+      <button type="button" onclick="document.getElementById(&#39;next-phase-notice&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss notice" class="text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+  </div>
+
+
+</body></html>

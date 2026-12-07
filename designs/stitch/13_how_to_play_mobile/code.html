@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — How to Play (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[884px] w-full flex flex-col p-gutter-md gap-gutter-md bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between">
+      <h1 class="font-display text-display-md-mobile text-on-surface" data-design-text-token="display-md-mobile">How to Play</h1>
+      <a href="../04-level-map-mobile/LevelMapMobile.html" class="min-h-[44px] px-gutter-md rounded-md bg-surface-container/85 border border-outline-variant text-on-surface font-label text-label-sm flex items-center gap-1">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-sm">Map</span>
+      </a>
+    </header>
+
+    <div class="rounded-xl bg-surface-container border border-primary/40 p-gutter-md flex flex-col gap-1">
+      <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">4 Connected Levels • 400 Pts</span>
+      <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+        Clear Classroom, Library, Corridor, and Science Lab in order to unlock the Main Exit Gate.
+      </p>
+    </div>
+
+    <section class="flex flex-col gap-gutter-sm">
+      <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-1">
+        <span class="font-headline text-title-md text-on-primary-container" data-design-text-token="title-md">1. Classroom Riddles</span>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tap hotspots, solve 3 riddles, and open the drawer for the key.</p>
+      </article>
+      <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-1">
+        <span class="font-headline text-title-md text-on-primary-container" data-design-text-token="title-md">2. Library Memory</span>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Memorise and repeat 3, 4, and 5-symbol sequences before time runs out.</p>
+      </article>
+      <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-1">
+        <span class="font-headline text-title-md text-on-secondary-container" data-design-text-token="title-md">3. Corridor Stealth</span>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Use the D-pad or arrow keys. Watch 24 energy and keep noise under 6/6.</p>
+      </article>
+      <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-1">
+        <span class="font-headline text-title-md text-on-danger-container" data-design-text-token="title-md">4. Science Lab Laser</span>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Rotate 3 mirrors within 8 moves to aim the red laser into the sensor.</p>
+      </article>
+    </section>
+
+    <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-1">
+      <span class="font-label text-label-sm text-gold" data-design-text-token="label-sm">Scoring &amp; Retries</span>
+      <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+        Failed rooms retry with a -10 pt penalty without losing prior room progress.
+      </p>
+    </div>
+  </div>
+
+
+</body></html>

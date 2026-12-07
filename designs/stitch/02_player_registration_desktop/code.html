@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — Player Registration</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[1024px] w-full overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Haunted Classroom Backdrop -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBGT5S-FllexD_GT99ki8Cd6kMtLAGKt2IhL1dbEnlybrQQzY58EGVkx8vLaVGlrHJKAmwhz5Cy1gMYBqoLF061Lgml3Bi__BBpdHt9QNkw72iGoFQScb3knb9IOVGNnlRISJReMQrtjpPZhKgd5aDOKE0QU1Jv66128jJ7sXk5JWxnjM_wpB0bSCMoyZHr_atGnKI2vbRzbI9tHFDD1aY36VDuQgzvt0mjJD5zqP7bZQbyAk8dXKcMAVJBLA" alt="Dark haunted classroom with moonlight streaming through tall windows" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none">
+    <div class="absolute inset-0 bg-surface/80 backdrop-blur-sm pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="relative z-20 w-full max-w-6xl mx-auto px-gutter-xl pt-gutter-lg flex items-center justify-between">
+      <a href="../01-welcome-desktop/WelcomeDesktop.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-surface-container/85 backdrop-blur-md text-on-surface border border-outline-variant hover:border-primary font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">Back</span>
+      </a>
+
+      <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-surface-container/85 backdrop-blur-md border border-outline-variant font-mono text-mono-sm text-gold tabular-nums">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+        <span data-design-text-token="mono-sm">NIGHT PASS • 12:00 AM</span>
+      </div>
+    </header>
+
+    <!-- Old School Student Identity Card -->
+    <main class="relative z-20 flex-1 flex items-center justify-center px-gutter-xl py-gutter-lg">
+      <section aria-labelledby="id-card-heading" class="w-full max-w-3xl rounded-xl bg-surface-container/95 backdrop-blur-md border border-primary/40 shadow-[0_0_40px_rgba(168,85,247,0.2)] overflow-hidden">
+        <!-- Vintage School ID Card Header Strip -->
+        <div class="bg-surface-container-low border-b border-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center text-on-primary-container">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">school</span>
+            </div>
+            <div>
+              <h1 id="id-card-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">
+                Oakridge High — Student Identity Card
+              </h1>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                Register your student pass to begin tonight&#39;s escape.
+              </p>
+            </div>
+          </div>
+          <span class="font-mono text-mono-sm text-gold border border-gold/40 bg-gold-container px-gutter-sm py-gutter-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">
+            ID #0412
+          </span>
+        </div>
+
+        <!-- Card Body: Two-Column ID Layout -->
+        <form id="reg-form" novalidate class="p-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Left Column: Selected Student Photo & Stamp -->
+          <div class="md:col-span-4 flex flex-col items-center gap-gutter-md bg-surface-container-low rounded-lg border border-outline-variant p-gutter-md">
+            <div class="relative w-40 h-40 rounded-lg overflow-hidden border-2 border-primary/60 shadow-[0_0_20px_rgba(168,85,247,0.25)]">
+              <img id="selected-avatar-img" src="https://lh3.googleusercontent.com/aida/ALJJyrADtSJDID2_CYhLKimEU7tdZy5KLSys-7jkoeurkw_Zy_i57gX5k6kzKQsOY2WQoBGM-biIq3loQzvMjATmY0jVPGSnbvo-CKe4ozBHJ30k2LnHWs25bYilAzh79gxsNiQ7SxXNSOcHU_Rw-ktUWhMkipQloVUKS7FqamSo2LX-Y77PwhqWHTnptXqDrwVExG4oGbVlkqcxizWv1qr5T_-ftL-axXM4qVcgfpNi9-Yd0Uw1_FEO" alt="Selected student avatar portrait" class="w-full h-full object-cover">
+            </div>
+            <div class="text-center flex flex-col gap-gutter-xs">
+              <span id="selected-avatar-name" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
+              <span id="selected-avatar-trait" class="font-body text-body-sm text-on-primary-container" data-design-text-token="body-sm">Resourceful • Carries Flashlight</span>
+            </div>
+            <div class="w-full pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+              <span data-design-text-token="mono-sm">STATUS</span>
+              <span class="text-gold" data-design-text-token="mono-sm">DETAINED</span>
+            </div>
+          </div>
+
+          <!-- Right Column: Nickname Input & Avatar Picker -->
+          <div class="md:col-span-8 flex flex-col gap-gutter-lg">
+            <!-- Nickname Field -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Student Nickname</span>
+              <input id="nickname-input" type="text" maxlength="16" placeholder="Enter your student nickname (e.g. NightOwl)" aria-describedby="nickname-feedback" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded-md bg-surface-container-low text-on-surface placeholder-on-surface-variant border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary/40 font-body text-body-md transition-colors duration-state-change ease-state-change">
+              <span id="nickname-feedback" role="alert" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                3–16 characters, letters, numbers, or spaces.
+              </span>
+            </label>
+
+            <!-- Character Avatar Selection -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Choose Your Character</span>
+              <div class="grid grid-cols-4 gap-gutter-md" role="radiogroup" aria-label="Character avatar selection">
+                <button type="button" role="radio" aria-checked="false" data-avatar-name="Leo Vance" data-avatar-trait="Observant • Sharp Memory" data-avatar-src="../../images/avatar_leo.jpg" class="avatar-option group rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary p-gutter-xs flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrD32enMHXZ4NtHdrsy_0FQKEuSnABTn0VawVa01cL0jq1L-WS36O64ajGhOZ8bHbIrBrTyV7VIhOCYdHABGcAHDn5zebUcIE3ctXatE_2tpLnmF_LSmzdPvwgx5S87afOYL5S81xHJ3lHPSDw-kt41nxBxIENyq5MqGxWNtAQsPGn3W6L3W6bBPoM_wBKwORusxhTncZCNHo6t5Ut7z6hJM3ytuHLyNOF3P709IEd64E1Nu4AI" alt="Leo Vance" class="w-full aspect-square object-cover rounded-md">
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Leo</span>
+                </button>
+
+                <button type="button" role="radio" aria-checked="true" data-avatar-name="Maya Lin" data-avatar-trait="Resourceful • Carries Flashlight" data-avatar-src="../../images/avatar_maya.jpg" class="avatar-option group rounded-lg bg-primary-container/40 border-2 border-primary p-gutter-xs flex flex-col items-center gap-gutter-xs shadow-[0_0_16px_rgba(168,85,247,0.35)] transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrADtSJDID2_CYhLKimEU7tdZy5KLSys-7jkoeurkw_Zy_i57gX5k6kzKQsOY2WQoBGM-biIq3loQzvMjATmY0jVPGSnbvo-CKe4ozBHJ30k2LnHWs25bYilAzh79gxsNiQ7SxXNSOcHU_Rw-ktUWhMkipQloVUKS7FqamSo2LX-Y77PwhqWHTnptXqDrwVExG4oGbVlkqcxizWv1qr5T_-ftL-axXM4qVcgfpNi9-Yd0Uw1_FEO" alt="Maya Lin" class="w-full aspect-square object-cover rounded-md">
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Maya</span>
+                </button>
+
+                <button type="button" role="radio" aria-checked="false" data-avatar-name="Zane Brooks" data-avatar-trait="Agile • Quick Reflexes" data-avatar-src="../../images/avatar_zane.jpg" class="avatar-option group rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary p-gutter-xs flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrANMahChO7PMYu1Zhhp4soNQx4MKiroBB1CKcsqHVi4W2oIW4RKDXK2_xx7lkQUC3a4vGpc0Kz9HWCrQxq2vknP2EUAg6BPxLqcgNPdCbX1pUsfPYq-ZkxfpWFq_6W_v260RLskMcsEKeV_omO5PLYbBvo0SfKyjZSFvZKtwbR2-bXmIN7_H4llEd9V-V6jsy2Xboojm8pSp2a2L06Rv9pwOdcr6avoelxqAkPpmcWraYJk1teh" alt="Zane Brooks" class="w-full aspect-square object-cover rounded-md">
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Zane</span>
+                </button>
+
+                <button type="button" role="radio" aria-checked="false" data-avatar-name="Aria Chen" data-avatar-trait="Curious • Keen Listener" data-avatar-src="../../images/avatar_aria.jpg" class="avatar-option group rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary p-gutter-xs flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWpoXLaC8crXejtPmfNL4pYhnOcW9xKcnEbSmDJh3xhrdvUOfK2RMlNwYN3MlqeOSrsliXQ3o3HklIdrqt5PPe-UNJt1LRAcwvpO34l0qEDyjP1ZHYrKDlXiy_Y-nZVcAbM6sXWP12An3sPvnpM9t1mw-WWw1YYQuWpF8Ka53bF9tiQft82CXmZyNadIiwKqXOT58mzsIcYc_5QxsZeHcbcDByUxtl3iW_vTYpUoJO7M-UhJw" alt="Aria Chen" class="w-full aspect-square object-cover rounded-md">
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Aria</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit / Start Adventure -->
+            <div class="pt-gutter-sm flex items-center justify-end gap-gutter-md border-t border-outline-variant">
+              <button type="submit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-xl py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg shadow-[0_0_24px_rgba(168,85,247,0.45)] hover:bg-on-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+                <span data-design-text-token="label-lg">Start Adventure</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="relative z-20 w-full max-w-6xl mx-auto px-gutter-xl pb-gutter-lg text-center">
+      <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+        No email or password required—your student pass is saved locally for this escape.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const options = document.querySelectorAll('.avatar-option');
+    const previewImg = document.getElementById('selected-avatar-img');
+    const previewName = document.getElementById('selected-avatar-name');
+    const previewTrait = document.getElementById('selected-avatar-trait');
+
+    options.forEach(btn => {
+      btn.addEventListener('click', () => {
+        options.forEach(o => {
+          o.setAttribute('aria-checked', 'false');
+          o.className = 'avatar-option group rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary p-gutter-xs flex flex-col items-center gap-gutter-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        });
+        btn.setAttribute('aria-checked', 'true');
+        btn.className = 'avatar-option group rounded-lg bg-primary-container/40 border-2 border-primary p-gutter-xs flex flex-col items-center gap-gutter-xs shadow-[0_0_16px_rgba(168,85,247,0.35)] transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+        previewImg.src = btn.dataset.avatarSrc;
+        previewName.textContent = btn.dataset.avatarName;
+        previewTrait.textContent = btn.dataset.avatarTrait;
+      });
+    });
+
+    const form = document.getElementById('reg-form');
+    const nicknameInput = document.getElementById('nickname-input');
+    const feedback = document.getElementById('nickname-feedback');
+
+    function validateNickname() {
+      const val = nicknameInput.value.trim();
+      if (val.length < 3) {
+        nicknameInput.setAttribute('aria-invalid', 'true');
+        nicknameInput.classList.remove('border-outline-variant', 'border-success');
+        nicknameInput.classList.add('border-danger');
+        feedback.textContent = 'Nickname must be at least 3 characters long.';
+        feedback.className = 'font-body text-body-sm text-danger';
+        return false;
+      }
+      if (!/^[a-zA-Z0-9 ]+$/.test(val)) {
+        nicknameInput.setAttribute('aria-invalid', 'true');
+        nicknameInput.classList.remove('border-outline-variant', 'border-success');
+        nicknameInput.classList.add('border-danger');
+        feedback.textContent = 'Use only letters, numbers, and spaces.';
+        feedback.className = 'font-body text-body-sm text-danger';
+        return false;
+      }
+      nicknameInput.setAttribute('aria-invalid', 'false');
+      nicknameInput.classList.remove('border-danger', 'border-outline-variant');
+      nicknameInput.classList.add('border-success');
+      feedback.textContent = 'Pass verified! Ready to enter Oakridge High.';
+      feedback.className = 'font-body text-body-sm text-success';
+      return true;
+    }
+
+    nicknameInput.addEventListener('input', validateNickname);
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (validateNickname()) {
+        try { localStorage.setItem('detention_player_name', nicknameInput.value.trim()); } catch (_) {}
+        window.location.href = '../03-story-intro-desktop/StoryIntroDesktop.html';
+      }
+    });
+  </script>
+
+
+</body></html>

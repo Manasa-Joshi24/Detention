@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — Level 4: The Science Laboratory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] w-full flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Common Gameplay HUD -->
+    <header class="w-full border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-md z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center text-on-primary-container shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">nights_stay</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrADtSJDID2_CYhLKimEU7tdZy5KLSys-7jkoeurkw_Zy_i57gX5k6kzKQsOY2WQoBGM-biIq3loQzvMjATmY0jVPGSnbvo-CKe4ozBHJ30k2LnHWs25bYilAzh79gxsNiQ7SxXNSOcHU_Rw-ktUWhMkipQloVUKS7FqamSo2LX-Y77PwhqWHTnptXqDrwVExG4oGbVlkqcxizWv1qr5T_-ftL-axXM4qVcgfpNi9-Yd0Uw1_FEO" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover border-2 border-primary">
+            <div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Level 4: Science Lab</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Overall Progress: 75%</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-surface-container border border-gold/40">
+            <span class="material-symbols-outlined text-[18px] text-gold" aria-hidden="true">stars</span>
+            <span class="font-mono text-mono-md text-gold tabular-nums" data-design-text-token="mono-md">300 / 400</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-surface-container border border-outline-variant">
+            <span class="material-symbols-outlined text-[18px] text-on-primary-container" aria-hidden="true">timer</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">08:52</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container border border-outline-variant" aria-label="Inventory">
+            <span class="font-label text-label-sm text-on-surface-variant pr-1" data-design-text-token="label-sm">Bag</span>
+            <div class="w-8 h-8 rounded-sm bg-gold-container border border-gold/40 flex items-center justify-center text-gold" title="Classroom Key">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">key</span>
+            </div>
+            <div class="w-8 h-8 rounded-sm bg-primary-container border border-primary/40 flex items-center justify-center text-on-primary-container" title="Library Seal">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+            </div>
+            <div class="w-8 h-8 rounded-sm bg-secondary-container border border-secondary/40 flex items-center justify-center text-on-secondary-container" title="Corridor Key">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">vpn_key</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" aria-label="Toggle sound" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+          </button>
+          <button type="button" aria-label="Pause game" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Science Lab Laser Puzzle Stage -->
+    <main class="relative flex-1 w-full overflow-hidden">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAqjOV11rcAevB2QljFw8_u08TKWjumc63V4QrDYmf31DDvt3VyAHjwEa3T_uOU0JqURfcpS5nWeEBeO3NiY8WscxYiB92sYhutZWcQ4EnkpzeMchdVQRLX1dS6g2Pg4tJ7GlBa8GtAbazwDm4fJpqF2c6Pmrf4dLq1HIbngtrVJGKpHfXgcaIddlPYIzLMbdNl2xhq6Jd0Td1yGx9sUCkWeGYkwBGpxL9GCJ0_szwSSA-uMAEhc76ekIdSQ" alt="Abandoned science laboratory at midnight with glowing beakers and security console" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface/80 via-surface/65 to-surface/90 pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Centerpiece: 5x5 Laser Puzzle Grid (8 cols) -->
+        <section aria-label="5 by 5 Laser Puzzle Grid" class="lg:col-span-8 rounded-xl bg-surface-container/90 backdrop-blur-md border border-primary/40 p-gutter-lg flex flex-col items-center gap-gutter-md shadow-[0_0_32px_rgba(168,85,247,0.2)]">
+          <div class="w-full flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Laser Security Grid</h1>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Redirect the glowing red beam to power the target sensor.</p>
+            </div>
+            <span id="security-pill" class="px-gutter-md py-gutter-xs rounded-full bg-danger-container text-on-danger-container border border-danger/50 font-mono text-mono-sm" data-design-text-token="mono-sm">
+              SECURITY: LOCKED
+            </span>
+          </div>
+
+          <!-- 5x5 Grid + SVG Laser Beam Overlay -->
+          <div class="relative w-full max-w-[480px] aspect-square p-gutter-sm rounded-lg bg-surface-container-low border border-outline-variant">
+            <div id="laser-grid" class="grid grid-cols-5 grid-rows-5 gap-gutter-sm w-full h-full">
+              <!-- Cells rendered by script -->
+            </div>
+            <svg id="laser-svg" viewBox="0 0 500 500" class="absolute inset-0 w-full h-full pointer-events-none p-gutter-sm" aria-hidden="true">
+              <polyline id="laser-glow" points fill="none" stroke="#EF4444" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"></polyline>
+              <polyline id="laser-beam" points fill="none" stroke="#EF4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Right: Security Console & Instructions (4 cols) -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Security Console</h2>
+              <span class="font-mono text-mono-sm text-gold tabular-nums" data-design-text-token="mono-sm">FINAL ROOM</span>
+            </header>
+
+            <!-- Remaining Rotations Indicator -->
+            <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex items-center justify-between">
+              <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Remaining Rotations</span>
+              <span id="rotations-val" class="font-mono text-mono-lg text-gold tabular-nums" data-design-text-token="mono-lg">8</span>
+            </div>
+
+            <!-- Security Lock Status -->
+            <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Door Lock Status</span>
+              <span id="lock-status" class="font-mono text-mono-sm text-on-danger-container" data-design-text-token="mono-sm">LOCKED</span>
+            </div>
+
+            <!-- Gameplay Instructions -->
+            <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-primary-container uppercase tracking-wider" data-design-text-token="label-sm">Instructions</span>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                Click any of the three mirrors on the 5×5 grid to rotate its angle by 90°. Guide the red laser beam around obstacles into the target sensor within 8 rotations.
+              </p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <button id="reset-laser-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="flex-1 inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md bg-surface-container/85 border border-outline-variant hover:border-primary text-on-surface font-label text-label-lg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+                <span data-design-text-token="label-lg">Reset Puzzle</span>
+              </button>
+            </footer>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // 5x5 grid: emitter at (0,1) firing right.
+    // Mirrors at (2,1), (2,3), (4,3). Target at (4,0). Obstacles at (3,1), (1,3).
+    // Mirror state: '/' or '\'
+    let mirrors = { '2,1': '/', '2,3': '/', '4,3': '/' }; // Clicking (2,1)->'\', (2,3)->'\', (4,3)->'/' solves!
+    let rotations = 8;
+    const obstacles = new Set(['3,1', '1,3']);
+    const gridEl = document.getElementById('laser-grid');
+
+    function traceLaser() {
+      let x = 0, y = 1, dx = 1, dy = 0;
+      const pts = [`${x * 100 + 50},${y * 100 + 50}`];
+      let hitTarget = false;
+      for (let step = 0; step < 20; step++) {
+        x += dx;
+        y += dy;
+        if (x < 0 || x >= 5 || y < 0 || y >= 5) {
+          pts.push(`${(x - dx * 0.5) * 100 + 50},${(y - dy * 0.5) * 100 + 50}`);
+          break;
+        }
+        pts.push(`${x * 100 + 50},${y * 100 + 50}`);
+        const key = `${x},${y}`;
+        if (obstacles.has(key)) break;
+        if (x === 4 && y === 0) { hitTarget = true; break; }
+        if (mirrors[key]) {
+          if (mirrors[key] === '\\') { [dx, dy] = [dy, dx]; }
+          else { [dx, dy] = [-dy, -dx]; }
+        }
+      }
+      document.getElementById('laser-beam').setAttribute('points', pts.join(' '));
+      document.getElementById('laser-glow').setAttribute('points', pts.join(' '));
+      const pill = document.getElementById('security-pill');
+      const status = document.getElementById('lock-status');
+      if (hitTarget) {
+        pill.textContent = 'SECURITY: UNLOCKED';
+        pill.className = 'px-gutter-md py-gutter-xs rounded-full bg-success-container text-on-success-container border border-success/50 font-mono text-mono-sm';
+        status.textContent = 'UNLOCKED';
+        status.className = 'font-mono text-mono-sm text-on-success-container';
+      } else {
+        pill.textContent = 'SECURITY: LOCKED';
+        pill.className = 'px-gutter-md py-gutter-xs rounded-full bg-danger-container text-on-danger-container border border-danger/50 font-mono text-mono-sm';
+        status.textContent = 'LOCKED';
+        status.className = 'font-mono text-mono-sm text-on-danger-container';
+      }
+    }
+
+    function renderGrid() {
+      gridEl.innerHTML = '';
+      for (let y = 0; y < 5; y++) {
+        for (let x = 0; x < 5; x++) {
+          const key = `${x},${y}`;
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'rounded-md border flex items-center justify-center relative transition-colors duration-state-change ';
+          if (x === 0 && y === 1) {
+            cell.className += 'bg-danger-container border-danger text-on-danger-container cursor-default';
+            cell.innerHTML = '<span class="material-symbols-outlined text-[24px]" aria-hidden="true">flare</span>';
+            cell.setAttribute('aria-label', 'Laser emitter');
+          } else if (x === 4 && y === 0) {
+            cell.className += 'bg-gold-container border-gold text-gold cursor-default';
+            cell.innerHTML = '<span class="material-symbols-outlined text-[24px]" aria-hidden="true">sensors</span>';
+            cell.setAttribute('aria-label', 'Target sensor');
+          } else if (obstacles.has(key)) {
+            cell.className += 'bg-surface border-outline text-on-surface-variant cursor-not-allowed';
+            cell.innerHTML = '<span class="material-symbols-outlined text-[22px]" aria-hidden="true">block</span>';
+            cell.setAttribute('aria-label', 'Obstacle');
+          } else if (mirrors[key]) {
+            cell.className += 'bg-primary-container/60 border-2 border-primary hover:border-gold text-on-surface cursor-pointer';
+            const rot = mirrors[key] === '/' ? '-rotate-45' : 'rotate-45';
+            cell.innerHTML = `<span class="w-10 h-1.5 rounded-full bg-on-primary-container block ${rot} shadow-[0_0_10px_rgba(168,85,247,0.8)]"></span>`;
+            cell.setAttribute('aria-label', `Rotatable mirror (${mirrors[key]})`);
+            cell.addEventListener('click', () => {
+              if (rotations <= 0) return;
+              mirrors[key] = mirrors[key] === '/' ? '\\' : '/';
+              rotations--;
+              document.getElementById('rotations-val').textContent = String(rotations);
+              renderGrid();
+              traceLaser();
+            });
+          } else {
+            cell.className += 'bg-surface-container border-outline-variant cursor-default';
+          }
+          gridEl.appendChild(cell);
+        }
+      }
+      document.getElementById('rotations-val').textContent = String(rotations);
+    }
+
+    document.getElementById('reset-laser-btn').addEventListener('click', () => {
+      mirrors = { '2,1': '/', '2,3': '/', '4,3': '/' };
+      rotations = 8;
+      renderGrid();
+      traceLaser();
+    });
+
+    renderGrid();
+    traceLaser();
+  </script>
+
+
+</body></html>

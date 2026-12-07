@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — How to Play</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[1024px] w-full overflow-hidden flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBmzZIhapU_zg8H6fLqVMdNUOUup8HaP_aNoGgGTNcCQ8Zq6su_0FIHkdYr8DonT7-6q9wKr84qH7io_KDcx58qvFHXTlKKYxbshcvTz_uzRftzNKx_dw4uGpkIjVPKD6dhzijajkrmAj6P9pLOHPAx9ERveNcXIPDSIr2T-bF01LiztGDopRTAxLnI_ZHeW0dCny40gS8QONrAscClob4TXVkAt9z1GpGgSl5K6QoW9yIuDpqYeVNLXWq4tvCDag" alt="School map backdrop" class="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none">
+    <div class="absolute inset-0 bg-gradient-to-b from-surface/90 via-surface/95 to-surface pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-gutter-xl pt-gutter-xl pb-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <span class="font-label text-label-sm text-on-primary-container uppercase tracking-widest block" data-design-text-token="label-sm">Student Survival Guide</span>
+        <h1 class="font-display text-display-md text-on-surface" data-design-text-token="display-md">How to Play</h1>
+      </div>
+
+      <a href="../04-level-map-desktop/LevelMapDesktop.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-lg rounded-md bg-surface-container/85 border border-outline-variant hover:border-primary text-on-surface font-label text-label-lg">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">Back to School Map</span>
+      </a>
+    </header>
+
+    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-gutter-xl pb-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Continuous 4-Level Journey Banner -->
+      <section class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-primary/40 p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">One Continuous Escape</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-prose" data-design-text-token="body-md">
+          Unlock all four connected rooms in order—Classroom, Library, Forbidden Corridor, and Science Lab—to open the Main Exit Gate. Each room awards up to 100 points for a maximum total of 400.
+        </p>
+      </section>
+
+      <!-- Four Room Mechanics Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <article class="rounded-xl bg-surface-container/90 border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            </span>
+            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">1. Classroom Riddles</h3>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Click glowing hotspots on the blackboard, notebook, and textbook to solve 3 riddles. Unlock the teacher&#39;s drawer to collect the Classroom Key.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-container/90 border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+            </span>
+            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">2. Library Memory Challenge</h3>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Watch the friendly ghost reveal sequences of 3, 4, and 5 glowing symbols across three rounds, then repeat them before the countdown hits zero.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-container/90 border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_run</span>
+            </span>
+            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">3. Corridor Stealth, Energy &amp; Noise</h3>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Navigate the 7×7 maze with 24 energy. Grab the security key and reach the exit while keeping noise under 6/6—traps add noise and wake the monster.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-container/90 border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-10 h-10 rounded-md bg-danger-container text-on-danger-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flare</span>
+            </span>
+            <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">4. Science Lab Laser Reflection</h3>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Rotate the three mirrors on the 5×5 grid within 8 rotations to bounce the red laser beam around obstacles into the gold target sensor.
+          </p>
+        </article>
+      </section>
+
+      <!-- Scoring, Penalties & Controls -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <article class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-headline text-title-md text-gold" data-design-text-token="title-md">Scoring &amp; Retries</h3>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Hints and wrong attempts apply small point deductions. If a room fails, you retry only that room (-10 pts) without losing earlier progress.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-surface-container-low border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <h3 class="font-headline text-title-md text-on-primary-container" data-design-text-token="title-md">Keyboard &amp; Mobile Controls</h3>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Use <span class="font-mono text-on-surface">WASD</span> or <span class="font-mono text-on-surface">Arrow Keys</span> on desktop, or tap hotspots, symbol tiles, and the on-screen D-pad on mobile.
+          </p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

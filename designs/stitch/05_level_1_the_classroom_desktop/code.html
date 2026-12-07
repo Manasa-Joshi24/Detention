@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — Level 1: The Classroom</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] w-full flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Common Gameplay HUD -->
+    <header class="w-full border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-md z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Game Logo + Player Identity -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center text-on-primary-container shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">nights_stay</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrADtSJDID2_CYhLKimEU7tdZy5KLSys-7jkoeurkw_Zy_i57gX5k6kzKQsOY2WQoBGM-biIq3loQzvMjATmY0jVPGSnbvo-CKe4ozBHJ30k2LnHWs25bYilAzh79gxsNiQ7SxXNSOcHU_Rw-ktUWhMkipQloVUKS7FqamSo2LX-Y77PwhqWHTnptXqDrwVExG4oGbVlkqcxizWv1qr5T_-ftL-axXM4qVcgfpNi9-Yd0Uw1_FEO" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover border-2 border-primary">
+            <div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Level 1: Classroom</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Overall Progress: 0%</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score, Timer & Inventory -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-surface-container border border-gold/40">
+            <span class="material-symbols-outlined text-[18px] text-gold" aria-hidden="true">stars</span>
+            <span id="hud-score" class="font-mono text-mono-md text-gold tabular-nums" data-design-text-token="mono-md">000 / 400</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-surface-container border border-outline-variant">
+            <span class="material-symbols-outlined text-[18px] text-on-primary-container" aria-hidden="true">timer</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">03:45</span>
+          </div>
+
+          <!-- Compact Inventory Slots -->
+          <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container border border-outline-variant" aria-label="Inventory">
+            <span class="font-label text-label-sm text-on-surface-variant pr-1" data-design-text-token="label-sm">Bag</span>
+            <div id="inv-slot-1" class="w-8 h-8 rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant" title="Empty slot">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+            </div>
+            <div class="w-8 h-8 rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant" title="Empty slot">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sound & Pause Controls -->
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" aria-label="Toggle sound" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+          </button>
+          <button type="button" aria-label="Pause game" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Point-and-Click Escape Room Stage -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-md grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+      <!-- Interactive Classroom Scene (8 cols) -->
+      <section aria-label="Haunted Classroom Scene" class="lg:col-span-8 relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low min-h-[560px] flex flex-col justify-between">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDV68Yg8lWEM-wNQ3ci5A6LpKHfm4ugzETVvWWqiFBMeEaezj_MNc0gQdBgJz3qGEBKf7X8vTOAa5KOmJ0qVX4XXGIVwroEP1yr6LKko4siSp0CIGYJ6K1HVggsj2_hSoJtBRsOqKOQFMkcMMxH_AbdY0_jDD5iHbStIzVm0V3jAPIFwNoEEebU8D4wl0miusYaUHV0pCwqaXxQLQDPsPNEftqQek9r0XoWs8TWyVlH7yCNAnPKLvEFwZFspPENIMk" alt="Haunted classroom with blackboard, student desks, teacher&#39;s table, moonlight windows, and locked exit door" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+        <div class="absolute inset-0 bg-gradient-to-t from-surface/85 via-transparent to-surface/50 pointer-events-none"></div>
+
+        <!-- Top Room Status Strip -->
+        <div class="relative z-10 p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-primary/40">
+            <span class="material-symbols-outlined text-[18px] text-gold" aria-hidden="true">search</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Clues Found:</span>
+            <span id="clue-counter" class="font-mono text-mono-sm text-gold tabular-nums" data-design-text-token="mono-sm">0 / 3</span>
+          </div>
+
+          <button id="exit-door-btn" type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-full bg-surface-container/90 backdrop-blur-md border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change">
+            <span id="exit-door-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+            <span id="exit-door-label" data-design-text-token="label-sm">Exit Door: Locked</span>
+          </button>
+        </div>
+
+        <!-- Interactive Glowing Hotspots Layer -->
+        <div class="relative z-10 flex-1 grid grid-cols-2 md:grid-cols-4 gap-gutter-md items-center p-gutter-lg">
+          <!-- Hotspot 1: Blackboard -->
+          <button type="button" data-hotspot="blackboard" class="hotspot-btn self-start mt-gutter-md flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border-2 border-primary shadow-[0_0_24px_rgba(168,85,247,0.45)] hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit_note</span>
+            </span>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Blackboard</span>
+            <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Inspect Clue 1</span>
+          </button>
+
+          <!-- Hotspot 2: Student Notebook -->
+          <button type="button" data-hotspot="notebook" class="hotspot-btn self-end mb-gutter-lg flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-primary/60 shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:border-primary hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <span class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center border border-primary/50">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">book</span>
+            </span>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Notebook</span>
+            <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Inspect Clue 2</span>
+          </button>
+
+          <!-- Hotspot 3: Textbook -->
+          <button type="button" data-hotspot="textbook" class="hotspot-btn self-center flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-primary/60 shadow-[0_0_20px_rgba(168,85,247,0.3)] hover:border-primary hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <span class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center border border-primary/50">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            </span>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Textbook</span>
+            <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Inspect Clue 3</span>
+          </button>
+
+          <!-- Hotspot 4: Locked Teacher's Drawer -->
+          <button id="drawer-btn" type="button" class="self-end mb-gutter-sm flex flex-col items-center gap-gutter-xs p-gutter-md rounded-lg bg-surface-container/90 backdrop-blur-md border border-gold/50 hover:border-gold transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <span id="drawer-icon-wrap" class="w-10 h-10 rounded-full bg-gold-container text-gold flex items-center justify-center border border-gold/40">
+              <span id="drawer-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+            </span>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Teacher&#39;s Drawer</span>
+            <span id="drawer-status" class="font-label text-label-sm text-gold" data-design-text-token="label-sm">Needs 3 Clues</span>
+          </button>
+        </div>
+
+        <!-- Bottom Inventory & Hint Bar -->
+        <div class="relative z-10 p-gutter-md bg-surface-container-low/90 backdrop-blur-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-on-primary-container" aria-hidden="true">backpack</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Inventory:</span>
+            <span id="inventory-text" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">No key collected yet</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Click any glowing object to inspect</span>
+        </div>
+      </section>
+
+      <!-- Right: Active Riddle Popup & Investigation Panel (4 cols) -->
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-primary/40 p-gutter-lg flex flex-col gap-gutter-md shadow-[0_0_28px_rgba(168,85,247,0.2)] flex-1 justify-between">
+          <div class="flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span id="riddle-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+                Blackboard • Clue 1 of 3
+              </span>
+              <span class="font-mono text-mono-sm text-gold tabular-nums" data-design-text-token="mono-sm">+30 PTS</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 id="riddle-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">
+                The Dusty Chalk Riddle
+              </h1>
+              <p id="riddle-question" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                &#34;I have hands that cannot clap and a face that cannot smile. When midnight strikes, I echo through the hall. What am I?&#34;
+              </p>
+            </div>
+
+            <!-- Answer Input -->
+            <form id="riddle-form" class="flex flex-col gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Your Answer</span>
+                <input id="riddle-input" type="text" placeholder="Type one word..." class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded-md bg-surface-container-low text-on-surface placeholder-on-surface-variant border border-outline-variant focus:border-primary focus:ring-2 focus:ring-primary/40 font-body text-body-md">
+              </label>
+
+              <!-- Feedback Banner (Correct / Incorrect / Hint) -->
+              <div id="riddle-feedback" class="hidden rounded-md px-gutter-md py-gutter-sm border font-body text-body-sm" role="status"></div>
+
+              <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+                <button id="hint-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md bg-surface-container/85 border border-outline-variant hover:border-gold text-on-surface font-label text-label-lg transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px] text-gold" aria-hidden="true">lightbulb</span>
+                  <span data-design-text-token="label-lg">Hint</span>
+                </button>
+
+                <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg shadow-[0_0_20px_rgba(168,85,247,0.4)] hover:bg-on-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Submit Answer</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between">
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Solve all 3 clues to unlock the drawer
+            </span>
+            <a href="../06-library-desktop/LibraryDesktop.html" class="font-label text-label-sm text-on-primary-container hover:text-gold transition-colors">
+              <span data-design-text-token="label-sm">Next: Library →</span>
+            </a>
+          </footer>
+        </article>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const riddles = {
+      blackboard: {
+        badge: 'Blackboard • Clue 1 of 3',
+        title: 'The Dusty Chalk Riddle',
+        question: '"I have hands that cannot clap and a face that cannot smile. When midnight strikes, I echo through the hall. What am I?"',
+        answer: 'clock',
+        hint: 'Look up above the blackboard—it tells you it is 12:00 AM.'
+      },
+      notebook: {
+        badge: 'Notebook • Clue 2 of 3',
+        title: 'The Torn Detention Page',
+        question: '"The more you take away from me, the bigger I become. What am I?"',
+        answer: 'hole',
+        hint: 'Think of digging in the ground.'
+      },
+      textbook: {
+        badge: 'Textbook • Clue 3 of 3',
+        title: 'The Moonlight Atlas',
+        question: '"I have cities, but no houses; mountains, but no trees; and water, but no fish. What am I?"',
+        answer: 'map',
+        hint: 'You used one to navigate Oakridge High.'
+      }
+    };
+
+    let activeKey = 'blackboard';
+    const solved = new Set();
+    let hasKey = false;
+
+    const badgeEl = document.getElementById('riddle-badge');
+    const titleEl = document.getElementById('riddle-title');
+    const questionEl = document.getElementById('riddle-question');
+    const inputEl = document.getElementById('riddle-input');
+    const feedbackEl = document.getElementById('riddle-feedback');
+    const counterEl = document.getElementById('clue-counter');
+    const drawerStatus = document.getElementById('drawer-status');
+    const drawerIcon = document.getElementById('drawer-icon');
+
+    document.querySelectorAll('.hotspot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeKey = btn.dataset.hotspot;
+        const r = riddles[activeKey];
+        badgeEl.textContent = r.badge;
+        titleEl.textContent = r.title;
+        questionEl.textContent = r.question;
+        inputEl.value = '';
+        feedbackEl.classList.add('hidden');
+      });
+    });
+
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      feedbackEl.textContent = 'Hint: ' + riddles[activeKey].hint;
+      feedbackEl.className = 'rounded-md px-gutter-md py-gutter-sm border border-gold/40 bg-gold-container text-on-gold-container font-body text-body-sm';
+    });
+
+    document.getElementById('riddle-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = inputEl.value.trim().toLowerCase();
+      if (val === riddles[activeKey].answer) {
+        solved.add(activeKey);
+        counterEl.textContent = `${solved.size} / 3`;
+        feedbackEl.textContent = 'Correct! Clue unlocked.';
+        feedbackEl.className = 'rounded-md px-gutter-md py-gutter-sm border border-success/40 bg-success-container text-on-success-container font-body text-body-sm';
+        if (solved.size === 3) {
+          drawerStatus.textContent = 'Unlocked! Collect Key';
+          drawerIcon.textContent = 'key';
+        }
+      } else {
+        feedbackEl.textContent = 'Not quite—check the hint or inspect the room again.';
+        feedbackEl.className = 'rounded-md px-gutter-md py-gutter-sm border border-danger/40 bg-danger-container text-on-danger-container font-body text-body-sm';
+      }
+    });
+
+    document.getElementById('drawer-btn').addEventListener('click', () => {
+      if (solved.size === 3 && !hasKey) {
+        hasKey = true;
+        drawerStatus.textContent = 'Key Collected';
+        document.getElementById('inventory-text').textContent = 'Classroom Brass Key';
+        document.getElementById('inv-slot-1').innerHTML = '<span class="material-symbols-outlined text-[18px] text-gold" aria-hidden="true">key</span>';
+        document.getElementById('exit-door-icon').textContent = 'lock_open';
+        document.getElementById('exit-door-label').textContent = 'Exit Door: Unlocked!';
+      }
+    });
+  </script>
+
+
+</body></html>

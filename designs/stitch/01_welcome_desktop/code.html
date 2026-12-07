@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes fogDrift {
+      0%, 100% { transform: translateX(-2%) translateY(0); opacity: 0.45; }
+      50% { transform: translateX(2%) translateY(-6px); opacity: 0.65; }
+    }
+    .fog-layer { animation: fogDrift 14s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .fog-layer { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[1024px] w-full overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Atmospheric Haunted School Backdrop -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrD6tVTiYIENDNk_UkJVreVYJ2Vy66XR_dufFzyUwG3mm_QocQsI9RZtof4ZDZ6q-ZgWWT2_MrwBFucjaCBjgkxrYIwCKZbRqPJkeqWXYNS7lDRHQK9wwZs_N7cK3nwcVUpSgWbRfqco7uCXT7WvEsEj-xN0Qu5IDlC-HHwAosSl5f6J_ItSI-tbJoI1e6EjPWBDq7PyO5_lq0_UBdUiSYPFFt7XmszCt2nEbJBxN5PItB3x9jVGyC7ZdT-QcMoVmfeLZ6k" alt="Haunted school exterior under a giant full moon at midnight with violet fog" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none">
+    <!-- Scrim & Subtle Purple Fog -->
+    <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-surface/40 pointer-events-none"></div>
+    <div class="fog-layer absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-primary-container/40 via-secondary-container/15 to-transparent pointer-events-none"></div>
+
+    <!-- Top Minimalist HUD Bar -->
+    <header class="relative z-20 w-full max-w-7xl mx-auto px-gutter-xl pt-gutter-lg flex items-center justify-between">
+      <!-- Midnight Clock Badge -->
+      <div data-component-id="badge-gold" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-surface-container/85 backdrop-blur-md border border-gold/40 text-gold font-mono text-mono-md tabular-nums shadow-[0_0_20px_rgba(251,191,36,0.18)]">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+        <span data-design-text-token="mono-md">12:00 AM</span>
+      </div>
+
+      <!-- Music Mute Toggle -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="music-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle background music" aria-pressed="false" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded-full bg-surface-container/85 backdrop-blur-md text-on-surface border border-outline-variant hover:border-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span id="music-icon" class="material-symbols-outlined text-[20px] text-on-primary-container" aria-hidden="true">music_note</span>
+          <span id="music-label" class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Music: On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Hero Title & Actions -->
+    <main class="relative z-20 flex-1 flex flex-col items-center justify-center px-gutter-xl py-gutter-xl text-center">
+      <div class="max-w-3xl w-full flex flex-col items-center gap-gutter-lg">
+        <!-- Subtitle & Main Title -->
+        <div class="flex flex-col items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container/85 backdrop-blur-md border border-primary/40 font-label text-label-sm text-on-primary-container uppercase tracking-widest">
+            <span class="material-symbols-outlined text-[16px] text-gold" aria-hidden="true">nights_stay</span>
+            <span data-design-text-token="label-sm">THE MIDNIGHT ESCAPE</span>
+          </span>
+
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tracking-wider drop-shadow-[0_4px_24px_rgba(9,8,20,0.95)]">
+            DETENTION
+          </h1>
+
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-xl text-pretty">
+            Four rooms. One escape. No turning back.
+          </p>
+        </div>
+
+        <!-- Primary & Saved Progress Actions -->
+        <div class="flex flex-col items-center gap-gutter-md w-full max-w-md pt-gutter-sm">
+          <div class="flex flex-wrap items-center justify-center gap-gutter-md w-full">
+            <a href="../02-registration-desktop/PlayerRegistrationDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="flex-1 min-w-[200px] inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg shadow-[0_0_28px_rgba(168,85,247,0.55)] hover:bg-on-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg">Start Game</span>
+            </a>
+
+            <a id="continue-btn" href="../04-level-map-desktop/LevelMapDesktop.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="flex-1 min-w-[200px] inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-lg py-gutter-sm rounded-md bg-surface-container/85 backdrop-blur-md text-on-surface border border-primary/50 hover:border-primary hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[20px] text-gold" aria-hidden="true">history</span>
+              <span data-design-text-token="label-lg">Continue Game</span>
+            </a>
+          </div>
+
+          <!-- Secondary Utility Navigation -->
+          <nav aria-label="Game information" class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
+            <button type="button" onclick="document.getElementById(&#39;info-toast&#39;).classList.remove(&#39;hidden&#39;)" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-surface-container-low/80 backdrop-blur-md text-on-surface-variant hover:text-on-surface border border-outline-variant hover:border-secondary font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-[18px] text-gold" aria-hidden="true">emoji_events</span>
+              <span data-design-text-token="label-lg">Leaderboard</span>
+            </button>
+
+            <button type="button" onclick="document.getElementById(&#39;how-to-modal&#39;).classList.remove(&#39;hidden&#39;)" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded-md bg-surface-container-low/80 backdrop-blur-md text-on-surface-variant hover:text-on-surface border border-outline-variant hover:border-secondary font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+              <span class="material-symbols-outlined text-[18px] text-on-primary-container" aria-hidden="true">help</span>
+              <span data-design-text-token="label-lg">How to Play</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </main>
+
+    <!-- Subtle Bottom Atmosphere Strip -->
+    <footer class="relative z-20 w-full max-w-7xl mx-auto px-gutter-xl pb-gutter-lg flex items-center justify-between text-on-surface-variant">
+      <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">OAKRIDGE HIGH • LOCKDOWN ACTIVE</span>
+      <span class="font-body text-body-sm" data-design-text-token="body-sm">4 Connected Rooms • Ages 14+</span>
+    </footer>
+
+    <!-- Quick How-To-Play Preview Modal -->
+    <div id="how-to-modal" class="hidden fixed inset-0 z-50 bg-surface/80 backdrop-blur-md flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
+      <article class="w-full max-w-lg rounded-lg bg-surface-container border border-primary/40 p-gutter-lg flex flex-col gap-gutter-md shadow-[0_0_32px_rgba(168,85,247,0.25)]">
+        <header class="flex items-center justify-between">
+          <h2 id="how-to-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">How to Escape</h2>
+          <button type="button" onclick="document.getElementById(&#39;how-to-modal&#39;).classList.add(&#39;hidden&#39;)" aria-label="Close instructions" class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+          Explore four connected rooms—Classroom, Library, Forbidden Corridor, and Science Lab. Collect clues, solve puzzles to earn up to 100 points per room, and unlock the main school gate before midnight claims the halls.
+        </p>
+        <footer class="flex justify-end pt-gutter-sm border-t border-outline-variant">
+          <button type="button" onclick="document.getElementById(&#39;how-to-modal&#39;).classList.add(&#39;hidden&#39;)" class="min-h-[44px] px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Got It</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+
+    <!-- Leaderboard Preview Toast -->
+    <div id="info-toast" class="hidden fixed bottom-6 right-6 z-50 rounded-lg bg-surface-container border border-gold/40 px-gutter-lg py-gutter-md flex items-center gap-gutter-md shadow-[0_0_24px_rgba(251,191,36,0.2)]" role="status">
+      <span class="material-symbols-outlined text-[22px] text-gold" aria-hidden="true">emoji_events</span>
+      <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">The Midnight Hall of Fame unlocks once gameplay screens are added.</span>
+      <button type="button" onclick="document.getElementById(&#39;info-toast&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss notice" class="text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const musicBtn = document.getElementById('music-toggle');
+    const musicIcon = document.getElementById('music-icon');
+    const musicLabel = document.getElementById('music-label');
+    let musicOn = true;
+    musicBtn.addEventListener('click', () => {
+      musicOn = !musicOn;
+      musicBtn.setAttribute('aria-pressed', String(!musicOn));
+      musicIcon.textContent = musicOn ? 'music_note' : 'music_off';
+      musicLabel.textContent = musicOn ? 'Music: On' : 'Music: Muted';
+    });
+  </script>
+
+
+</body></html>

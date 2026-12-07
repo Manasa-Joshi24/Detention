@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — Failed Attempt</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[1024px] w-full overflow-hidden flex items-center justify-center p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrB3O3ta6OP3Bbf9EioI94UfllrJXraLAfiyaqZcG4qaxjtqvKMftvnV8xVKWLLMwNcY7i1-zfDU0xhiO42XLbgDv5-shwr_eyAOen16o_w047aXZQpr70dgBrfpT79hMgyD4kth8f8MWlUJTrjKJqXHdv7Tiz-UqRS4XGuLso4Pr9J3vjq6V46mdjbJvkrfgl8c_XuMsck6_sHUrUUT1iDpWF2nMB3PAI5mbfIfvL5Y9hfPDT6OCX8EAOXLFS7PFjQ" alt="Darkened corridor background" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none">
+    <div class="absolute inset-0 bg-surface/85 backdrop-blur-sm pointer-events-none"></div>
+
+    <main class="relative z-10 w-full max-w-xl">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-danger/50 p-gutter-xl flex flex-col gap-gutter-lg shadow-[0_0_48px_rgba(239,68,68,0.2)]">
+        <!-- Reusable Cause Switcher for Previewing Corridor & Lab Failure States -->
+        <div class="flex flex-wrap items-center justify-center gap-gutter-xs" role="tablist" aria-label="Failure state preview">
+          <button type="button" data-cause="monster" class="cause-tab px-gutter-sm py-gutter-xs rounded-full bg-danger-container text-on-danger-container border border-danger/50 font-label text-label-sm">Monster Awakened</button>
+          <button type="button" data-cause="energy" class="cause-tab px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-sm">Energy Exhausted</button>
+          <button type="button" data-cause="rotations" class="cause-tab px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-sm">Rotations Exhausted</button>
+        </div>
+
+        <header class="flex flex-col items-center text-center gap-gutter-sm">
+          <div class="w-16 h-16 rounded-full bg-danger-container border-2 border-danger flex items-center justify-center text-on-danger-container shadow-[0_0_24px_rgba(239,68,68,0.3)]">
+            <span id="fail-icon" class="material-symbols-outlined text-[32px]" aria-hidden="true">notifications_active</span>
+          </div>
+          <span id="fail-badge" class="px-gutter-md py-gutter-xs rounded-full bg-danger-container text-on-danger-container border border-danger/40 font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+            Monster Awakened • Noise 6/6
+          </span>
+          <h1 id="fail-title" class="font-display text-display-md text-on-surface" data-design-text-token="display-md">Caught in the Corridor!</h1>
+          <p id="fail-desc" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            You triggered too many floor traps and woke the sleeping hall guardian. Stay quiet and watch your step on the next attempt.
+          </p>
+        </header>
+
+        <!-- Score Penalty & Progress Preservation Notice -->
+        <section class="rounded-lg bg-surface-container-low border border-warning/40 p-gutter-md flex items-start gap-gutter-md">
+          <span class="material-symbols-outlined text-[22px] text-warning shrink-0" aria-hidden="true">info</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Score Penalty: -10 Points</span>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Your previous room scores and collected keys remain safely saved. Retry this room from its starting tile.
+            </p>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-lg rounded-md bg-surface-container/85 border border-outline-variant hover:border-primary text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">View Instructions</span>
+          </button>
+          <a href="../07-corridor-desktop/CorridorDesktop.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-gutter-xs min-h-[48px] px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg shadow-[0_0_24px_rgba(168,85,247,0.45)] hover:bg-on-primary-container transition-colors">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg">Retry Level</span>
+          </a>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const causes = {
+      monster: {
+        icon: 'notifications_active',
+        badge: 'Monster Awakened • Noise 6/6',
+        title: 'Caught in the Corridor!',
+        desc: 'You triggered too many floor traps and woke the sleeping hall guardian. Stay quiet and watch your step on the next attempt.'
+      },
+      energy: {
+        icon: 'battery_0_bar',
+        badge: 'Energy Exhausted • 0/24',
+        title: 'Out of Energy!',
+        desc: 'You ran out of stamina before reaching the corridor exit. Plan a shorter route to the security key and door.'
+      },
+      rotations: {
+        icon: 'sync_problem',
+        badge: 'Rotations Exhausted • 0 Left',
+        title: 'Security Lockout!',
+        desc: 'You used all 8 mirror rotations before aligning the laser beam with the target sensor. Reset the grid and trace the beam path first.'
+      }
+    };
+    const tabs = document.querySelectorAll('.cause-tab');
+    tabs.forEach(t => {
+      t.addEventListener('click', () => {
+        const c = causes[t.dataset.cause];
+        document.getElementById('fail-icon').textContent = c.icon;
+        document.getElementById('fail-badge').textContent = c.badge;
+        document.getElementById('fail-title').textContent = c.title;
+        document.getElementById('fail-desc').textContent = c.desc;
+        tabs.forEach(x => x.className = 'cause-tab px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant font-label text-label-sm');
+        t.className = 'cause-tab px-gutter-sm py-gutter-xs rounded-full bg-danger-container text-on-danger-container border border-danger/50 font-label text-label-sm';
+      });
+    });
+  </script>
+
+
+</body></html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — You Escaped! (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-[884px] w-full overflow-hidden flex items-center justify-center p-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrB93iKOtXhnbRRPWeOXcziso9HYT4udIg7KutuLXVSEyiDdWwX8PTFG-QyJjN4UQiNRxHcMny3TWTh_rkz5E3BWmAwPDtLAjJZqI28ED2pnGtVsV-dNdyKL-C88I1ZIqHQ38HVpwb_HmP73mEvHq1OwaRphs_Yz6y3_9FVp-9MOKwjwH2atWmMRNUSq71PyjXKRFKfsKjVpDgAKL96BSRZrydmdneIFS18fo0cqcNaYPJfVpC5ws4jK8ZCSgf1XVA" alt="School gates opening toward golden sunrise" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+    <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-surface/45 pointer-events-none"></div>
+
+    <main class="relative z-10 w-full">
+      <article class="rounded-xl bg-surface-container/90 backdrop-blur-md border border-gold/50 p-gutter-lg flex flex-col gap-gutter-md shadow-[0_0_36px_rgba(251,191,36,0.22)]">
+        <header class="flex flex-col items-center text-center gap-gutter-xs">
+          <span class="px-gutter-sm py-0.5 rounded-full bg-gold-container text-on-gold-container border border-gold/50 font-label text-label-sm" data-design-text-token="label-sm">
+            Master of Midnight
+          </span>
+          <h1 class="font-display text-display-lg-mobile text-gold" data-design-text-token="display-lg-mobile">YOU ESCAPED!</h1>
+          <div class="flex items-center gap-gutter-xs">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrADtSJDID2_CYhLKimEU7tdZy5KLSys-7jkoeurkw_Zy_i57gX5k6kzKQsOY2WQoBGM-biIq3loQzvMjATmY0jVPGSnbvo-CKe4ozBHJ30k2LnHWs25bYilAzh79gxsNiQ7SxXNSOcHU_Rw-ktUWhMkipQloVUKS7FqamSo2LX-Y77PwhqWHTnptXqDrwVExG4oGbVlkqcxizWv1qr5T_-ftL-axXM4qVcgfpNi9-Yd0Uw1_FEO" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover border-2 border-gold">
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
+          </div>
+        </header>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="rounded-lg bg-surface-container-low border border-gold/40 p-gutter-sm text-center">
+            <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Final Score</span>
+            <span class="font-mono text-mono-md text-gold tabular-nums" data-design-text-token="mono-md">365 / 400</span>
+          </div>
+          <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-sm text-center">
+            <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Time • Rank</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">11:24 • #2</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-xs font-mono text-mono-sm tabular-nums">
+          <div class="rounded-md bg-surface-container-low p-gutter-xs border border-outline-variant flex justify-between">
+            <span class="text-on-surface-variant" data-design-text-token="mono-sm">Lv1</span><span class="text-on-surface" data-design-text-token="mono-sm">90</span>
+          </div>
+          <div class="rounded-md bg-surface-container-low p-gutter-xs border border-outline-variant flex justify-between">
+            <span class="text-on-surface-variant" data-design-text-token="mono-sm">Lv2</span><span class="text-on-surface" data-design-text-token="mono-sm">95</span>
+          </div>
+          <div class="rounded-md bg-surface-container-low p-gutter-xs border border-outline-variant flex justify-between">
+            <span class="text-on-surface-variant" data-design-text-token="mono-sm">Lv3</span><span class="text-on-surface" data-design-text-token="mono-sm">85</span>
+          </div>
+          <div class="rounded-md bg-surface-container-low p-gutter-xs border border-outline-variant flex justify-between">
+            <span class="text-on-surface-variant" data-design-text-token="mono-sm">Lv4</span><span class="text-on-surface" data-design-text-token="mono-sm">95</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">emoji_events</span>
+            <span data-design-text-token="label-lg">View Leaderboard</span>
+          </button>
+          <a href="../01-welcome-mobile/WelcomeMobile.html" class="w-full min-h-[44px] rounded-md bg-surface-container/85 border border-outline-variant text-on-surface font-label text-label-sm flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">replay</span>
+            <span data-design-text-token="label-sm">Play Again</span>
+          </a>
+        </div>
+      </article>
+    </main>
+  </div>
+
+
+</body></html>

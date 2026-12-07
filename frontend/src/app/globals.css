@@ -1,0 +1,344 @@
+@import "tailwindcss";
+
+:root {
+  /* Surface Hierarchy */
+  --surface: #090814;
+  --surface-container-low: #17152E;
+  --surface-container: #211831;
+  --surface-container-high: #2C2240;
+  --on-surface: #F8FAFC;
+  --on-surface-variant: #A5A3B5;
+
+  /* Primary (Glowing Violet) */
+  --primary: #A855F7;
+  --on-primary: #090814;
+  --primary-container: #490080;
+  --on-primary-container: #F0DBFF;
+
+  /* Secondary (Electric Indigo) */
+  --secondary: #6366F1;
+  --on-secondary: #070610;
+  --secondary-container: #2F2EBE;
+  --on-secondary-container: #E1E0FF;
+
+  /* Gold (Lantern Highlights & Rewards) */
+  --gold: #FBBF24;
+  --on-gold: #090814;
+  --gold-container: #432C00;
+  --on-gold-container: #FFDEAD;
+
+  /* Semantic Status */
+  --success: #22C55E;
+  --on-success: #090814;
+  --success-container: #0B3B1E;
+  --on-success-container: #BBF7D0;
+
+  --warning: #F59E0B;
+  --on-warning: #090814;
+  --warning-container: #452800;
+  --on-warning-container: #FDE68A;
+
+  --danger: #EF4444;
+  --on-danger: #090814;
+  --danger-container: #450A0A;
+  --on-danger-container: #FECACA;
+
+  /* Outlines */
+  --outline: #474554;
+  --outline-variant: #302F3D;
+
+  /* Legacy compatibility aliases */
+  --background: #090814;
+  --foreground: #F8FAFC;
+}
+
+@theme inline {
+  /* Colors (28 Stitch Design Tokens) */
+  --color-surface: var(--surface);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+
+  --color-gold: var(--gold);
+  --color-on-gold: var(--on-gold);
+  --color-gold-container: var(--gold-container);
+  --color-on-gold-container: var(--on-gold-container);
+
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-danger-container: var(--danger-container);
+  --color-on-danger-container: var(--on-danger-container);
+
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Font Families */
+  --font-display: var(--font-cinzel-decorative), Georgia, serif;
+  --font-headline: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Typography Scale */
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 64px;
+  --text-display-lg--letter-spacing: 0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: 0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-display-md: 40px;
+  --text-display-md--line-height: 48px;
+  --text-display-md--letter-spacing: 0.25px;
+  --text-display-md--font-weight: 700;
+
+  --text-display-md-mobile: 28px;
+  --text-display-md-mobile--line-height: 34px;
+  --text-display-md-mobile--letter-spacing: 0.2px;
+  --text-display-md-mobile--font-weight: 700;
+
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.15px;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--letter-spacing: 0px;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.25px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-lg: 24px;
+  --text-mono-lg--line-height: 32px;
+  --text-mono-lg--letter-spacing: 0px;
+  --text-mono-lg--font-weight: 700;
+
+  --text-mono-md: 16px;
+  --text-mono-md--line-height: 24px;
+  --text-mono-md--letter-spacing: 0px;
+  --text-mono-md--font-weight: 700;
+
+  --text-mono-sm: 13px;
+  --text-mono-sm--line-height: 18px;
+  --text-mono-sm--letter-spacing: 0.2px;
+  --text-mono-sm--font-weight: 400;
+
+  /* Spacing Gutters */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-DEFAULT: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Motion Timing Functions */
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* Motion Durations */
+@utility duration-state-change {
+  transition-duration: 120ms;
+}
+
+@utility duration-surface-enter {
+  transition-duration: 250ms;
+}
+
+@utility duration-surface-exit {
+  transition-duration: 150ms;
+}
+
+/* Glowing Surfaces & Glassmorphism Utilities */
+@utility glass-surface {
+  background-color: color-mix(in srgb, var(--surface-container) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@utility glass-surface-low {
+  background-color: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@utility glow-primary {
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.55);
+}
+
+@utility glow-primary-sm {
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+}
+
+@utility glow-card {
+  box-shadow: 0 0 32px rgba(168, 85, 247, 0.25);
+}
+
+@utility glow-gold {
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+}
+
+@utility glow-danger {
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.28);
+}
+
+/* Atmospheric Keyframes */
+@keyframes fogDrift {
+  0%,
+  100% {
+    transform: translateX(-2%) translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateX(2%) translateY(-6px);
+    opacity: 0.65;
+  }
+}
+
+@keyframes clockColonPulse {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes goldAmbientGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.3);
+  }
+}
+
+.fog-layer {
+  animation: fogDrift 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.clock-colon-tick {
+  animation: clockColonPulse 2s ease-in-out infinite;
+}
+
+.clock-ambient-glow {
+  animation: goldAmbientGlow 4s ease-in-out infinite;
+}
+
+/* Base Body & Accessible Focus Rings */
+html {
+  color-scheme: dark;
+  background-color: var(--surface);
+  color: var(--on-surface);
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fog-layer,
+  .clock-colon-tick,
+  .clock-ambient-glow {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduced-motion="true"] .fog-layer,
+[data-reduced-motion="true"] .clock-colon-tick,
+[data-reduced-motion="true"] .clock-ambient-glow {
+  animation: none !important;
+}

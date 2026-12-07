@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detention: The Midnight Escape — Level 2: The Library</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#090814',
+        'surface-container-low': '#17152E',
+        'surface-container': '#211831',
+        'surface-container-high': '#2C2240',
+        'on-surface': '#F8FAFC',
+        'on-surface-variant': '#A5A3B5',
+        'primary': '#A855F7',
+        'on-primary': '#090814',
+        'primary-container': '#490080',
+        'on-primary-container': '#F0DBFF',
+        'secondary': '#6366F1',
+        'on-secondary': '#070610',
+        'secondary-container': '#2F2EBE',
+        'on-secondary-container': '#E1E0FF',
+        'gold': '#FBBF24',
+        'on-gold': '#090814',
+        'gold-container': '#432C00',
+        'on-gold-container': '#FFDEAD',
+        'success': '#22C55E',
+        'on-success': '#090814',
+        'success-container': '#0B3B1E',
+        'on-success-container': '#BBF7D0',
+        'warning': '#F59E0B',
+        'on-warning': '#090814',
+        'warning-container': '#452800',
+        'on-warning-container': '#FDE68A',
+        'danger': '#EF4444',
+        'on-danger': '#090814',
+        'danger-container': '#450A0A',
+        'on-danger-container': '#FECACA',
+        'outline': '#474554',
+        'outline-variant': '#302F3D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel Decorative"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-lg': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] w-full flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Common Gameplay HUD -->
+    <header class="w-full border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-md z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Game Logo + Player Identity -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-container border border-primary/50 flex items-center justify-center text-on-primary-container shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">nights_stay</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrADtSJDID2_CYhLKimEU7tdZy5KLSys-7jkoeurkw_Zy_i57gX5k6kzKQsOY2WQoBGM-biIq3loQzvMjATmY0jVPGSnbvo-CKe4ozBHJ30k2LnHWs25bYilAzh79gxsNiQ7SxXNSOcHU_Rw-ktUWhMkipQloVUKS7FqamSo2LX-Y77PwhqWHTnptXqDrwVExG4oGbVlkqcxizWv1qr5T_-ftL-axXM4qVcgfpNi9-Yd0Uw1_FEO" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover border-2 border-primary">
+            <div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Level 2: Library</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Overall Progress: 25%</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score, Timer & Inventory -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-surface-container border border-gold/40">
+            <span class="material-symbols-outlined text-[18px] text-gold" aria-hidden="true">stars</span>
+            <span class="font-mono text-mono-md text-gold tabular-nums" data-design-text-token="mono-md">100 / 400</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-surface-container border border-outline-variant">
+            <span class="material-symbols-outlined text-[18px] text-on-primary-container" aria-hidden="true">timer</span>
+            <span id="countdown-timer" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">00:18</span>
+          </div>
+
+          <!-- Compact Inventory Slots -->
+          <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container border border-outline-variant" aria-label="Inventory">
+            <span class="font-label text-label-sm text-on-surface-variant pr-1" data-design-text-token="label-sm">Bag</span>
+            <div class="w-8 h-8 rounded-sm bg-gold-container border border-gold/40 flex items-center justify-center text-gold" title="Classroom Key">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">key</span>
+            </div>
+            <div class="w-8 h-8 rounded-sm bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant" title="Empty slot">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sound & Pause Controls -->
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" aria-label="Toggle sound" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+          </button>
+          <button type="button" aria-label="Pause game" class="w-11 h-11 rounded-md bg-surface-container border border-outline-variant hover:border-primary flex items-center justify-center text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Haunted Library Puzzle Stage -->
+    <main class="relative flex-1 w-full overflow-hidden flex flex-col justify-between">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpNi1c2fKinFCRTcgBy-gwLBjE6E1W9Xd2-ADZl12OwcMOzp1eN9mTGrwtMAJ9d6anh2rtD-RqDzQWVcVH2cH1l5QPODTaglgOhpsv67uD-w47wbzYqUJxn2QxfaT6WrGzoXx8BJZCf9fuY_nrms76lmEbRDmNO9_4zHt9OqgDNfC3_E6gk2ghlWjHR5Sgrptsxpc2UncGZIa-aI7u09FAuW0xlKF4TaFuI4gCiKnLWQKnLg-SbqXutJaZqu0-0Ys" alt="Mysterious haunted library with tall bookshelves, glowing lights, friendly spooky ghost, and locked exit door" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+      <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-surface/55 pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-6xl w-full mx-auto px-gutter-lg py-gutter-lg flex-1 flex flex-col justify-between gap-gutter-lg">
+        <!-- Top Bar: Round Indicator, State Pill & Locked Exit Door -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-primary/40 font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">
+              ROUND 1 / 3
+            </span>
+            <button id="state-toggle" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/50 font-label text-label-sm" data-design-text-token="label-sm">
+              State: Memorise Sequence
+            </button>
+          </div>
+
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-outline-variant text-on-surface-variant font-label text-label-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+            <span data-design-text-token="label-sm">Exit Door: Locked</span>
+          </div>
+        </div>
+
+        <!-- Center: Sequence Display & Player Answer Slots -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+          <!-- Friendly Ghost Prompt + Sequence Display (7 cols) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-7 rounded-xl bg-surface-container/90 backdrop-blur-md border border-primary/40 p-gutter-lg flex flex-col gap-gutter-md shadow-[0_0_32px_rgba(168,85,247,0.22)]">
+            <header class="flex items-center justify-between">
+              <div>
+                <h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">The Whispering Bookshelves</h1>
+                <p id="phase-instruction" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Memorise the 3-symbol sequence shown by the friendly library ghost.
+                </p>
+              </div>
+              <span class="material-symbols-outlined text-[28px] text-on-primary-container" aria-hidden="true">auto_awesome</span>
+            </header>
+
+            <!-- Symbol Sequence Display Area -->
+            <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Target Sequence</span>
+              <div class="grid grid-cols-3 gap-gutter-md">
+                <div class="h-20 rounded-lg bg-surface-container border border-primary/60 flex flex-col items-center justify-center gap-1 shadow-[0_0_16px_rgba(168,85,247,0.25)]">
+                  <span class="material-symbols-outlined text-[28px] text-on-primary-container" aria-hidden="true">bedtime</span>
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Moon</span>
+                </div>
+                <div class="h-20 rounded-lg bg-surface-container border border-gold/60 flex flex-col items-center justify-center gap-1 shadow-[0_0_16px_rgba(251,191,36,0.2)]">
+                  <span class="material-symbols-outlined text-[28px] text-gold" aria-hidden="true">lightbulb</span>
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Lantern</span>
+                </div>
+                <div class="h-20 rounded-lg bg-surface-container border border-secondary/60 flex flex-col items-center justify-center gap-1 shadow-[0_0_16px_rgba(99,102,241,0.2)]">
+                  <span class="material-symbols-outlined text-[28px] text-on-secondary-container" aria-hidden="true">key</span>
+                  <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Key</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Player Answer Slots -->
+            <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Your Answer Slots</span>
+                <button id="clear-slots" type="button" class="font-label text-label-sm text-on-primary-container hover:text-gold" data-design-text-token="label-sm">Clear</button>
+              </div>
+              <div id="answer-slots" class="grid grid-cols-3 gap-gutter-md">
+                <div class="slot h-16 rounded-lg bg-surface-container border-2 border-dashed border-outline flex items-center justify-center text-on-surface-variant font-mono text-mono-sm">1</div>
+                <div class="slot h-16 rounded-lg bg-surface-container border-2 border-dashed border-outline flex items-center justify-center text-on-surface-variant font-mono text-mono-sm">2</div>
+                <div class="slot h-16 rounded-lg bg-surface-container border-2 border-dashed border-outline flex items-center justify-center text-on-surface-variant font-mono text-mono-sm">3</div>
+              </div>
+            </div>
+
+            <!-- Incorrect Sequence Feedback -->
+            <div id="seq-feedback" class="hidden rounded-md px-gutter-md py-gutter-sm border border-danger/40 bg-danger-container text-on-danger-container font-body text-body-sm flex items-center gap-gutter-sm" role="alert">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
+              <span id="seq-feedback-text" data-design-text-token="body-sm">Incorrect sequence—watch the ghost&#39;s symbols and try again.</span>
+            </div>
+          </article>
+
+          <!-- Six Large Interactive Glowing Symbol Buttons (5 cols) -->
+          <section aria-label="Symbol Controls" class="lg:col-span-5 rounded-xl bg-surface-container/90 backdrop-blur-md border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Repeat Sequence</h2>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tap 3 symbols</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-gutter-md">
+              <button type="button" data-sym="Moon" data-icon="bedtime" class="sym-btn min-h-[84px] rounded-lg bg-surface-container-low border-2 border-primary/60 hover:border-primary shadow-[0_0_18px_rgba(168,85,247,0.25)] flex flex-col items-center justify-center gap-1 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[28px] text-on-primary-container" aria-hidden="true">bedtime</span>
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Moon</span>
+              </button>
+
+              <button type="button" data-sym="Lantern" data-icon="lightbulb" class="sym-btn min-h-[84px] rounded-lg bg-surface-container-low border-2 border-gold/60 hover:border-gold shadow-[0_0_18px_rgba(251,191,36,0.2)] flex flex-col items-center justify-center gap-1 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[28px] text-gold" aria-hidden="true">lightbulb</span>
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Lantern</span>
+              </button>
+
+              <button type="button" data-sym="Key" data-icon="key" class="sym-btn min-h-[84px] rounded-lg bg-surface-container-low border-2 border-secondary/60 hover:border-secondary shadow-[0_0_18px_rgba(99,102,241,0.2)] flex flex-col items-center justify-center gap-1 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[28px] text-on-secondary-container" aria-hidden="true">key</span>
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Key</span>
+              </button>
+
+              <button type="button" data-sym="Star" data-icon="star" class="sym-btn min-h-[84px] rounded-lg bg-surface-container-low border-2 border-success/60 hover:border-success shadow-[0_0_18px_rgba(34,197,94,0.2)] flex flex-col items-center justify-center gap-1 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[28px] text-on-success-container" aria-hidden="true">star</span>
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Star</span>
+              </button>
+
+              <button type="button" data-sym="Flame" data-icon="local_fire_department" class="sym-btn min-h-[84px] rounded-lg bg-surface-container-low border-2 border-warning/60 hover:border-warning shadow-[0_0_18px_rgba(245,158,11,0.2)] flex flex-col items-center justify-center gap-1 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[28px] text-on-warning-container" aria-hidden="true">local_fire_department</span>
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Flame</span>
+              </button>
+
+              <button type="button" data-sym="Hourglass" data-icon="hourglass_empty" class="sym-btn min-h-[84px] rounded-lg bg-surface-container-low border-2 border-danger/60 hover:border-danger shadow-[0_0_18px_rgba(239,68,68,0.2)] flex flex-col items-center justify-center gap-1 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[28px] text-on-danger-container" aria-hidden="true">hourglass_empty</span>
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Hourglass</span>
+              </button>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const target = ['Moon', 'Lantern', 'Key'];
+    let picks = [];
+    const slots = document.querySelectorAll('.slot');
+    const feedback = document.getElementById('seq-feedback');
+    const feedbackText = document.getElementById('seq-feedback-text');
+    const stateBtn = document.getElementById('state-toggle');
+    let isMemorise = true;
+
+    stateBtn.addEventListener('click', () => {
+      isMemorise = !isMemorise;
+      stateBtn.textContent = isMemorise ? 'State: Memorise Sequence' : 'State: Repeat Sequence';
+    });
+
+    document.querySelectorAll('.sym-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (picks.length >= 3) return;
+        stateBtn.textContent = 'State: Repeat Sequence';
+        const idx = picks.length;
+        picks.push(btn.dataset.sym);
+        slots[idx].innerHTML = `<span class="material-symbols-outlined text-[24px] text-on-primary-container" aria-hidden="true">${btn.dataset.icon}</span>`;
+        slots[idx].className = 'slot h-16 rounded-lg bg-primary-container/40 border-2 border-primary flex items-center justify-center';
+        if (picks.length === 3) {
+          const ok = picks.every((v, i) => v === target[i]);
+          if (ok) {
+            feedback.className = 'rounded-md px-gutter-md py-gutter-sm border border-success/40 bg-success-container text-on-success-container font-body text-body-sm flex items-center gap-gutter-sm';
+            feedbackText.textContent = 'Round 1 complete! Next sequence: 4 symbols.';
+          } else {
+            feedback.className = 'rounded-md px-gutter-md py-gutter-sm border border-danger/40 bg-danger-container text-on-danger-container font-body text-body-sm flex items-center gap-gutter-sm';
+            feedbackText.textContent = "Incorrect sequence—watch the ghost's symbols and try again.";
+          }
+        }
+      });
+    });
+
+    document.getElementById('clear-slots').addEventListener('click', () => {
+      picks = [];
+      feedback.classList.add('hidden');
+      slots.forEach((s, i) => {
+        s.textContent = String(i + 1);
+        s.className = 'slot h-16 rounded-lg bg-surface-container border-2 border-dashed border-outline flex items-center justify-center text-on-surface-variant font-mono text-mono-sm';
+      });
+    });
+  </script>
+
+
+</body></html>
