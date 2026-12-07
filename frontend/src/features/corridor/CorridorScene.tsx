@@ -71,6 +71,11 @@ export function CorridorScene() {
 
   const corridor = useGameStore((state) => state.corridor);
   const completedLevels = useGameStore((state) => state.completedLevels);
+  const levelSyncStatus = useGameStore((state) => state.levelSyncStatus[3]);
+  const levelSyncError = useGameStore((state) => state.levelSyncErrors[3]);
+  const syncLevelCompletionAction = useGameStore(
+    (state) => state.syncLevelCompletionAction,
+  );
   const levelScores = useGameStore((state) => state.levelScores);
   const totalScore = useGameStore((state) => state.totalScore);
 
@@ -370,6 +375,9 @@ export function CorridorScene() {
           rewardBadgeText="Security Key stored in your persistent inventory."
           inspectReadOnlyLabel="Inspect Solved Corridor (Read-Only)"
           isReviewMode={completedLevels.includes(3)}
+          syncStatus={levelSyncStatus}
+          syncError={levelSyncError}
+          onRetrySync={() => void syncLevelCompletionAction(3)}
           onContinueAdventure={() => {
             audioService.playSfx("click");
             router.push("/game/laboratory");

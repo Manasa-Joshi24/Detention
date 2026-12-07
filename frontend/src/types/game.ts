@@ -91,9 +91,22 @@ export interface MilestoneDestinationStatus {
 
 export type LevelScores = Record<LevelId, number>;
 
+export type SessionSource = 'server' | 'legacy_local';
+
+export type SyncStatus = 'idle' | 'submitting' | 'synced' | 'error';
+
+export interface ChallengeSeeds {
+  sessionSeed: string;
+  library: string;
+}
+
 export interface GameState {
   sessionId: string | null;
   playerId: string | null;
+  authUserId: string | null;
+  sessionSource: SessionSource;
+  challengeSeeds: ChallengeSeeds | null;
+  gameVersion: string;
   playerName: string;
   avatarId: AvatarId;
   introCompleted: boolean;
@@ -108,6 +121,10 @@ export interface GameState {
   sessionStartedAt: number | null;
   completedAt: number | null;
   finalResult: FinalGameResult | null;
+  levelSyncStatus: Record<LevelId, SyncStatus>;
+  levelSyncErrors: Record<LevelId, string | null>;
+  finalizationSyncStatus: SyncStatus;
+  finalizationError: string | null;
   classroom: ClassroomState;
   library: LibraryState;
   corridor: CorridorState;
@@ -176,6 +193,26 @@ export interface GameActions {
     alreadyFinalized: boolean;
   };
   playAgainSameProfile: () => string;
+  registerPlayerAndSession: (
+    playerName: string,
+    avatarId: AvatarId,
+  ) => Promise<{ ok: boolean; sessionId?: string; error?: string }>;
+  syncLevelCompletionAction: (
+    levelId: LevelId,
+  ) => Promise<{ ok: boolean; error?: string }>;
+  reconcileServerSessionAction: () => Promise<void>;
+  finalizeServerEscapeAction: () => Promise<{
+    ok: boolean;
+    result: FinalGameResult | null;
+    alreadyFinalized: boolean;
+    error?: string;
+  }>;
+  playAgainSameProfileAsync: () => Promise<{
+    ok: boolean;
+    sessionId?: string;
+    error?: string;
+  }>;
+  abandonAndResetAsync: () => Promise<void>;
 }
 
 export type GameStore = GameState & GameActions;

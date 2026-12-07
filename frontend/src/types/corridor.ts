@@ -107,6 +107,7 @@ export interface CorridorState {
   winningMoves: number | null;
   winningEnergyRemaining: number | null;
   completed: boolean;
+  attemptMoveHistory?: CorridorDirection[];
   actionHistory: CorridorActionLogEntry[];
 }
 

@@ -29,12 +29,16 @@ export default function RegisterPage() {
   const gameStatus = useGameStore((state) => state.gameStatus);
   const introCompleted = useGameStore((state) => state.introCompleted);
   const totalScore = useGameStore((state) => state.totalScore);
-  const registerPlayer = useGameStore((state) => state.registerPlayer);
+  const registerPlayerAndSession = useGameStore(
+    (state) => state.registerPlayerAndSession,
+  );
 
   const [nickname, setNickname] = useState("");
   const [selectedAvatarId, setSelectedAvatarId] = useState<AvatarId>("maya");
   const [showValidation, setShowValidation] = useState(false);
   const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validation = validateNickname(nickname);
   const hasActiveSession =
@@ -45,8 +49,24 @@ export default function RegisterPage() {
       gameStatus,
     });
 
-  const completeRegistration = () => {
-    registerPlayer(validation.normalized, selectedAvatarId);
+  const completeRegistration = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError(null);
+    const res = await registerPlayerAndSession(
+      validation.normalized,
+      selectedAvatarId,
+    );
+    setIsSubmitting(false);
+
+    if (!res.ok) {
+      audioService.playSfx("error");
+      setSubmitError(
+        res.error ?? "Unable to register your student pass. Please try again.",
+      );
+      return;
+    }
+
     router.push("/introduction");
   };
 
@@ -73,7 +93,7 @@ export default function RegisterPage() {
       return;
     }
 
-    completeRegistration();
+    void completeRegistration();
   };
 
   const resumeHref = getResumeRoute({
@@ -167,6 +187,8 @@ export default function RegisterPage() {
             setSelectedAvatarId(avatarId);
           }}
           onSubmit={handleSubmit}
+          isSubmitting={isSubmitting}
+          submitError={submitError}
         />
       </div>
 
@@ -181,7 +203,7 @@ export default function RegisterPage() {
         onCancel={() => setConfirmReplaceOpen(false)}
         onConfirm={() => {
           setConfirmReplaceOpen(false);
-          completeRegistration();
+          void completeRegistration();
         }}
       />
     </StageContainer>

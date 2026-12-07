@@ -197,6 +197,7 @@ export function createInitialLibraryState(
     answerDeadline: null,
     doorUnlocked: false,
     completed: false,
+    completedRoundSubmissions: {},
     actionHistory: [],
   };
 }
@@ -878,6 +879,14 @@ export function submitLibrarySequence(
       pausedFromState: null,
       completedRounds: nextCompletedRounds,
       doorUnlocked,
+      completedRoundSubmissions: {
+        ...(reconciled.completedRoundSubmissions ?? {}),
+        [reconciled.currentRound]: {
+          round: reconciled.currentRound,
+          seed: reconciled.currentSeed ?? '',
+          submittedSequence: [...reconciled.playerInput],
+        },
+      },
       lastFailureReason: null,
       readyDeadline: null,
       revealDeadline: null,

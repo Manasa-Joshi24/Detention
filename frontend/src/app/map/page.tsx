@@ -40,8 +40,12 @@ function SchoolMapContent() {
   const totalScore = useGameStore((state) => state.totalScore);
   const gameStatus = useGameStore((state) => state.gameStatus);
   const mainGateUnlocked = useGameStore((state) => state.mainGateUnlocked);
+  const sessionSource = useGameStore((state) => state.sessionSource);
   const playAgainSameProfile = useGameStore(
     (state) => state.playAgainSameProfile,
+  );
+  const playAgainSameProfileAsync = useGameStore(
+    (state) => state.playAgainSameProfileAsync,
   );
   const setCurrentLevel = useGameStore((state) => state.setCurrentLevel);
 
@@ -187,7 +191,11 @@ function SchoolMapContent() {
                     fullWidth
                     onClick={() => {
                       audioService.playSfx("click");
-                      playAgainSameProfile();
+                      if (sessionSource === "server") {
+                        void playAgainSameProfileAsync();
+                      } else {
+                        playAgainSameProfile();
+                      }
                     }}
                   >
                     Play Again

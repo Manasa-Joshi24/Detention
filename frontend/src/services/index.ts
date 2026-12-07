@@ -1,9 +1,27 @@
 export {
+  apiClient,
+  ApiClientError,
+  getApiBaseUrl,
+  type BackendChallengeSeeds,
+  type BackendCompleteLevelResponse,
+  type BackendFinalizeResponse,
+  type BackendGameSessionRecord,
+  type BackendLeaderboardResponse,
+  type BackendLevelResultRecord,
+  type BackendPlayerRecord,
+} from './apiClient';
+export {
   audioService,
   MISSING_AUDIO_ASSETS,
   type AudioCue,
   type MissingAudioAsset,
 } from './audio';
+export {
+  ensureAnonymousSession,
+  getSupabaseBrowserClient,
+  isBrowserSupabaseConfigured,
+  refreshSupabaseAccessToken,
+} from './supabaseClient';
 export {
   GAME_VERSION,
   LEADERBOARD_STORAGE_KEY,

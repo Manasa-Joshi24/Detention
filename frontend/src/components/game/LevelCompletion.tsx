@@ -44,6 +44,9 @@ export interface LevelCompletionProps {
   nextRoomUnlockedLabel: string;
   rewardBadgeText?: string;
   isReviewMode?: boolean;
+  syncStatus?: "idle" | "submitting" | "synced" | "error";
+  syncError?: string | null;
+  onRetrySync?: () => void;
   onContinueAdventure: () => void;
   onReturnToMap: () => void;
   onInspectReadOnly?: () => void;
@@ -74,6 +77,9 @@ export function LevelCompletion({
   nextRoomUnlockedLabel,
   rewardBadgeText,
   isReviewMode = false,
+  syncStatus = "idle",
+  syncError = null,
+  onRetrySync,
   onContinueAdventure,
   onReturnToMap,
   onInspectReadOnly,
@@ -305,6 +311,38 @@ export function LevelCompletion({
             )}
           </div>
 
+          {/* Server Sync / Retry Banner */}
+          {syncStatus === "submitting" && (
+            <div
+              role="status"
+              className="rounded-lg bg-surface-container-high border border-primary/40 px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-variant"
+            >
+              Validating your escape score with the server...
+            </div>
+          )}
+
+          {syncStatus === "error" && (
+            <div
+              role="alert"
+              className="rounded-lg bg-danger-container/50 border border-danger/50 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm"
+            >
+              <span className="font-body text-body-sm text-on-danger-container">
+                {syncError ??
+                  "Could not save your validated score due to a network error."}
+              </span>
+              {onRetrySync && (
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={onRetrySync}
+                >
+                  Retry Submission
+                </Button>
+              )}
+            </div>
+          )}
+
           {/* Actions */}
           <footer className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-gutter-md">
@@ -322,11 +360,14 @@ export function LevelCompletion({
                 type="button"
                 variant="primary"
                 size="lg"
+                disabled={syncStatus === "submitting" || syncStatus === "error"}
                 onClick={onContinueAdventure}
                 rightIcon={<ArrowRight size={18} aria-hidden="true" />}
                 className="flex-1"
               >
-                {continueButtonLabel}
+                {syncStatus === "submitting"
+                  ? "Validating..."
+                  : continueButtonLabel}
               </Button>
             </div>
 

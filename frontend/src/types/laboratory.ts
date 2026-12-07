@@ -128,6 +128,7 @@ export interface LaboratoryState {
   securityUnlocked: boolean;
   winningRotations: number | null;
   completed: boolean;
+  attemptRotationHistory?: LabCoord[];
   actionHistory: LabActionLogEntry[];
 }
 

@@ -356,6 +356,7 @@ export function createInitialCorridorState(
     winningMoves: null,
     winningEnergyRemaining: null,
     completed: false,
+    attemptMoveHistory: [],
     actionHistory: [],
   };
 }
@@ -935,6 +936,7 @@ export function moveCorridorPlayer(
         challengeState: 'LEVEL_COMPLETE',
         winningMoves: nextMoves,
         winningEnergyRemaining: clampedEnergy,
+        attemptMoveHistory: [...(state.attemptMoveHistory ?? []), direction],
         actionHistory: newLogs,
       },
       message: `Corridor escaped in ${nextMoves} moves! Final score: ${finalScore} / ${CORRIDOR_MAX_SCORE}.`,
@@ -1022,6 +1024,7 @@ export function moveCorridorPlayer(
     attemptTrapEncounters: nextAttemptTraps,
     hasKey: nextHasKey,
     changingWallClosed: nextWallClosed,
+    attemptMoveHistory: [...(state.attemptMoveHistory ?? []), direction],
     actionHistory: newLogs,
   };
 
@@ -1154,6 +1157,7 @@ export function retryCorridorAttempt(
     monsterAwakened: false,
     changingWallClosed: false,
     failureReason: null,
+    attemptMoveHistory: [],
     actionHistory: newLogs,
   };
 
