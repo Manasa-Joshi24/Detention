@@ -1,6 +1,5 @@
 import type {
   ClassroomActionResult,
-  ClassroomFragmentId,
   ClassroomHintId,
   ClassroomHotspotId,
   ClassroomState,
@@ -155,6 +154,11 @@ export interface GameActions {
   inspectClassroomClueAction: (
     clueId: ClassroomHotspotId,
   ) => ClassroomActionResult;
+  selectClassroomBookAction: (bookNumber: number) => ClassroomActionResult;
+  setClassroomDecoderShiftAction: (shift: number) => void;
+  assembleClassroomFragmentsAction: () => ClassroomActionResult;
+  rotateClassroomLockDigitAction: (index: number, digit: number) => void;
+  submitClassroomLockAction: () => ClassroomActionResult;
   submitClassroomAnswerAction: (
     clueId: ClassroomHotspotId,
     rawAnswer: string,

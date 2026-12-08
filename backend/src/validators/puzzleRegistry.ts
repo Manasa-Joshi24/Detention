@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { LevelId } from '../types';
 import {
   CLASSROOM_SECRET_GAME_VERSION,
+  CLASSROOM_DYNAMIC_GAME_VERSION,
   DEFAULT_GAME_VERSION,
   MVP_GAME_VERSION,
 } from './common';
@@ -120,6 +121,10 @@ const classroomSecretPayloadSchema = z.object({
   doorUnlocked: z.boolean(),
   durationSeconds: z.number().int().min(0).max(86400).optional(),
 });
+const classroomDynamicPayloadSchema = classroomSecretPayloadSchema.extend({
+  puzzleVersion: z.literal('dynamic'),
+  puzzleSeed: z.string().trim().min(1).max(128),
+});
 
 const mvpValidatorSet: PuzzleValidatorSet = {
   version: MVP_GAME_VERSION,
@@ -149,10 +154,24 @@ const secretValidatorSet: PuzzleValidatorSet = {
   },
 };
 
+const dynamicValidatorSet: PuzzleValidatorSet = {
+  version: CLASSROOM_DYNAMIC_GAME_VERSION,
+  classroom: classroomDynamicPayloadSchema,
+  library: libraryMvpPayloadSchema,
+  corridor: corridorMvpPayloadSchema,
+  laboratory: laboratoryMvpPayloadSchema,
+  byLevel: {
+    1: classroomDynamicPayloadSchema,
+    2: libraryMvpPayloadSchema,
+    3: corridorMvpPayloadSchema,
+    4: laboratoryMvpPayloadSchema,
+  },
+};
+
 export const PUZZLE_VALIDATOR_REGISTRY: Record<string, PuzzleValidatorSet> = {
   [MVP_GAME_VERSION]: mvpValidatorSet,
   [CLASSROOM_SECRET_GAME_VERSION]: secretValidatorSet,
-  [DEFAULT_GAME_VERSION]: secretValidatorSet,
+  [CLASSROOM_DYNAMIC_GAME_VERSION]: dynamicValidatorSet,
 };
 
 export function hasPuzzleVersion(version: string): boolean {

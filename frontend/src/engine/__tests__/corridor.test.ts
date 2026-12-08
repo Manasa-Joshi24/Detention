@@ -312,6 +312,7 @@ describe('Corridor Zustand Store Integration', () => {
     useGameStore.getState().resetProgress();
     useGameStore.getState().registerPlayer('CorridorTester', 'maya');
     useGameStore.getState().completeIntroduction();
+    useGameStore.setState({ gameVersion: '1.0.0-mvp' });
 
     // Level 1 (Classroom -> 95 pts: 1 hint)
     const store = useGameStore.getState();

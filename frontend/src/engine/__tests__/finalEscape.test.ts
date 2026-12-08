@@ -37,6 +37,7 @@ function makeEntry(overrides: Partial<LeaderboardEntry> = {}): LeaderboardEntry 
 function playAllFourLevelsToGate(playerName = 'MayaTest', avatar: 'maya' | 'leo' = 'maya') {
   const store = useGameStore.getState();
   store.registerPlayer(playerName, avatar);
+  useGameStore.setState({ gameVersion: '1.0.0-mvp' });
   store.completeIntroduction();
 
   // Level 1 -> 95 pts (1 hint)
@@ -224,6 +225,7 @@ describe('Final Escape, Store Finalization & Play Again Integration', () => {
   it('prevents finalizing incomplete games and blocks unfinished sessions from /results', () => {
     const store = useGameStore.getState();
     store.registerPlayer('IncompletePlayer', 'leo');
+    useGameStore.setState({ gameVersion: '1.0.0-mvp' });
     store.completeIntroduction();
 
     const failFinalize = store.finalizeEscapeAction();

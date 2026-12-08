@@ -155,6 +155,9 @@ class AudioService {
   private mapRequested = false;
   private lastMapHover = -Infinity;
   private audioCtx: AudioContext | null = null;
+  private classroomAmbientRequested = false;
+  private classroomAmbientNodes: OscillatorNode[] = [];
+  private classroomAmbientGain: GainNode | null = null;
 
   private getAudioContext(): AudioContext | null {
     if (typeof window === 'undefined') {
@@ -186,6 +189,9 @@ class AudioService {
     this.updateMapAudioMix();
     if (!this.preferences.musicEnabled) {
       this.pauseMusic();
+      this.stopClassroomAmbientNodes();
+    } else if (this.classroomAmbientRequested) {
+      this.startClassroomAmbientNodes();
     }
   }
 
@@ -203,6 +209,59 @@ class AudioService {
 
   pauseMusic(): void {
     this.musicActive = false;
+  }
+
+  startClassroomAmbience(): void {
+    this.classroomAmbientRequested = true;
+    this.startClassroomAmbientNodes();
+  }
+
+  stopClassroomAmbience(): void {
+    this.classroomAmbientRequested = false;
+    this.stopClassroomAmbientNodes();
+  }
+
+  private startClassroomAmbientNodes(): void {
+    if (!this.classroomAmbientRequested || !this.preferences.musicEnabled || this.classroomAmbientNodes.length) return;
+    const context = this.getAudioContext();
+    if (!context) return;
+    try {
+      const master = context.createGain();
+      master.gain.setValueAtTime(0.0001, context.currentTime);
+      master.gain.exponentialRampToValueAtTime(0.018, context.currentTime + 1.5);
+      master.connect(context.destination);
+      const first = context.createOscillator();
+      const second = context.createOscillator();
+      first.type = 'sine';
+      second.type = 'triangle';
+      first.frequency.value = 55;
+      second.frequency.value = 82.41;
+      const firstGain = context.createGain();
+      const secondGain = context.createGain();
+      firstGain.gain.value = 0.72;
+      secondGain.gain.value = 0.28;
+      first.connect(firstGain); second.connect(secondGain);
+      firstGain.connect(master); secondGain.connect(master);
+      first.start(); second.start();
+      this.classroomAmbientNodes = [first, second];
+      this.classroomAmbientGain = master;
+    } catch {
+      this.stopClassroomAmbientNodes();
+    }
+  }
+
+  private stopClassroomAmbientNodes(): void {
+    const context = this.audioCtx;
+    if (context && this.classroomAmbientGain) {
+      const stopAt = context.currentTime + 0.25;
+      try {
+        this.classroomAmbientGain.gain.cancelScheduledValues(context.currentTime);
+        this.classroomAmbientGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.06);
+        this.classroomAmbientNodes.forEach((node) => { try { node.stop(stopAt); } catch { /* already stopped */ } });
+      } catch { /* browser audio teardown is best effort */ }
+    }
+    this.classroomAmbientNodes = [];
+    this.classroomAmbientGain = null;
   }
 
   playSfx(cue: AudioCue): void {

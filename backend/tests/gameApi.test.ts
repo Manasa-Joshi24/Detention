@@ -2,7 +2,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import type { AvatarId } from '../src/types/player';
-import { generateLibrarySequence } from '../src/engine';
+import { generateClassroomPuzzles, generateLibrarySequence } from '../src/engine';
 
 const app = createApp();
 
@@ -51,6 +51,30 @@ function buildLibraryPayload(seedPrefix: string, incorrectAttempts = 0, timeoutC
     incorrectAttempts,
     timeoutCount,
     doorExited: true,
+  };
+}
+
+function buildClassroomPayload(seed: string, wrongAnswers = 0, hintedIds: string[] = []) {
+  const puzzle = generateClassroomPuzzles(seed);
+  return {
+    payload: {
+      puzzleVersion: 'dynamic',
+      puzzleSeed: seed,
+      roots: { smaller: puzzle.quadratic.smallerRoot, greater: puzzle.quadratic.greaterRoot },
+      decodedMessage: puzzle.cipher.plaintext,
+      bookValue: puzzle.cipher.numberWord,
+      clockDigit: puzzle.clock.digit,
+      registerMissingNumber: puzzle.sequence.missing,
+      registerDigit: puzzle.sequence.digit,
+      fragmentsAssembled: true,
+      combination: puzzle.combination,
+      solvedIds: ['blackboard', 'bookshelf', 'clock', 'register', 'fragments', 'lock'],
+      hintedIds,
+      wrongAnswers,
+      drawerOpened: true,
+      keyCollected: true,
+      doorUnlocked: true,
+    },
   };
 }
 
@@ -134,7 +158,7 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
   });
 
   it('enforces sequential level unlocks and rejects locked or invalid gameplay submissions', async () => {
-    const { sessionId, sessionToken } = await registerAndStartSession('Zane', 'zane');
+    const { sessionId, sessionToken, session } = await registerAndStartSession('Zane', 'zane');
 
     // Locked level 2 before level 1 -> 403
     const lockedRes = await request(app)
@@ -145,17 +169,12 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     expect(lockedRes.body.error.code).toBe('LEVEL_LOCKED');
 
     // Invalid classroom riddle answer -> 400
+    const invalidClassroomPayload = buildClassroomPayload(session.challengeSeeds.sessionSeed);
+    invalidClassroomPayload.payload.roots.smaller += 1;
     const badClassroom = await request(app)
       .post(`/api/sessions/${sessionId}/levels/1/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({
-        payload: {
-          answers: { blackboard: 'wrong', notebook: 'piano', textbook: 'towel' },
-          drawerOpened: true,
-          keyCollected: true,
-          doorUnlocked: true,
-        },
-      });
+      .send(invalidClassroomPayload);
     expect(badClassroom.status).toBe(400);
     expect(badClassroom.body.error.code).toBe('INVALID_GAMEPLAY_SUBMISSION');
 
@@ -163,16 +182,7 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     const lvl1 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/1/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({
-        payload: {
-          answers: { blackboard: 'Clock!', notebook: 'a piano', textbook: 'towel' },
-          wrongAnswers: 1,
-          hintsUsed: ['notebook'],
-          drawerOpened: true,
-          keyCollected: true,
-          doorUnlocked: true,
-        },
-      });
+      .send(buildClassroomPayload(session.challengeSeeds.sessionSeed, 1, ['notebook']));
     expect(lvl1.status).toBe(200);
     expect(lvl1.body.data.levelResult.score).toBe(90);
     expect(lvl1.body.data.unlockedLevels).toEqual([1, 2]);
@@ -188,18 +198,9 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
   });
 
   it('handles duplicate and concurrent level submissions + finalization idempotently without duplicate points', async () => {
-    const { sessionId, sessionToken } = await registerAndStartSession('ConcurrentPlayer');
+    const { sessionId, sessionToken, session } = await registerAndStartSession('ConcurrentPlayer');
 
-    const classroomPayload = {
-      payload: {
-        answers: { blackboard: 'clock', notebook: 'piano', textbook: 'towel' },
-        wrongAnswers: 0,
-        hintsUsed: 0,
-        drawerOpened: true,
-        keyCollected: true,
-        doorUnlocked: true,
-      },
-    };
+    const classroomPayload = buildClassroomPayload(session.challengeSeeds.sessionSeed);
 
     // Concurrent level 1 completions
     const [c1, c2] = await Promise.all([
@@ -264,19 +265,12 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
   });
 
   it('rejects invalid corridor/lab submissions and computes penalized scores accurately', async () => {
-    const { sessionId, sessionToken } = await registerAndStartSession('PenaltyTester');
+    const { sessionId, sessionToken, session } = await registerAndStartSession('PenaltyTester');
 
     await request(app)
       .post(`/api/sessions/${sessionId}/levels/1/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({
-        payload: {
-          answers: { blackboard: 'clock', notebook: 'piano', textbook: 'towel' },
-          drawerOpened: true,
-          keyCollected: true,
-          doorUnlocked: true,
-        },
-      });
+      .send(buildClassroomPayload(session.challengeSeeds.sessionSeed));
 
     // Level 2 with 1 mistake & 1 timeout => 80
     const l2 = await request(app)

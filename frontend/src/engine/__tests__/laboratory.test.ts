@@ -251,6 +251,7 @@ describe('Science Laboratory Zustand Store Integration', () => {
     useGameStore.getState().resetProgress();
     useGameStore.getState().registerPlayer('LabTester', 'maya');
     useGameStore.getState().completeIntroduction();
+    useGameStore.setState({ gameVersion: '1.0.0-mvp' });
 
     const store = useGameStore.getState();
 

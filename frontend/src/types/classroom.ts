@@ -1,8 +1,10 @@
 export const CLASSROOM_PUZZLE_VERSION_SECRET = 'secret';
 
-export type ClassroomPuzzleVersion = 'mvp' | 'secret';
+export type ClassroomPuzzleVersion = 'mvp' | 'secret' | 'dynamic';
 
 export type ClassroomPuzzleId =
+  | 'notebook'
+  | 'textbook'
   | 'blackboard'
   | 'bookshelf'
   | 'clock'
@@ -88,6 +90,8 @@ export interface ClassroomEvidence {
 
 export interface ClassroomState {
   puzzleVersion: ClassroomPuzzleVersion;
+  /** Session seed fixes this room's generated puzzles across refreshes and retries. */
+  puzzleSeed: string;
   startedAt: number | null;
   completedAt: number | null;
   activeHotspot: ClassroomHotspotId | null;
