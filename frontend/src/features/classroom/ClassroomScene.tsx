@@ -29,8 +29,8 @@ import { useGameStore } from "@/stores";
 import type {
   ClassroomActionResult,
   ClassroomFeedbackKind,
+  ClassroomHintId,
   ClassroomHotspotId,
-  ClassroomRiddleId,
 } from "@/types";
 import { getCompletionPercentage } from "@/utils";
 import { ClassroomBackdrop } from "./ClassroomBackdrop";
@@ -106,7 +106,7 @@ export function ClassroomScene() {
   }, []);
 
   const handleSelectRiddle = useCallback(
-    (riddleId: ClassroomRiddleId) => {
+    (riddleId: ClassroomHotspotId) => {
       audioService.playSfx("click");
       const result = inspectClassroomClueAction(riddleId);
       applyFeedback(result);
@@ -116,7 +116,7 @@ export function ClassroomScene() {
   );
 
   const handleSubmitAnswer = useCallback(
-    (riddleId: ClassroomRiddleId, rawAnswer: string) => {
+    (riddleId: ClassroomHotspotId, rawAnswer: string) => {
       const result = submitClassroomAnswerAction(riddleId, rawAnswer);
       applyFeedback(result);
       if (result.ok) {
@@ -138,7 +138,7 @@ export function ClassroomScene() {
   );
 
   const handleRevealHint = useCallback(
-    (riddleId: ClassroomRiddleId) => {
+    (riddleId: ClassroomHintId) => {
       audioService.playSfx("hint");
       const result = revealClassroomHintAction(riddleId);
       applyFeedback(result);
@@ -364,17 +364,17 @@ export function ClassroomScene() {
                 type="button"
                 data-testid="hotspot-notebook"
                 onClick={() => handleSelectRiddle("notebook")}
-                aria-label={`Inspect Student Notebook riddle (${classroom.solvedIds.includes("notebook") ? "Solved" : "Unsolved"})`}
+                aria-label={`Inspect Student Notebook riddle (${(classroom.solvedIds as string[]).includes("notebook") ? "Solved" : "Unsolved"})`}
                 className={`group absolute left-[10.8%] top-[57.5%] w-[14.2%] h-[14.5%] min-w-[44px] min-h-[44px] rounded-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer flex items-end justify-center pb-1 ${
                   hotspotFocus("notebook")
                     ? "ring-2 ring-primary bg-primary/20"
-                    : classroom.solvedIds.includes("notebook")
+                    : (classroom.solvedIds as string[]).includes("notebook")
                       ? "hover:bg-success/10 ring-1 ring-success/40"
                       : "hover:bg-primary/20 ring-1 ring-secondary/50"
                 }`}
               >
                 <span className="px-2 py-0.5 rounded-full bg-surface/90 border border-outline-variant font-label text-label-sm text-on-surface inline-flex items-center gap-1 whitespace-nowrap">
-                  {classroom.solvedIds.includes("notebook") ? (
+                  {(classroom.solvedIds as string[]).includes("notebook") ? (
                     <CheckCircle2
                       size={13}
                       className="text-success"
@@ -396,17 +396,17 @@ export function ClassroomScene() {
                 type="button"
                 data-testid="hotspot-textbook"
                 onClick={() => handleSelectRiddle("textbook")}
-                aria-label={`Inspect School Textbook riddle (${classroom.solvedIds.includes("textbook") ? "Solved" : "Unsolved"})`}
+                aria-label={`Inspect School Textbook riddle (${(classroom.solvedIds as string[]).includes("textbook") ? "Solved" : "Unsolved"})`}
                 className={`group absolute left-[38.6%] top-[57.5%] w-[15%] h-[15%] min-w-[44px] min-h-[44px] rounded-lg transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer flex items-end justify-center pb-1 ${
                   hotspotFocus("textbook")
                     ? "ring-2 ring-primary bg-primary/20"
-                    : classroom.solvedIds.includes("textbook")
+                    : (classroom.solvedIds as string[]).includes("textbook")
                       ? "hover:bg-success/10 ring-1 ring-success/40"
                       : "hover:bg-primary/20 ring-1 ring-primary/50"
                 }`}
               >
                 <span className="px-2 py-0.5 rounded-full bg-surface/90 border border-outline-variant font-label text-label-sm text-on-surface inline-flex items-center gap-1 whitespace-nowrap">
-                  {classroom.solvedIds.includes("textbook") ? (
+                  {(classroom.solvedIds as string[]).includes("textbook") ? (
                     <CheckCircle2
                       size={13}
                       className="text-success"
@@ -529,11 +529,9 @@ export function ClassroomScene() {
               aria-label="Classroom interactive objects quick bar"
               className="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm"
             >
-              {(
-                ["blackboard", "notebook", "textbook"] as readonly ClassroomRiddleId[]
-              ).map((id) => {
+              {(["blackboard", "notebook", "textbook"] as const).map((id) => {
                 const def = CLASSROOM_RIDDLE_BY_ID[id];
-                const solved = classroom.solvedIds.includes(id);
+                const solved = (classroom.solvedIds as string[]).includes(id);
                 const selected = classroom.activeHotspot === id;
                 return (
                   <button

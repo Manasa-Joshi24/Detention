@@ -22,9 +22,9 @@ import {
 } from "@/data";
 import type {
   ClassroomFeedbackKind,
+  ClassroomHintId,
   ClassroomHotspotId,
   ClassroomRiddleDefinition,
-  ClassroomRiddleId,
   ClassroomState,
 } from "@/types";
 
@@ -34,9 +34,9 @@ export interface RiddlePanelProps {
   feedbackMessage: string | null;
   feedbackKind: ClassroomFeedbackKind;
   onClosePanel: () => void;
-  onSelectRiddle: (id: ClassroomRiddleId) => void;
-  onSubmitAnswer: (id: ClassroomRiddleId, answer: string) => boolean;
-  onRevealHint: (id: ClassroomRiddleId) => void;
+  onSelectRiddle: (id: ClassroomHotspotId) => void;
+  onSubmitAnswer: (id: ClassroomHotspotId, answer: string) => boolean;
+  onRevealHint: (id: ClassroomHintId) => void;
   onOpenDrawer: () => void;
   onCollectKey: () => void;
   onUnlockDoor: () => void;
@@ -57,7 +57,7 @@ function getFeedbackClasses(kind: ClassroomFeedbackKind): string {
 
 function isRiddleHotspot(
   hotspot: ClassroomHotspotId | null,
-): hotspot is ClassroomRiddleId {
+): hotspot is 'blackboard' | 'notebook' | 'textbook' {
   return (
     hotspot === "blackboard" ||
     hotspot === "notebook" ||
@@ -68,8 +68,8 @@ function isRiddleHotspot(
 interface RiddleAnswerFormProps {
   riddle: ClassroomRiddleDefinition;
   isHinted: boolean;
-  onSubmitAnswer: (id: ClassroomRiddleId, answer: string) => boolean;
-  onRevealHint: (id: ClassroomRiddleId) => void;
+  onSubmitAnswer: (id: ClassroomHotspotId, answer: string) => boolean;
+  onRevealHint: (id: ClassroomHintId) => void;
   onClosePanel: () => void;
 }
 
@@ -136,7 +136,7 @@ function RiddleAnswerForm({
           type="button"
           variant="utility"
           size="md"
-          onClick={() => onRevealHint(riddle.id)}
+          onClick={() => onRevealHint(riddle.hintId)}
           leftIcon={<HelpCircle size={16} aria-hidden="true" />}
         >
           {isHinted ? "Show Hint" : `Hint (-${CLASSROOM_HINT_PENALTY} pts)`}
@@ -226,8 +226,8 @@ export function RiddlePanel({
         {selectedRiddle && (
           <div className="flex flex-col gap-gutter-md">
             {(() => {
-              const isSolved = classroom.solvedIds.includes(selectedRiddle.id);
-              const isHinted = classroom.hintedIds.includes(selectedRiddle.id);
+              const isSolved = classroom.solvedIds.includes(selectedRiddle.id as never);
+              const isHinted = classroom.hintedIds.includes(selectedRiddle.hintId);
 
               return (
                 <>
@@ -445,7 +445,7 @@ export function RiddlePanel({
                 Clue Checklist ({classroom.solvedIds.length} / 3)
               </span>
               {CLASSROOM_RIDDLES.map((riddle) => {
-                const solved = classroom.solvedIds.includes(riddle.id);
+                const solved = classroom.solvedIds.includes(riddle.id as never);
                 return (
                   <button
                     key={riddle.id}

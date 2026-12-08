@@ -24,11 +24,12 @@ export interface PlayerRegistrationFormProps {
   approved: boolean;
   reduced: boolean;
   submitError?: string | null;
+  submitNotice?: string | null;
 }
 
 export function PlayerRegistrationForm({
   nickname, onNicknameChange, validation, showValidation, selectedAvatarId, onSelectAvatar,
-  onSubmit, isSubmitting = false, approved, reduced, submitError,
+  onSubmit, isSubmitting = false, approved, reduced, submitError, submitNotice,
 }: PlayerRegistrationFormProps) {
   const chosen = AVATAR_BY_ID[selectedAvatarId];
   const hasError = showValidation && !validation.valid;
@@ -86,6 +87,7 @@ export function PlayerRegistrationForm({
           </p>
           <AvatarSelector options={AVATAR_OPTIONS} selectedAvatarId={selectedAvatarId} onSelectAvatar={onSelectAvatar} />
           {submitError && <p className={styles.submitError} role="alert">{submitError}</p>}
+          {submitNotice && <p className={styles.submitNotice} role="status">{submitNotice}</p>}
         </fieldset>
       </div>
 

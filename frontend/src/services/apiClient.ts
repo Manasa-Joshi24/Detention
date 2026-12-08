@@ -22,6 +22,11 @@ export interface BackendPlayerRecord {
   updatedAt: number;
 }
 
+export interface BackendAvatarFallback {
+  requested: AvatarId;
+  applied: AvatarId;
+}
+
 export interface BackendChallengeSeeds {
   sessionSeed: string;
   library: string;
@@ -200,7 +205,7 @@ export const apiClient = {
   registerPlayer(input: {
     playerName: string;
     avatarId: AvatarId;
-  }): Promise<{ player: BackendPlayerRecord }> {
+  }): Promise<{ player: BackendPlayerRecord; avatarFallback?: BackendAvatarFallback }> {
     return apiRequest('/api/players', {
       method: 'POST',
       body: input,

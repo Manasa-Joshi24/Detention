@@ -1,55 +1,104 @@
 import {
+  CLASSROOM_ASSEMBLED_INSTRUCTIONS,
+  CLASSROOM_BOOK_VALUE,
+  CLASSROOM_BOOKS,
+  CLASSROOM_CIPHER_BOOK,
+  CLASSROOM_CIPHERTEXT,
+  CLASSROOM_CLOCK_DIGIT,
+  CLASSROOM_COMBINATION,
+  CLASSROOM_GREATER_ROOT,
+  CLASSROOM_HINT_BY_ID,
   CLASSROOM_HINT_PENALTY,
+  CLASSROOM_INVESTIGATION_STAGES,
   CLASSROOM_MAX_ANSWER_LENGTH,
   CLASSROOM_MAX_SCORE,
-  CLASSROOM_RIDDLES,
-  CLASSROOM_RIDDLE_BY_ID,
+  CLASSROOM_PLAINTEXT,
+  CLASSROOM_REGISTER_DIGIT,
+  CLASSROOM_REGISTER_MISSING,
+  CLASSROOM_SMALLER_ROOT,
   CLASSROOM_WRONG_ANSWER_PENALTY,
 } from '@/data/classroomRiddles';
 import type {
   ClassroomActionResult,
+  ClassroomEvidence,
+  ClassroomFragmentId,
+  ClassroomHintId,
   ClassroomHotspotId,
-  ClassroomRiddleId,
+  ClassroomJournalKey,
+  ClassroomPuzzleId,
   ClassroomState,
 } from '@/types';
 
-const VALID_RIDDLE_IDS: readonly ClassroomRiddleId[] = [
+const HOTSPOTS: readonly ClassroomHotspotId[] = [
   'blackboard',
   'notebook',
-  'textbook',
-];
-
-const VALID_HOTSPOT_IDS: readonly ClassroomHotspotId[] = [
-  'blackboard',
-  'notebook',
-  'textbook',
+  'bookshelf',
+  'clock',
+  'register',
   'drawer',
   'key',
   'door',
+  'window',
+  'desks',
 ];
 
-function isValidRiddleId(value: unknown): value is ClassroomRiddleId {
-  return (
-    typeof value === 'string' &&
-    VALID_RIDDLE_IDS.includes(value as ClassroomRiddleId)
-  );
+const PUZZLES: readonly ClassroomPuzzleId[] = [
+  'blackboard',
+  'bookshelf',
+  'clock',
+  'register',
+  'fragments',
+  'lock',
+];
+
+const HINTS: readonly ClassroomHintId[] = [
+  'blackboard',
+  'notebook',
+  'bookshelf',
+  'clock',
+  'register',
+  'fragments',
+  'lock',
+];
+
+const JOURNALS: readonly ClassroomJournalKey[] = [
+  'intro',
+  'blackboard',
+  'notebook',
+  'bookDecoded',
+  'clock',
+  'register',
+  'fragments',
+];
+
+const FRAGMENTS: readonly ClassroomFragmentId[] = ['book', 'register'];
+
+function isHotspot(value: unknown): value is ClassroomHotspotId {
+  return typeof value === 'string' && HOTSPOTS.includes(value as ClassroomHotspotId);
 }
 
-function isValidHotspotId(value: unknown): value is ClassroomHotspotId {
-  return (
-    typeof value === 'string' &&
-    VALID_HOTSPOT_IDS.includes(value as ClassroomHotspotId)
-  );
+function isPuzzle(value: unknown): value is ClassroomPuzzleId {
+  return typeof value === 'string' && PUZZLES.includes(value as ClassroomPuzzleId);
 }
 
-function uniqueRiddleIds(values: unknown): ClassroomRiddleId[] {
-  if (!Array.isArray(values)) {
-    return [];
-  }
-  const seen = new Set<ClassroomRiddleId>();
-  const result: ClassroomRiddleId[] = [];
+function isHint(value: unknown): value is ClassroomHintId {
+  return typeof value === 'string' && HINTS.includes(value as ClassroomHintId);
+}
+
+function isJournal(value: unknown): value is ClassroomJournalKey {
+  return typeof value === 'string' && JOURNALS.includes(value as ClassroomJournalKey);
+}
+
+function isFragment(value: unknown): value is ClassroomFragmentId {
+  return typeof value === 'string' && FRAGMENTS.includes(value as ClassroomFragmentId);
+}
+
+function unique<T>(values: unknown, guard: (v: unknown) => v is T): T[] {
+  if (!Array.isArray(values)) return [];
+  const seen = new Set<T>();
+  const result: T[] = [];
   for (const item of values) {
-    if (isValidRiddleId(item) && !seen.has(item)) {
+    if (guard(item) && !seen.has(item)) {
       seen.add(item);
       result.push(item);
     }
@@ -57,16 +106,65 @@ function uniqueRiddleIds(values: unknown): ClassroomRiddleId[] {
   return result;
 }
 
+function emptyEvidence(): ClassroomEvidence {
+  return {
+    smallerRoot: null,
+    greaterRoot: null,
+    bookValue: null,
+    clockDigit: null,
+    registerDigit: null,
+    decodedMessage: null,
+  };
+}
+
+function appendHistory(
+  state: ClassroomState,
+  entry: ClassroomState['actionHistory'][number],
+): ClassroomState['actionHistory'] {
+  return [...state.actionHistory, entry].slice(-80);
+}
+
+function withJournal(
+  state: ClassroomState,
+  key: ClassroomJournalKey,
+): ClassroomJournalKey[] {
+  return state.journalKeys.includes(key)
+    ? state.journalKeys
+    : [...state.journalKeys, key];
+}
+
+function discovered(
+  state: ClassroomState,
+  id: ClassroomHotspotId,
+): ClassroomHotspotId[] {
+  return state.discoveredIds.includes(id)
+    ? state.discoveredIds
+    : [...state.discoveredIds, id];
+}
+
+function started(state: ClassroomState, nowMs: number): ClassroomState {
+  return state.startedAt === null ? { ...state, startedAt: nowMs } : state;
+}
+
 export function createInitialClassroomState(
   startedAt: number | null = null,
 ): ClassroomState {
   return {
+    puzzleVersion: 'secret',
     startedAt,
     completedAt: null,
     activeHotspot: null,
+    introComplete: false,
     discoveredIds: [],
     solvedIds: [],
     hintedIds: [],
+    journalKeys: [],
+    fragmentsCollected: [],
+    fragmentsAssembled: false,
+    selectedBook: null,
+    decoderShift: 0,
+    lockDigits: [0, 0, 0, 0],
+    evidence: emptyEvidence(),
     wrongAnswers: 0,
     drawerUnlocked: false,
     drawerOpened: false,
@@ -78,22 +176,17 @@ export function createInitialClassroomState(
   };
 }
 
+function looksLikeMvp(raw: Partial<ClassroomState>): boolean {
+  return raw.puzzleVersion !== 'secret';
+}
+
 export function normalizePersistedClassroomState(raw: unknown): ClassroomState {
+  const base = createInitialClassroomState();
   if (!raw || typeof raw !== 'object') {
-    return createInitialClassroomState();
+    return base;
   }
 
-  const candidate = raw as Partial<ClassroomState>;
-  const discoveredIds = uniqueRiddleIds(candidate.discoveredIds);
-  const solvedIds = uniqueRiddleIds(candidate.solvedIds);
-  const hintedIds = uniqueRiddleIds(candidate.hintedIds);
-
-  const mergedDiscovered = uniqueRiddleIds([
-    ...discoveredIds,
-    ...solvedIds,
-    ...hintedIds,
-  ]);
-
+  const candidate = raw as Partial<ClassroomState> & { solvedIds?: unknown };
   const wrongAnswers =
     typeof candidate.wrongAnswers === 'number' &&
     Number.isFinite(candidate.wrongAnswers) &&
@@ -101,47 +194,138 @@ export function normalizePersistedClassroomState(raw: unknown): ClassroomState {
       ? Math.floor(candidate.wrongAnswers)
       : 0;
 
-  const drawerUnlocked = solvedIds.length >= CLASSROOM_RIDDLES.length;
+  const startedAt =
+    typeof candidate.startedAt === 'number' && Number.isFinite(candidate.startedAt)
+      ? candidate.startedAt
+      : null;
+
+  if (looksLikeMvp(candidate) && candidate.completed && candidate.keyCollected) {
+    return {
+      ...createInitialClassroomState(startedAt),
+      introComplete: true,
+      completed: true,
+      completedAt:
+        typeof candidate.completedAt === 'number' && Number.isFinite(candidate.completedAt)
+          ? candidate.completedAt
+          : startedAt,
+      wrongAnswers,
+      hintedIds: unique(candidate.hintedIds, isHint),
+      solvedIds: [...PUZZLES],
+      journalKeys: [...JOURNALS],
+      fragmentsCollected: [...FRAGMENTS],
+      fragmentsAssembled: true,
+      evidence: {
+        smallerRoot: CLASSROOM_SMALLER_ROOT,
+        greaterRoot: CLASSROOM_GREATER_ROOT,
+        bookValue: CLASSROOM_BOOK_VALUE,
+        clockDigit: CLASSROOM_CLOCK_DIGIT,
+        registerDigit: CLASSROOM_REGISTER_DIGIT,
+        decodedMessage: CLASSROOM_PLAINTEXT,
+      },
+      drawerUnlocked: true,
+      drawerOpened: true,
+      keyCollected: true,
+      doorUnlocked: true,
+      discoveredIds: [...HOTSPOTS],
+    };
+  }
+
+  if (looksLikeMvp(candidate) && !candidate.completed) {
+    return {
+      ...createInitialClassroomState(startedAt),
+      wrongAnswers,
+    };
+  }
+
+  const solvedIds = unique(candidate.solvedIds, isPuzzle);
+  const hintedIds = unique(candidate.hintedIds, isHint);
+  const journalKeys = unique(candidate.journalKeys, isJournal);
+  const fragmentsCollected = unique(candidate.fragmentsCollected, isFragment);
+  const discoveredIds = unique(candidate.discoveredIds, isHotspot);
+
+  const evidenceRaw = candidate.evidence ?? emptyEvidence();
+  const evidence: ClassroomEvidence = {
+    smallerRoot: solvedIds.includes('blackboard')
+      ? CLASSROOM_SMALLER_ROOT
+      : null,
+    greaterRoot: solvedIds.includes('blackboard')
+      ? CLASSROOM_GREATER_ROOT
+      : null,
+    bookValue: solvedIds.includes('bookshelf') ? CLASSROOM_BOOK_VALUE : null,
+    clockDigit: solvedIds.includes('clock') ? CLASSROOM_CLOCK_DIGIT : null,
+    registerDigit: solvedIds.includes('register')
+      ? CLASSROOM_REGISTER_DIGIT
+      : null,
+    decodedMessage: solvedIds.includes('bookshelf')
+      ? CLASSROOM_PLAINTEXT
+      : evidenceRaw.decodedMessage === CLASSROOM_PLAINTEXT
+        ? CLASSROOM_PLAINTEXT
+        : null,
+  };
+
+  const fragmentsAssembled =
+    fragmentsCollected.length >= 2 && Boolean(candidate.fragmentsAssembled);
+  const drawerUnlocked = solvedIds.includes('lock');
   const drawerOpened = drawerUnlocked && Boolean(candidate.drawerOpened);
   const keyCollected = drawerOpened && Boolean(candidate.keyCollected);
   const doorUnlocked = keyCollected && Boolean(candidate.doorUnlocked);
   const completed = doorUnlocked && Boolean(candidate.completed);
 
-  const startedAt =
-    typeof candidate.startedAt === 'number' &&
-    Number.isFinite(candidate.startedAt)
-      ? candidate.startedAt
+  const lockDigits = Array.isArray(candidate.lockDigits)
+    ? ([0, 1, 2, 3].map((i) => {
+        const n = candidate.lockDigits?.[i];
+        return typeof n === 'number' && n >= 0 && n <= 9 ? Math.floor(n) : 0;
+      }) as [number, number, number, number])
+    : base.lockDigits;
+
+  const selectedBook =
+    typeof candidate.selectedBook === 'number' &&
+    candidate.selectedBook >= 1 &&
+    candidate.selectedBook <= CLASSROOM_BOOKS.length
+      ? Math.floor(candidate.selectedBook)
       : null;
 
-  const completedAt =
-    completed &&
-    typeof candidate.completedAt === 'number' &&
-    Number.isFinite(candidate.completedAt)
-      ? candidate.completedAt
-      : null;
-
-  const activeHotspot = isValidHotspotId(candidate.activeHotspot)
-    ? candidate.activeHotspot
-    : null;
-
-  const actionHistory = Array.isArray(candidate.actionHistory)
-    ? candidate.actionHistory.slice(-50)
-    : [];
+  const decoderShift =
+    typeof candidate.decoderShift === 'number' && Number.isFinite(candidate.decoderShift)
+      ? ((Math.floor(candidate.decoderShift) % 26) + 26) % 26
+      : 0;
 
   return {
+    puzzleVersion: 'secret',
     startedAt,
-    completedAt,
-    activeHotspot,
-    discoveredIds: mergedDiscovered,
+    completedAt:
+      completed &&
+      typeof candidate.completedAt === 'number' &&
+      Number.isFinite(candidate.completedAt)
+        ? candidate.completedAt
+        : null,
+    activeHotspot: isHotspot(candidate.activeHotspot)
+      ? candidate.activeHotspot
+      : null,
+    introComplete: Boolean(candidate.introComplete) || Boolean(startedAt),
+    discoveredIds,
     solvedIds,
     hintedIds,
+    journalKeys,
+    fragmentsCollected,
+    fragmentsAssembled,
+    selectedBook,
+    decoderShift,
+    lockDigits,
+    evidence,
     wrongAnswers,
     drawerUnlocked,
     drawerOpened,
     keyCollected,
     doorUnlocked,
     completed,
-    actionHistory,
+    submittedAnswers:
+      candidate.submittedAnswers && typeof candidate.submittedAnswers === 'object'
+        ? candidate.submittedAnswers
+        : {},
+    actionHistory: Array.isArray(candidate.actionHistory)
+      ? candidate.actionHistory.slice(-80)
+      : [],
   };
 }
 
@@ -167,17 +351,15 @@ export function calculateClassroomScore(
     Number.isFinite(hintsUsedCount) && hintsUsedCount > 0
       ? Math.floor(hintsUsedCount)
       : 0;
-
   const rawScore =
     CLASSROOM_MAX_SCORE -
     safeWrong * CLASSROOM_WRONG_ANSWER_PENALTY -
     safeHints * CLASSROOM_HINT_PENALTY;
-
   return Math.max(0, Math.min(CLASSROOM_MAX_SCORE, Math.round(rawScore)));
 }
 
 export function getRemainingRiddlesCount(state: ClassroomState): number {
-  return Math.max(0, CLASSROOM_RIDDLES.length - state.solvedIds.length);
+  return Math.max(0, CLASSROOM_INVESTIGATION_STAGES - state.solvedIds.length);
 }
 
 export function formatElapsedTime(
@@ -193,6 +375,31 @@ export function formatElapsedTime(
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
+export function caesarShiftBack(text: string, shift: number): string {
+  const s = ((shift % 26) + 26) % 26;
+  return text
+    .toUpperCase()
+    .replace(/[A-Z]/g, (ch) =>
+      String.fromCharCode(((ch.charCodeAt(0) - 65 - s + 26) % 26) + 65),
+    );
+}
+
+export function parseRootPair(raw: string): number[] | null {
+  const matches = raw.match(/-?\d+/g);
+  if (!matches || matches.length < 2) return null;
+  return matches.slice(0, 2).map((n) => Number.parseInt(n, 10));
+}
+
+export function investigationComplete(state: ClassroomState): boolean {
+  return (
+    state.solvedIds.includes('blackboard') &&
+    state.solvedIds.includes('bookshelf') &&
+    state.solvedIds.includes('clock') &&
+    state.solvedIds.includes('register') &&
+    state.solvedIds.includes('fragments')
+  );
+}
+
 export function enterClassroomState(
   state: ClassroomState,
   nowMs: number,
@@ -200,247 +407,743 @@ export function enterClassroomState(
   if (state.startedAt !== null) {
     return state;
   }
-
   return {
     ...state,
     startedAt: nowMs,
-    actionHistory: [
-      ...state.actionHistory,
-      {
-        type: 'enter_classroom',
-        targetId: 'classroom',
-        timestamp: nowMs,
-        detail: 'Entered Room 204: The Classroom.',
-      },
-    ],
+    journalKeys: withJournal(state, 'intro'),
+    actionHistory: appendHistory(state, {
+      type: 'enter_classroom',
+      targetId: 'classroom',
+      timestamp: nowMs,
+      detail: 'The classroom door slammed shut.',
+    }),
+  };
+}
+
+export function completeClassroomIntro(
+  state: ClassroomState,
+  nowMs: number,
+): ClassroomActionResult {
+  const next = started(
+    {
+      ...state,
+      introComplete: true,
+      journalKeys: withJournal(state, 'intro'),
+      actionHistory: state.introComplete
+        ? state.actionHistory
+        : appendHistory(state, {
+            type: 'intro_complete',
+            targetId: 'blackboard',
+            timestamp: nowMs,
+            detail: 'Chalk wrote a warning across the blackboard.',
+          }),
+    },
+    nowMs,
+  );
+  return {
+    ok: true,
+    state: next,
+    message: 'The chalk settles. Search the classroom for what was hidden.',
+    feedbackKind: 'info',
+    penaltyApplied: 0,
   };
 }
 
 export function inspectClassroomClue(
   state: ClassroomState,
-  clueId: ClassroomRiddleId,
+  clueId: ClassroomHotspotId,
   nowMs: number,
 ): ClassroomActionResult {
-  const riddle = CLASSROOM_RIDDLE_BY_ID[clueId];
-  const alreadyDiscovered = state.discoveredIds.includes(clueId);
-  const discoveredIds = alreadyDiscovered
-    ? state.discoveredIds
-    : [...state.discoveredIds, clueId];
+  let next: ClassroomState = started(
+    {
+      ...state,
+      activeHotspot: clueId,
+      discoveredIds: discovered(state, clueId),
+    },
+    nowMs,
+  );
 
-  const nextState: ClassroomState = {
-    ...state,
-    startedAt: state.startedAt ?? nowMs,
-    activeHotspot: clueId,
-    discoveredIds,
-    actionHistory: alreadyDiscovered
-      ? state.actionHistory
-      : [
-          ...state.actionHistory,
-          {
-            type: 'inspect_clue',
-            targetId: clueId,
-            timestamp: nowMs,
-            detail: `Discovered ${riddle.objectName} clue.`,
-          },
-        ],
-  };
+  let message = 'You study the classroom.';
+  let journal: ClassroomJournalKey | null = null;
+
+  switch (clueId) {
+    case 'blackboard':
+      journal = 'blackboard';
+      message = state.solvedIds.includes('blackboard')
+        ? 'The equation still glows. You already found both roots.'
+        : `Chalk forms a silent equation: ${state.journalKeys.includes('notebook') ? 'the notebook told you how to read it.' : 'you will need more than the slate alone.'}`;
+      break;
+    case 'notebook':
+      journal = 'notebook';
+      message =
+        'A student notebook lies open. The ink looks recent — and not entirely human.';
+      break;
+    case 'bookshelf':
+      message =
+        'Eight volumes wait on the haunted shelf. One of them is not what it seems.';
+      break;
+    case 'clock':
+      journal = 'clock';
+      message =
+        'The wall clock is frozen. Its hands refuse the present hour.';
+      break;
+    case 'register':
+      journal = 'register';
+      message = 'The attendance register creaks as you lift the cover.';
+      break;
+    case 'drawer':
+      message = state.drawerOpened
+        ? 'The teacher’s drawer stands open.'
+        : 'An antique combination lock seals the teacher’s drawer.';
+      break;
+    case 'door':
+      message = state.keyCollected
+        ? 'The exit waits for the Classroom Key.'
+        : 'The door is bolted. It slammed the moment you entered.';
+      break;
+    case 'window':
+      message =
+        'Moonlight cuts through the curtains. Branches scrape the glass like fingers.';
+      break;
+    case 'desks':
+      message = 'Empty desks. Someone left in a hurry — or never left at all.';
+      break;
+    case 'key':
+      message = 'A brass key gleams with cold light.';
+      break;
+  }
+
+  if (journal) {
+    next = { ...next, journalKeys: withJournal(next, journal) };
+  }
+
+  if (!state.discoveredIds.includes(clueId)) {
+    next = {
+      ...next,
+      actionHistory: appendHistory(next, {
+        type: 'inspect_clue',
+        targetId: clueId,
+        timestamp: nowMs,
+        detail: `Inspected ${clueId}.`,
+      }),
+    };
+  }
 
   return {
     ok: true,
-    state: nextState,
-    message: state.solvedIds.includes(clueId)
-      ? `${riddle.objectName} riddle already solved (${riddle.canonicalAnswer}).`
-      : riddle.discoveryFlavor,
-    feedbackKind: state.solvedIds.includes(clueId) ? 'success' : 'info',
+    state: next,
+    message,
+    feedbackKind: 'info',
     penaltyApplied: 0,
   };
 }
 
 export function revealClassroomHint(
   state: ClassroomState,
-  clueId: ClassroomRiddleId,
+  clueId: ClassroomHintId,
   nowMs: number,
 ): ClassroomActionResult {
-  const riddle = CLASSROOM_RIDDLE_BY_ID[clueId];
-  const discoveredIds = state.discoveredIds.includes(clueId)
-    ? state.discoveredIds
-    : [...state.discoveredIds, clueId];
+  const hint = CLASSROOM_HINT_BY_ID[clueId];
+  const nextBase = started({ ...state, activeHotspot: mapHintToHotspot(clueId) }, nowMs);
 
-  if (state.hintedIds.includes(clueId)) {
-    const nextState: ClassroomState = {
-      ...state,
-      startedAt: state.startedAt ?? nowMs,
-      activeHotspot: clueId,
-      discoveredIds,
-    };
+  if (state.hintedIds.includes(clueId) || state.completed) {
     return {
       ok: true,
-      state: nextState,
-      message: `Hint (${riddle.objectName}): ${riddle.hint}`,
+      state: nextBase,
+      message: `Hint: ${hint.text}`,
       feedbackKind: 'info',
       penaltyApplied: 0,
     };
   }
 
-  if (state.completed) {
-    return {
-      ok: true,
-      state,
-      message: `Classroom is already escaped. Hint: ${riddle.hint}`,
-      feedbackKind: 'info',
-      penaltyApplied: 0,
-    };
-  }
-
-  const nextState: ClassroomState = {
-    ...state,
-    startedAt: state.startedAt ?? nowMs,
-    activeHotspot: clueId,
-    discoveredIds,
+  const next: ClassroomState = {
+    ...nextBase,
     hintedIds: [...state.hintedIds, clueId],
-    actionHistory: [
-      ...state.actionHistory,
-      {
-        type: 'reveal_hint',
-        targetId: clueId,
-        timestamp: nowMs,
-        detail: `Revealed hint for ${riddle.objectName} (-${CLASSROOM_HINT_PENALTY} pts).`,
-        penalty: CLASSROOM_HINT_PENALTY,
-      },
-    ],
+    actionHistory: appendHistory(nextBase, {
+      type: 'reveal_hint',
+      targetId: mapHintToHotspot(clueId),
+      timestamp: nowMs,
+      detail: `Revealed hint for ${clueId} (-${CLASSROOM_HINT_PENALTY} pts).`,
+      penalty: CLASSROOM_HINT_PENALTY,
+    }),
   };
 
   return {
     ok: true,
-    state: nextState,
-    message: `Hint revealed (-${CLASSROOM_HINT_PENALTY} pts): ${riddle.hint}`,
+    state: next,
+    message: `Hint revealed (-${CLASSROOM_HINT_PENALTY} pts): ${hint.text}`,
     feedbackKind: 'warning',
     penaltyApplied: CLASSROOM_HINT_PENALTY,
   };
 }
 
-export function submitClassroomAnswer(
+function mapHintToHotspot(id: ClassroomHintId): ClassroomHotspotId {
+  if (id === 'lock' || id === 'fragments') return 'drawer';
+  return id;
+}
+
+function rejectEmpty(
   state: ClassroomState,
-  clueId: ClassroomRiddleId,
-  rawAnswer: string,
   nowMs: number,
-): ClassroomActionResult {
-  const riddle = CLASSROOM_RIDDLE_BY_ID[clueId];
-  const discoveredIds = state.discoveredIds.includes(clueId)
-    ? state.discoveredIds
-    : [...state.discoveredIds, clueId];
-
-  if (state.completed || state.solvedIds.includes(clueId)) {
-    return {
-      ok: true,
-      alreadySolved: true,
-      state: {
-        ...state,
-        activeHotspot: clueId,
-        discoveredIds,
-      },
-      message: `${riddle.objectName} riddle is already solved (${riddle.canonicalAnswer}). No duplicate points awarded.`,
-      feedbackKind: 'info',
-      penaltyApplied: 0,
-    };
-  }
-
-  const trimmed = rawAnswer.trim();
+  hotspot: ClassroomHotspotId,
+  raw: string,
+): ClassroomActionResult | null {
+  const trimmed = raw.trim();
   if (trimmed.length === 0) {
     return {
       ok: false,
-      state: {
-        ...state,
-        startedAt: state.startedAt ?? nowMs,
-        activeHotspot: clueId,
-        discoveredIds,
-      },
-      message: 'Type an answer before submitting.',
+      state: started({ ...state, activeHotspot: hotspot }, nowMs),
+      message: 'Offer an answer before submitting.',
       feedbackKind: 'warning',
       penaltyApplied: 0,
     };
   }
-
   if (trimmed.length > CLASSROOM_MAX_ANSWER_LENGTH) {
     return {
       ok: false,
-      state: {
-        ...state,
-        startedAt: state.startedAt ?? nowMs,
-        activeHotspot: clueId,
-        discoveredIds,
-      },
+      state: started({ ...state, activeHotspot: hotspot }, nowMs),
       message: `Answers must be ${CLASSROOM_MAX_ANSWER_LENGTH} characters or fewer.`,
       feedbackKind: 'warning',
       penaltyApplied: 0,
     };
   }
+  return null;
+}
 
-  const normalized = normalizeRiddleAnswer(rawAnswer);
-  const isCorrect = riddle.acceptedAnswers.includes(normalized);
+function applyWrong(
+  state: ClassroomState,
+  nowMs: number,
+  hotspot: ClassroomHotspotId,
+  detail: string,
+): ClassroomActionResult {
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    activeHotspot: hotspot,
+    wrongAnswers: state.wrongAnswers + 1,
+    actionHistory: appendHistory(state, {
+      type: 'submit_answer_wrong',
+      targetId: hotspot,
+      timestamp: nowMs,
+      detail: `${detail} (-${CLASSROOM_WRONG_ANSWER_PENALTY} pts).`,
+      penalty: CLASSROOM_WRONG_ANSWER_PENALTY,
+    }),
+  };
+  return {
+    ok: false,
+    state: next,
+    message: `Not quite (-${CLASSROOM_WRONG_ANSWER_PENALTY} pts). The classroom keeps its secrets.`,
+    feedbackKind: 'error',
+    penaltyApplied: CLASSROOM_WRONG_ANSWER_PENALTY,
+  };
+}
 
-  if (isCorrect) {
-    const nextSolvedIds = [...state.solvedIds, clueId];
-    const drawerUnlocked = nextSolvedIds.length >= CLASSROOM_RIDDLES.length;
+export function submitClassroomAnswer(
+  state: ClassroomState,
+  clueId: ClassroomHotspotId | ClassroomPuzzleId | ClassroomHintId | string,
+  rawAnswer: string,
+  nowMs: number,
+): ClassroomActionResult {
+  if (clueId === 'blackboard') {
+    return submitBlackboardRoots(state, rawAnswer, nowMs);
+  }
+  if (clueId === 'clock') {
+    return submitClockDigit(state, rawAnswer, nowMs);
+  }
+  if (clueId === 'register') {
+    return submitRegisterNumber(state, rawAnswer, nowMs);
+  }
+  if (clueId === 'bookshelf') {
+    return decodeClassroomBook(state, nowMs);
+  }
+  return {
+    ok: false,
+    state,
+    message: 'That object does not take a written answer.',
+    feedbackKind: 'warning',
+    penaltyApplied: 0,
+  };
+}
 
-    const nextState: ClassroomState = {
-      ...state,
-      startedAt: state.startedAt ?? nowMs,
-      activeHotspot: clueId,
-      discoveredIds,
-      solvedIds: nextSolvedIds,
-      drawerUnlocked,
-      submittedAnswers: {
-        ...(state.submittedAnswers ?? {}),
-        [clueId]: rawAnswer.trim(),
-      },
-      actionHistory: [
-        ...state.actionHistory,
-        {
-          type: 'submit_answer_correct',
-          targetId: clueId,
-          timestamp: nowMs,
-          detail: `Solved ${riddle.objectName} riddle (${riddle.canonicalAnswer}).`,
-        },
-      ],
-    };
+export function submitBlackboardRoots(
+  state: ClassroomState,
+  rawAnswer: string,
+  nowMs: number,
+): ClassroomActionResult {
+  const empty = rejectEmpty(state, nowMs, 'blackboard', rawAnswer);
+  if (empty) return empty;
 
+  if (state.solvedIds.includes('blackboard')) {
     return {
       ok: true,
-      alreadySolved: false,
-      state: nextState,
-      message: drawerUnlocked
-        ? `Correct! "${riddle.canonicalAnswer}" unlocks the final seal—the Teacher's Drawer is now unlocked!`
-        : `Correct! "${riddle.canonicalAnswer}" solved (${nextSolvedIds.length}/${CLASSROOM_RIDDLES.length} riddles).`,
-      feedbackKind: 'success',
+      alreadySolved: true,
+      state: { ...state, activeHotspot: 'blackboard' },
+      message: 'Both roots are already recorded in your journal.',
+      feedbackKind: 'info',
       penaltyApplied: 0,
     };
   }
 
-  const nextState: ClassroomState = {
-    ...state,
-    startedAt: state.startedAt ?? nowMs,
-    activeHotspot: clueId,
-    discoveredIds,
-    wrongAnswers: state.wrongAnswers + 1,
-    actionHistory: [
-      ...state.actionHistory,
-      {
-        type: 'submit_answer_wrong',
-        targetId: clueId,
-        timestamp: nowMs,
-        detail: `Incorrect answer for ${riddle.objectName} (-${CLASSROOM_WRONG_ANSWER_PENALTY} pts).`,
-        penalty: CLASSROOM_WRONG_ANSWER_PENALTY,
-      },
-    ],
+  if (!state.discoveredIds.includes('notebook')) {
+    return {
+      ok: false,
+      state: started({ ...state, activeHotspot: 'blackboard' }, nowMs),
+      message:
+        'The equation hangs unfinished until you find the instruction that explains it.',
+      feedbackKind: 'warning',
+      penaltyApplied: 0,
+    };
+  }
+
+  const pair = parseRootPair(rawAnswer);
+  const ok =
+    pair !== null &&
+    new Set(pair).has(CLASSROOM_SMALLER_ROOT) &&
+    new Set(pair).has(CLASSROOM_GREATER_ROOT);
+
+  if (!ok) {
+    return applyWrong(state, nowMs, 'blackboard', 'Incorrect blackboard roots');
+  }
+
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    activeHotspot: 'blackboard',
+    discoveredIds: discovered(state, 'blackboard'),
+    solvedIds: [...state.solvedIds, 'blackboard'],
+    journalKeys: withJournal(state, 'blackboard'),
+    evidence: {
+      ...state.evidence,
+      smallerRoot: CLASSROOM_SMALLER_ROOT,
+      greaterRoot: CLASSROOM_GREATER_ROOT,
+    },
+    submittedAnswers: {
+      ...(state.submittedAnswers ?? {}),
+      blackboard: rawAnswer.trim(),
+    },
+    actionHistory: appendHistory(state, {
+      type: 'submit_answer_correct',
+      targetId: 'blackboard',
+      timestamp: nowMs,
+      detail: 'Recorded both roots of the blackboard equation.',
+    }),
   };
 
   return {
-    ok: false,
-    state: nextState,
-    message: `Not quite (-${CLASSROOM_WRONG_ANSWER_PENALTY} pts). Inspect the clue carefully or reveal a hint.`,
-    feedbackKind: 'error',
-    penaltyApplied: CLASSROOM_WRONG_ANSWER_PENALTY,
+    ok: true,
+    state: next,
+    message:
+      'The roots settle into the chalk dust. One names a volume. The other names a language.',
+    feedbackKind: 'success',
+    penaltyApplied: 0,
+  };
+}
+
+export function selectClassroomBook(
+  state: ClassroomState,
+  bookNumber: number,
+  nowMs: number,
+): ClassroomActionResult {
+  if (bookNumber < 1 || bookNumber > CLASSROOM_BOOKS.length) {
+    return {
+      ok: false,
+      state,
+      message: 'That volume is not on the shelf.',
+      feedbackKind: 'warning',
+      penaltyApplied: 0,
+    };
+  }
+  const def = CLASSROOM_BOOKS[bookNumber - 1];
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    activeHotspot: 'bookshelf',
+    discoveredIds: discovered(state, 'bookshelf'),
+    selectedBook: bookNumber,
+    actionHistory: appendHistory(state, {
+      type: 'select_book',
+      targetId: 'bookshelf',
+      timestamp: nowMs,
+      detail: `Opened Book ${bookNumber}: ${def.title}.`,
+    }),
+  };
+  return {
+    ok: true,
+    state: next,
+    message: def.isCipherBook
+      ? `${def.title} slides free. A ciphered scrap waits inside.`
+      : `${def.title} opens. ${def.flavor}`,
+    feedbackKind: def.isCipherBook ? 'info' : 'info',
+    penaltyApplied: 0,
+  };
+}
+
+export function setClassroomDecoderShift(
+  state: ClassroomState,
+  shift: number,
+): ClassroomState {
+  const decoderShift = ((Math.floor(shift) % 26) + 26) % 26;
+  return { ...state, decoderShift, activeHotspot: 'bookshelf' };
+}
+
+export function decodeClassroomBook(
+  state: ClassroomState,
+  nowMs: number,
+): ClassroomActionResult {
+  if (state.solvedIds.includes('bookshelf')) {
+    return {
+      ok: true,
+      alreadySolved: true,
+      state: { ...state, activeHotspot: 'bookshelf' },
+      message: `Already decoded: ${CLASSROOM_PLAINTEXT}. BOOK = ${CLASSROOM_BOOK_VALUE}.`,
+      feedbackKind: 'info',
+      penaltyApplied: 0,
+    };
+  }
+
+  if (state.selectedBook !== CLASSROOM_CIPHER_BOOK) {
+    return {
+      ok: false,
+      state: started({ ...state, activeHotspot: 'bookshelf' }, nowMs),
+      message: 'This volume holds no cipher. Try another spine.',
+      feedbackKind: 'warning',
+      penaltyApplied: 0,
+    };
+  }
+
+  const decoded = caesarShiftBack(CLASSROOM_CIPHERTEXT, state.decoderShift);
+  if (decoded !== CLASSROOM_PLAINTEXT) {
+    return applyWrong(
+      state,
+      nowMs,
+      'bookshelf',
+      `Incorrect decode (${decoded})`,
+    );
+  }
+
+  const fragmentsCollected = state.fragmentsCollected.includes('book')
+    ? state.fragmentsCollected
+    : [...state.fragmentsCollected, 'book' as const];
+
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    activeHotspot: 'bookshelf',
+    solvedIds: [...state.solvedIds, 'bookshelf'],
+    journalKeys: withJournal(state, 'bookDecoded'),
+    fragmentsCollected,
+    evidence: {
+      ...state.evidence,
+      bookValue: CLASSROOM_BOOK_VALUE,
+      decodedMessage: CLASSROOM_PLAINTEXT,
+    },
+    submittedAnswers: {
+      ...(state.submittedAnswers ?? {}),
+      bookshelf: CLASSROOM_PLAINTEXT,
+    },
+    actionHistory: appendHistory(state, {
+      type: 'decode_book',
+      targetId: 'bookshelf',
+      timestamp: nowMs,
+      detail: `Decoded ${CLASSROOM_CIPHERTEXT} → ${CLASSROOM_PLAINTEXT}. BOOK = ${CLASSROOM_BOOK_VALUE}.`,
+    }),
+  };
+
+  return {
+    ok: true,
+    state: next,
+    message: `The wheel clicks true. ${CLASSROOM_CIPHERTEXT} becomes ${CLASSROOM_PLAINTEXT}. A torn scrap of paper comes free.`,
+    feedbackKind: 'success',
+    penaltyApplied: 0,
+  };
+}
+
+export function submitClockDigit(
+  state: ClassroomState,
+  rawAnswer: string,
+  nowMs: number,
+): ClassroomActionResult {
+  const empty = rejectEmpty(state, nowMs, 'clock', rawAnswer);
+  if (empty) return empty;
+
+  if (state.solvedIds.includes('clock')) {
+    return {
+      ok: true,
+      alreadySolved: true,
+      state: { ...state, activeHotspot: 'clock' },
+      message: `CLOCK = ${CLASSROOM_CLOCK_DIGIT} is already in your journal.`,
+      feedbackKind: 'info',
+      penaltyApplied: 0,
+    };
+  }
+
+  const parsed = Number.parseInt(rawAnswer.trim(), 10);
+  if (parsed !== CLASSROOM_CLOCK_DIGIT) {
+    return applyWrong(state, nowMs, 'clock', 'Incorrect clock digit');
+  }
+
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    activeHotspot: 'clock',
+    discoveredIds: discovered(state, 'clock'),
+    solvedIds: [...state.solvedIds, 'clock'],
+    journalKeys: withJournal(state, 'clock'),
+    evidence: { ...state.evidence, clockDigit: CLASSROOM_CLOCK_DIGIT },
+    submittedAnswers: {
+      ...(state.submittedAnswers ?? {}),
+      clock: String(CLASSROOM_CLOCK_DIGIT),
+    },
+    actionHistory: appendHistory(state, {
+      type: 'submit_answer_correct',
+      targetId: 'clock',
+      timestamp: nowMs,
+      detail: `Recorded CLOCK = ${CLASSROOM_CLOCK_DIGIT}.`,
+    }),
+  };
+
+  return {
+    ok: true,
+    state: next,
+    message: 'The frozen hands seem to nod. A digit ticks into your journal.',
+    feedbackKind: 'success',
+    penaltyApplied: 0,
+  };
+}
+
+export function submitRegisterNumber(
+  state: ClassroomState,
+  rawAnswer: string,
+  nowMs: number,
+): ClassroomActionResult {
+  const empty = rejectEmpty(state, nowMs, 'register', rawAnswer);
+  if (empty) return empty;
+
+  if (state.solvedIds.includes('register')) {
+    return {
+      ok: true,
+      alreadySolved: true,
+      state: { ...state, activeHotspot: 'register' },
+      message: `REGISTER = ${CLASSROOM_REGISTER_DIGIT} is already recorded.`,
+      feedbackKind: 'info',
+      penaltyApplied: 0,
+    };
+  }
+
+  const parsed = Number.parseInt(rawAnswer.trim(), 10);
+  if (parsed !== CLASSROOM_REGISTER_MISSING) {
+    return applyWrong(state, nowMs, 'register', 'Incorrect register sequence');
+  }
+
+  const fragmentsCollected = state.fragmentsCollected.includes('register')
+    ? state.fragmentsCollected
+    : [...state.fragmentsCollected, 'register' as const];
+
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    activeHotspot: 'register',
+    discoveredIds: discovered(state, 'register'),
+    solvedIds: [...state.solvedIds, 'register'],
+    journalKeys: withJournal(state, 'register'),
+    fragmentsCollected,
+    evidence: { ...state.evidence, registerDigit: CLASSROOM_REGISTER_DIGIT },
+    submittedAnswers: {
+      ...(state.submittedAnswers ?? {}),
+      register: String(CLASSROOM_REGISTER_MISSING),
+    },
+    actionHistory: appendHistory(state, {
+      type: 'submit_answer_correct',
+      targetId: 'register',
+      timestamp: nowMs,
+      detail: `Missing attendance number ${CLASSROOM_REGISTER_MISSING}. REGISTER = ${CLASSROOM_REGISTER_DIGIT}.`,
+    }),
+  };
+
+  return {
+    ok: true,
+    state: next,
+    message:
+      'The missing number writes itself in fading ink. A second torn scrap slips from the binding.',
+    feedbackKind: 'success',
+    penaltyApplied: 0,
+  };
+}
+
+export function collectClassroomFragment(
+  state: ClassroomState,
+  fragment: ClassroomFragmentId,
+  nowMs: number,
+): ClassroomActionResult {
+  const required =
+    fragment === 'book'
+      ? state.solvedIds.includes('bookshelf')
+      : state.solvedIds.includes('register');
+  if (!required) {
+    return {
+      ok: false,
+      state,
+      message: 'No scrap of paper is free yet.',
+      feedbackKind: 'warning',
+      penaltyApplied: 0,
+    };
+  }
+  if (state.fragmentsCollected.includes(fragment)) {
+    return {
+      ok: true,
+      state,
+      message: 'That fragment is already in your bag.',
+      feedbackKind: 'info',
+      penaltyApplied: 0,
+    };
+  }
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    fragmentsCollected: [...state.fragmentsCollected, fragment],
+    actionHistory: appendHistory(state, {
+      type: 'collect_fragment',
+      targetId: 'fragments',
+      timestamp: nowMs,
+      detail: `Collected paper fragment (${fragment}).`,
+    }),
+  };
+  return {
+    ok: true,
+    state: next,
+    message: 'A torn instruction settles into your inventory.',
+    feedbackKind: 'success',
+    penaltyApplied: 0,
+  };
+}
+
+export function assembleClassroomFragments(
+  state: ClassroomState,
+  nowMs: number,
+): ClassroomActionResult {
+  if (state.fragmentsAssembled && state.solvedIds.includes('fragments')) {
+    return {
+      ok: true,
+      alreadySolved: true,
+      state: { ...state, activeHotspot: 'drawer' },
+      message: CLASSROOM_ASSEMBLED_INSTRUCTIONS.join(' '),
+      feedbackKind: 'info',
+      penaltyApplied: 0,
+    };
+  }
+
+  if (state.fragmentsCollected.length < 2) {
+    return {
+      ok: false,
+      state: started(state, nowMs),
+      message: 'You still need both torn pieces before they can speak.',
+      feedbackKind: 'warning',
+      penaltyApplied: 0,
+    };
+  }
+
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    fragmentsAssembled: true,
+    solvedIds: state.solvedIds.includes('fragments')
+      ? state.solvedIds
+      : [...state.solvedIds, 'fragments'],
+    journalKeys: withJournal(state, 'fragments'),
+    actionHistory: appendHistory(state, {
+      type: 'assemble_fragments',
+      targetId: 'fragments',
+      timestamp: nowMs,
+      detail: 'Assembled the torn instructions.',
+    }),
+  };
+
+  return {
+    ok: true,
+    state: next,
+    message: 'The scraps lock together. Four lines. Four sources. No finished code.',
+    feedbackKind: 'success',
+    penaltyApplied: 0,
+  };
+}
+
+export function rotateClassroomLockDigit(
+  state: ClassroomState,
+  index: number,
+  digit: number,
+): ClassroomState {
+  if (index < 0 || index > 3) return state;
+  const next = [...state.lockDigits] as [number, number, number, number];
+  next[index] = ((Math.floor(digit) % 10) + 10) % 10;
+  return { ...state, lockDigits: next, activeHotspot: 'drawer' };
+}
+
+export function submitClassroomLock(
+  state: ClassroomState,
+  nowMs: number,
+): ClassroomActionResult {
+  if (state.solvedIds.includes('lock') && state.drawerUnlocked) {
+    return {
+      ok: true,
+      alreadySolved: true,
+      state: { ...state, activeHotspot: 'drawer' },
+      message: 'The combination has already released the drawer.',
+      feedbackKind: 'info',
+      penaltyApplied: 0,
+    };
+  }
+
+  if (!investigationComplete(state)) {
+    return {
+      ok: false,
+      state: started({ ...state, activeHotspot: 'drawer' }, nowMs),
+      message:
+        'The lock will not accept a guessed code. Finish the investigation — the torn instructions must be whole.',
+      feedbackKind: 'warning',
+      penaltyApplied: 0,
+    };
+  }
+
+  const attempt = state.lockDigits.join('');
+  if (attempt !== CLASSROOM_COMBINATION) {
+    const next: ClassroomState = {
+      ...started(state, nowMs),
+      activeHotspot: 'drawer',
+      wrongAnswers: state.wrongAnswers + 1,
+      actionHistory: appendHistory(state, {
+        type: 'submit_lock_wrong',
+        targetId: 'lock',
+        timestamp: nowMs,
+        detail: `Incorrect combination ${attempt} (-${CLASSROOM_WRONG_ANSWER_PENALTY} pts).`,
+        penalty: CLASSROOM_WRONG_ANSWER_PENALTY,
+      }),
+    };
+    return {
+      ok: false,
+      state: next,
+      message: `The wheels refuse to yield (-${CLASSROOM_WRONG_ANSWER_PENALTY} pts).`,
+      feedbackKind: 'error',
+      penaltyApplied: CLASSROOM_WRONG_ANSWER_PENALTY,
+    };
+  }
+
+  const next: ClassroomState = {
+    ...started(state, nowMs),
+    activeHotspot: 'drawer',
+    solvedIds: state.solvedIds.includes('lock')
+      ? state.solvedIds
+      : [...state.solvedIds, 'lock'],
+    drawerUnlocked: true,
+    submittedAnswers: {
+      ...(state.submittedAnswers ?? {}),
+      lock: CLASSROOM_COMBINATION,
+    },
+    actionHistory: appendHistory(state, {
+      type: 'submit_lock_correct',
+      targetId: 'lock',
+      timestamp: nowMs,
+      detail: 'Combination accepted. Drawer unlocked.',
+    }),
+  };
+
+  return {
+    ok: true,
+    state: next,
+    message: 'Four wheels agree. The antique lock sighs open.',
+    feedbackKind: 'success',
+    penaltyApplied: 0,
   };
 }
 
@@ -448,58 +1151,42 @@ export function openTeacherDrawer(
   state: ClassroomState,
   nowMs: number,
 ): ClassroomActionResult {
-  const remaining = getRemainingRiddlesCount(state);
-  if (remaining > 0) {
-    return {
-      ok: false,
-      state: {
-        ...state,
-        startedAt: state.startedAt ?? nowMs,
-        activeHotspot: 'drawer',
-      },
-      message: `The Teacher's Drawer is locked tightly. Solve ${remaining} more riddle${remaining === 1 ? '' : 's'} first.`,
-      feedbackKind: 'warning',
-      penaltyApplied: 0,
-    };
+  if (!state.drawerUnlocked) {
+    return inspectClassroomClue(
+      { ...state, activeHotspot: 'drawer' },
+      'drawer',
+      nowMs,
+    );
   }
 
   if (state.drawerOpened) {
     return {
       ok: true,
-      state: {
-        ...state,
-        activeHotspot: 'drawer',
-      },
+      state: { ...state, activeHotspot: 'drawer' },
       message: state.keyCollected
-        ? 'The Teacher’s Drawer is open and empty—the Classroom Key is in your bag.'
-        : 'The Teacher’s Drawer is open! Click the glowing Classroom Key inside to collect it.',
+        ? 'The drawer is empty — the Classroom Key is in your inventory.'
+        : 'The drawer is open. A glowing Classroom Key waits inside.',
       feedbackKind: 'info',
       penaltyApplied: 0,
     };
   }
 
-  const nextState: ClassroomState = {
-    ...state,
-    startedAt: state.startedAt ?? nowMs,
+  const next: ClassroomState = {
+    ...started(state, nowMs),
     activeHotspot: 'drawer',
-    drawerUnlocked: true,
     drawerOpened: true,
-    actionHistory: [
-      ...state.actionHistory,
-      {
-        type: 'open_drawer',
-        targetId: 'drawer',
-        timestamp: nowMs,
-        detail: 'Opened the Teacher’s Drawer and found the Classroom Key.',
-      },
-    ],
+    actionHistory: appendHistory(state, {
+      type: 'open_drawer',
+      targetId: 'drawer',
+      timestamp: nowMs,
+      detail: 'Opened the teacher’s drawer.',
+    }),
   };
 
   return {
     ok: true,
-    state: nextState,
-    message:
-      'Drawer unlocked and opened! A glowing brass Classroom Key rests inside.',
+    state: next,
+    message: 'The drawer slides out on stiff wooden runners. Something gold gleams within.',
     feedbackKind: 'success',
     penaltyApplied: 0,
   };
@@ -509,30 +1196,11 @@ export function collectClassroomKeyFromDrawer(
   state: ClassroomState,
   nowMs: number,
 ): ClassroomActionResult {
-  if (!state.drawerUnlocked) {
-    const remaining = getRemainingRiddlesCount(state);
-    return {
-      ok: false,
-      state: {
-        ...state,
-        startedAt: state.startedAt ?? nowMs,
-        activeHotspot: 'drawer',
-      },
-      message: `Solve ${remaining} more riddle${remaining === 1 ? '' : 's'} to unlock the Teacher's Drawer first.`,
-      feedbackKind: 'warning',
-      penaltyApplied: 0,
-    };
-  }
-
   if (!state.drawerOpened) {
     return {
       ok: false,
-      state: {
-        ...state,
-        startedAt: state.startedAt ?? nowMs,
-        activeHotspot: 'drawer',
-      },
-      message: 'Open the Teacher’s Drawer first to reveal the Classroom Key.',
+      state: started({ ...state, activeHotspot: 'drawer' }, nowMs),
+      message: 'Unlock and open the teacher’s drawer first.',
       feedbackKind: 'warning',
       penaltyApplied: 0,
     };
@@ -541,37 +1209,29 @@ export function collectClassroomKeyFromDrawer(
   if (state.keyCollected) {
     return {
       ok: true,
-      state: {
-        ...state,
-        activeHotspot: 'key',
-      },
-      message: 'Classroom Key is already stored in your inventory.',
+      state: { ...state, activeHotspot: 'key' },
+      message: 'Classroom Key is already in your inventory.',
       feedbackKind: 'info',
       penaltyApplied: 0,
     };
   }
 
-  const nextState: ClassroomState = {
-    ...state,
-    startedAt: state.startedAt ?? nowMs,
+  const next: ClassroomState = {
+    ...started(state, nowMs),
     activeHotspot: 'key',
     keyCollected: true,
-    actionHistory: [
-      ...state.actionHistory,
-      {
-        type: 'collect_key',
-        targetId: 'key',
-        timestamp: nowMs,
-        detail: 'Collected the Classroom Key into inventory.',
-      },
-    ],
+    actionHistory: appendHistory(state, {
+      type: 'collect_key',
+      targetId: 'key',
+      timestamp: nowMs,
+      detail: 'Collected the Classroom Key.',
+    }),
   };
 
   return {
     ok: true,
-    state: nextState,
-    message:
-      'Classroom Key collected! Use it on the Classroom Exit Door to escape.',
+    state: next,
+    message: 'The Classroom Key lifts into your inventory, still faintly warm.',
     feedbackKind: 'success',
     penaltyApplied: 0,
   };
@@ -590,10 +1250,7 @@ export function unlockClassroomExitDoor(
       ok: true,
       newlyCompleted: false,
       finalScore,
-      state: {
-        ...state,
-        activeHotspot: 'door',
-      },
+      state: { ...state, activeHotspot: 'door' },
       message: 'The Classroom Exit Door is already unlocked.',
       feedbackKind: 'info',
       penaltyApplied: 0,
@@ -601,20 +1258,10 @@ export function unlockClassroomExitDoor(
   }
 
   if (!state.keyCollected) {
-    const message = !state.drawerUnlocked
-      ? `The Classroom Exit Door is bolted shut. Solve ${getRemainingRiddlesCount(state)} more riddle${getRemainingRiddlesCount(state) === 1 ? '' : 's'} to unlock the Teacher's Drawer.`
-      : !state.drawerOpened
-        ? 'The Classroom Exit Door requires the Classroom Key. Open the unlocked Teacher’s Drawer.'
-        : 'Collect the glowing Classroom Key from the open drawer before trying the exit door.';
-
     return {
       ok: false,
-      state: {
-        ...state,
-        startedAt: state.startedAt ?? nowMs,
-        activeHotspot: 'door',
-      },
-      message,
+      state: started({ ...state, activeHotspot: 'door' }, nowMs),
+      message: 'The door stays shut until the Classroom Key turns in its lock.',
       feedbackKind: 'warning',
       penaltyApplied: 0,
     };
@@ -625,31 +1272,51 @@ export function unlockClassroomExitDoor(
     state.hintedIds.length,
   );
 
-  const nextState: ClassroomState = {
-    ...state,
-    startedAt: state.startedAt ?? nowMs,
+  const next: ClassroomState = {
+    ...started(state, nowMs),
     completedAt: nowMs,
     activeHotspot: 'door',
     doorUnlocked: true,
     completed: true,
-    actionHistory: [
-      ...state.actionHistory,
-      {
-        type: 'unlock_door',
-        targetId: 'door',
-        timestamp: nowMs,
-        detail: `Unlocked Classroom Exit Door with ${finalScore}/100 pts.`,
-      },
-    ],
+    actionHistory: appendHistory(state, {
+      type: 'unlock_door',
+      targetId: 'door',
+      timestamp: nowMs,
+      detail: `Escaped the classroom with ${finalScore}/100 pts.`,
+    }),
   };
 
   return {
     ok: true,
     newlyCompleted: true,
     finalScore,
-    state: nextState,
-    message: `Classroom Exit Door unlocked! Escaped with ${finalScore} / ${CLASSROOM_MAX_SCORE} points.`,
+    state: next,
+    message: `The door yields. You escape with ${finalScore} / ${CLASSROOM_MAX_SCORE} points.`,
     feedbackKind: 'success',
     penaltyApplied: 0,
+  };
+}
+
+export function buildClassroomCompletionPayload(state: ClassroomState) {
+  return {
+    puzzleVersion: 'secret' as const,
+    roots: {
+      smaller: state.evidence.smallerRoot,
+      greater: state.evidence.greaterRoot,
+    },
+    decodedMessage: state.evidence.decodedMessage,
+    bookValue: state.evidence.bookValue,
+    clockDigit: state.evidence.clockDigit,
+    registerMissingNumber: CLASSROOM_REGISTER_MISSING,
+    registerDigit: state.evidence.registerDigit,
+    fragmentsAssembled: state.fragmentsAssembled,
+    combination: CLASSROOM_COMBINATION,
+    discoveredIds: state.discoveredIds,
+    solvedIds: state.solvedIds,
+    hintedIds: state.hintedIds,
+    wrongAnswers: state.wrongAnswers,
+    drawerOpened: state.drawerOpened,
+    keyCollected: state.keyCollected,
+    doorUnlocked: state.doorUnlocked,
   };
 }
