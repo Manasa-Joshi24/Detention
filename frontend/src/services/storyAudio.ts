@@ -74,6 +74,10 @@ export function synthesizeStoryScene(
     [root, root * 1.5, root * (scene < 2 ? 2 : 2.12)].forEach((frequency, index) => {
       tone(0, frequency, Infinity, 0.016 / (1 + index * 0.7), 'sine', frequency, 1.2);
     });
+    // The continuous air bed is part of the ambience layer (not one-shot SFX),
+    // so the music toggle genuinely silences the room.
+    if (scene === 2) air(0, Infinity, 425, 0.15, 1.5, 1);
+    if (scene === 3) air(0, Infinity, 750, 0.068, 1.1, 3.5);
   }
 
   if (sfxEnabled) {
@@ -98,7 +102,6 @@ export function synthesizeStoryScene(
         }
         break;
       case 2:
-        air(0, Infinity, 425, 0.15, 1.5, 1);
         if (chronological) {
           [0.02, 0.86, 1.7].forEach(at => bell(at, 196, 2.6, 0.05));
           [0.3, 0.48, 1.08, 1.26, 1.77, 1.95].forEach(at =>
@@ -107,7 +110,6 @@ export function synthesizeStoryScene(
         }
         break;
       case 3:
-        air(0, Infinity, 750, 0.068, 1.1, 3.5);
         STORY_ROOM_REVEAL_TIMES.forEach((at, index) => {
           bell(at, [329.63, 392, 440, 523.25][index], 1.4, 0.034);
         });

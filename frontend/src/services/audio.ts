@@ -258,8 +258,12 @@ class AudioService {
   }
 
   playRegistrationAmbience(): (() => void) | undefined {
-    // Use the moonlit classroom soundscape without its story-specific clock and heartbeat.
-    return this.playStoryScene(2, false);
+    // The registration soundscape is the music layer only, so the header
+    // music toggle can silence it completely (one-shot SFX stay separate).
+    if (!this.preferences.musicEnabled) return undefined;
+    const context = this.getAudioContext();
+    if (!context) return;
+    return synthesizeStoryScene(context, 2, false, this.preferences);
   }
 
   playRegistrationHover(): void {

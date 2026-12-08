@@ -31,6 +31,36 @@ async function observeAudio(page: Page) {
   return () => page.evaluate(() => (window as unknown as { registrationFrequencies: number[] }).registrationFrequencies);
 }
 
+async function observeLoopingAudio(page: Page) {
+  await page.addInitScript(() => {
+    const state = { loops: 0 };
+    const create = AudioContext.prototype.createBufferSource;
+    AudioContext.prototype.createBufferSource = function () {
+      const node = create.call(this);
+      let alive = false;
+      const start = node.start.bind(node);
+      node.start = (when?: number) => {
+        if (node.loop && !alive) {
+          alive = true;
+          state.loops += 1;
+        }
+        return start(when);
+      };
+      const stop = node.stop.bind(node);
+      node.stop = (when?: number) => {
+        if (alive) {
+          alive = false;
+          state.loops -= 1;
+        }
+        return stop(when);
+      };
+      return node;
+    };
+    Object.assign(window, { registrationLoops: state });
+  });
+  return () => page.evaluate(() => (window as unknown as { registrationLoops: { loops: number } }).registrationLoops.loops);
+}
+
 async function mockRegistration(page: Page) {
   const requests: unknown[] = [];
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -112,6 +142,21 @@ test("registers a new avatar and carries it into the introduction and leaderboar
   await page.goto("/leaderboard", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("img", { name: "Imani Okafor portrait" }).first()).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("music toggle fully silences and restores the registration ambience", async ({ page }) => {
+  const loops = await observeLoopingAudio(page);
+  await page.goto("/register", { waitUntil: "domcontentloaded" });
+  const toggle = page.getByRole("button", { name: "Toggle background music" });
+
+  await expect.poll(loops).toBe(1);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(loops).toBe(0);
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(loops).toBe(1);
 });
 
 test.describe("mobile registration", () => {
