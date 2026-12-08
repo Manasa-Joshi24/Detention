@@ -50,6 +50,7 @@ Until Supabase Auth is integrated (Phase 6+), session-specific endpoints require
 ```
 - `playerName`: 2–20 chars (trimmed). Duplicate nicknames are allowed for distinct players.
 - `avatarId`: `"leo" | "maya" | "zane" | "aria"`.
+- Re-registering while authenticated as the same Supabase user updates that player's nickname and avatar instead of returning the stale profile.
 
 **Response `201 Created`:**
 ```json

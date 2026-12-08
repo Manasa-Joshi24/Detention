@@ -175,6 +175,27 @@ export class SupabasePlayerRepository implements PlayerRepository {
     return mapPlayerRow(data);
   }
 
+  async update(player: PlayerRecord): Promise<PlayerRecord | null> {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from('players')
+      .update({
+        player_name: player.playerName,
+        normalized_name: player.normalizedName,
+        avatar_id: player.avatarId,
+        updated_at: new Date(player.updatedAt).toISOString(),
+      })
+      .eq('id', player.id)
+      .select('*')
+      .maybeSingle<DbPlayerRow>();
+
+    if (error) {
+      throw internalError('Failed to update player profile in Supabase', 'DATABASE_ERROR');
+    }
+
+    return data ? mapPlayerRow(data) : null;
+  }
+
   async findById(id: string): Promise<PlayerRecord | null> {
     const supabase = getSupabaseAdminClient();
     const { data, error } = await supabase

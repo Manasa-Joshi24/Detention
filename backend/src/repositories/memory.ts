@@ -53,6 +53,27 @@ export class InMemoryPlayerRepository implements PlayerRepository {
     return cloneRecord(record);
   }
 
+  async update(player: PlayerRecord): Promise<PlayerRecord | null> {
+    const existing = this.playersById.get(player.id);
+    if (!existing) {
+      return null;
+    }
+
+    const normalized = normalizeNickname(player.normalizedName || player.playerName);
+    const record = cloneRecord({
+      ...existing,
+      ...player,
+      normalizedName: normalized,
+    });
+
+    if (existing.normalizedName !== normalized) {
+      this.playerIdByNickname.delete(existing.normalizedName);
+    }
+    this.playersById.set(record.id, record);
+    this.playerIdByNickname.set(normalized, record.id);
+    return cloneRecord(record);
+  }
+
   async findById(id: string): Promise<PlayerRecord | null> {
     const found = this.playersById.get(id);
     return found ? cloneRecord(found) : null;

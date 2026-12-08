@@ -10,6 +10,7 @@ import type {
 
 export interface PlayerRepository {
   create(player: PlayerRecord): Promise<PlayerRecord>;
+  update(player: PlayerRecord): Promise<PlayerRecord | null>;
   findById(id: string): Promise<PlayerRecord | null>;
   findByAuthUserId(authUserId: string): Promise<PlayerRecord | null>;
   findByNickname(nickname: string): Promise<PlayerRecord | null>;
