@@ -8,7 +8,7 @@ const envSchema = z.object({
     .default('development'),
   FRONTEND_ORIGIN: z.string().trim().min(1).default('http://localhost:3000'),
   JSON_BODY_LIMIT: z.string().trim().min(1).default('100kb'),
-  GAME_VERSION: z.string().trim().min(1).default('1.1.0-secret'),
+  GAME_VERSION: z.string().trim().min(1).default('1.2.0-classroom'),
   SUPABASE_URL: z.string().trim().url().optional(),
   SUPABASE_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
   SUPABASE_SECRET_KEY: z.string().trim().min(1).optional(),

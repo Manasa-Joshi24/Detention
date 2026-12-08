@@ -1,4 +1,5 @@
 import { clampScore } from '../utils';
+import { generateClassroomPuzzles } from './classroomPuzzles';
 
 export type ClassroomRiddleId = 'blackboard' | 'notebook' | 'textbook';
 
@@ -245,4 +246,36 @@ export function evaluateClassroomSecret(
       },
     },
   };
+}
+
+export interface ClassroomDynamicCompletionPayload extends Omit<ClassroomSecretCompletionPayload, 'puzzleVersion'> {
+  puzzleVersion: 'dynamic';
+  puzzleSeed: string;
+}
+
+export function evaluateClassroomDynamic(
+  payload: ClassroomDynamicCompletionPayload,
+  trustedSeed: string,
+): { ok: true; result: LevelEvaluationResult } | { ok: false; message: string; details?: unknown } {
+  if (!trustedSeed || payload.puzzleSeed !== trustedSeed) {
+    return { ok: false, message: 'The classroom challenge seed does not match this session.' };
+  }
+  const puzzle = generateClassroomPuzzles(trustedSeed);
+  const invalidSteps: string[] = [];
+  if (payload.roots?.smaller !== puzzle.quadratic.smallerRoot || payload.roots?.greater !== puzzle.quadratic.greaterRoot) invalidSteps.push('blackboard-roots');
+  if (normalizeRiddleAnswer(payload.decodedMessage ?? '') !== normalizeRiddleAnswer(puzzle.cipher.plaintext) || payload.bookValue !== puzzle.cipher.numberWord) invalidSteps.push('decoded-book');
+  if (payload.clockDigit !== puzzle.clock.digit) invalidSteps.push('clock-digit');
+  if (payload.registerMissingNumber !== puzzle.sequence.missing || payload.registerDigit !== puzzle.sequence.digit) invalidSteps.push('register');
+  if (!payload.fragmentsAssembled) invalidSteps.push('fragments');
+  if (payload.combination !== puzzle.combination) invalidSteps.push('combination');
+  if (invalidSteps.length) return { ok: false, message: 'Classroom investigation is incomplete or incorrect.', details: { invalidSteps } };
+  if (!payload.drawerOpened || !payload.keyCollected || !payload.doorUnlocked) return { ok: false, message: 'Classroom escape sequence is incomplete (drawerOpened, keyCollected, and doorUnlocked must all be true).' };
+  const solved = Array.isArray(payload.solvedIds) ? payload.solvedIds : [];
+  const missingSolved = [...CLASSROOM_SECRET_SOLVED_IDS].filter((id) => !solved.includes(id));
+  if (missingSolved.length) return { ok: false, message: 'Required classroom puzzle stages were not completed.', details: { missingSolved } };
+  const wrongAnswers = Math.max(0, Math.floor(payload.wrongAnswers ?? 0));
+  const hintsUsedCount = asHintCount(payload.hintedIds);
+  if (hintsUsedCount > CLASSROOM_SECRET_HINT_IDS.length) return { ok: false, message: `hintsUsed cannot exceed ${CLASSROOM_SECRET_HINT_IDS.length} in the classroom level.` };
+  const penalties = wrongAnswers * CLASSROOM_WRONG_ANSWER_PENALTY + hintsUsedCount * CLASSROOM_HINT_PENALTY;
+  return { ok: true, result: { score: clampScore(CLASSROOM_MAX_SCORE - penalties, CLASSROOM_MAX_SCORE), attempts: 1 + wrongAnswers, penalties, metadata: { puzzleVersion: 'dynamic', puzzleSeed: trustedSeed, combination: puzzle.combination, wrongAnswers, hintsUsed: hintsUsedCount, drawerUnlocked: true, keyCollected: true, doorUnlocked: true } } };
 }

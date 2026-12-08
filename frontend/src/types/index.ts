@@ -16,6 +16,7 @@ export type {
   ClassroomRiddleId,
   ClassroomState,
 } from './classroom';
+export type { CaesarPuzzle, ClockPuzzle, GeneratedClassroomPuzzles, QuadraticPuzzle, SequencePuzzle } from './classroomPuzzles';
 export {
   CorridorTileType,
   type CorridorActionLogEntry,

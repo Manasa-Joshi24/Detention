@@ -2,11 +2,13 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   appendLibrarySymbolInput,
+  assembleClassroomFragments,
   beginCorridorChallenge,
   beginLaboratoryChallenge,
   beginLibraryChallenge,
   clearLibrarySymbolInput,
   collectClassroomKeyFromDrawer,
+  buildClassroomCompletionPayload,
   completeLibraryDoorExit,
   continueToNextLibraryRound,
   createInitialClassroomState,
@@ -38,6 +40,10 @@ import {
   revealClassroomHint,
   rotateLabMirror,
   submitClassroomAnswer,
+  selectClassroomBook,
+  setClassroomDecoderShift,
+  rotateClassroomLockDigit,
+  submitClassroomLock,
   submitLibrarySequence,
   undoLibrarySymbolInput,
   unlockClassroomExitDoor,
@@ -305,24 +311,59 @@ export const useGameStore = create<GameStore>()(
       },
 
       enterClassroom: () => {
-        const current = get().classroom;
-        const nextClassroom = enterClassroomState(current, Date.now());
+        const session = get();
+        const current = session.classroom;
+        const seed = session.gameVersion === GAME_VERSION
+          ? session.challengeSeeds?.sessionSeed ?? session.sessionId ?? current.puzzleSeed
+          : current.puzzleSeed;
+        const baseClassroom = session.gameVersion === '1.1.0-secret'
+          ? { ...current, puzzleVersion: 'secret' as const }
+          : current;
+        const nextClassroom = enterClassroomState(baseClassroom, Date.now(), seed);
         if (nextClassroom !== current) {
           set({ classroom: nextClassroom });
         }
       },
 
       setClassroomHotspot: (hotspot: ClassroomHotspotId | null) => {
-        set((state) => ({
-          classroom: {
-            ...state.classroom,
-            activeHotspot: hotspot,
-          },
-        }));
+        set((state) => {
+          const shouldCloseBook = state.classroom.selectedBook !== null &&
+            (hotspot === null || hotspot === 'bookshelf');
+          const classroom = shouldCloseBook
+            ? selectClassroomBook(state.classroom, 0, Date.now()).state
+            : { ...state.classroom, activeHotspot: hotspot };
+          return { classroom };
+        });
       },
 
       inspectClassroomClueAction: (clueId: ClassroomHotspotId) => {
         const result = inspectClassroomClue(get().classroom, clueId, Date.now());
+        set({ classroom: result.state });
+        return result;
+      },
+
+      selectClassroomBookAction: (bookNumber: number) => {
+        const result = selectClassroomBook(get().classroom, bookNumber, Date.now());
+        set({ classroom: result.state });
+        return result;
+      },
+
+      setClassroomDecoderShiftAction: (shift: number) => {
+        set((state) => ({ classroom: setClassroomDecoderShift(state.classroom, shift) }));
+      },
+
+      assembleClassroomFragmentsAction: () => {
+        const result = assembleClassroomFragments(get().classroom, Date.now());
+        set({ classroom: result.state });
+        return result;
+      },
+
+      rotateClassroomLockDigitAction: (index: number, digit: number) => {
+        set((state) => ({ classroom: rotateClassroomLockDigit(state.classroom, index, digit) }));
+      },
+
+      submitClassroomLockAction: () => {
+        const result = submitClassroomLock(get().classroom, Date.now());
         set({ classroom: result.state });
         return result;
       },
@@ -933,18 +974,20 @@ export const useGameStore = create<GameStore>()(
 
           if (levelId === 1) {
             const c = state.classroom;
-            payload = {
-              answers: {
-                blackboard: c.submittedAnswers?.blackboard ?? 'clock',
-                notebook: c.submittedAnswers?.notebook ?? 'piano',
-                textbook: c.submittedAnswers?.textbook ?? 'towel',
-              },
-              wrongAnswers: c.wrongAnswers,
-              hintsUsed: c.hintedIds,
-              drawerOpened: c.drawerOpened,
-              keyCollected: c.keyCollected,
-              doorUnlocked: c.doorUnlocked,
-            };
+            payload = state.gameVersion === '1.0.0-mvp'
+              ? {
+                  answers: {
+                    blackboard: c.submittedAnswers?.blackboard ?? 'clock',
+                    notebook: c.submittedAnswers?.notebook ?? 'piano',
+                    textbook: c.submittedAnswers?.textbook ?? 'towel',
+                  },
+                  wrongAnswers: c.wrongAnswers,
+                  hintsUsed: c.hintedIds,
+                  drawerOpened: c.drawerOpened,
+                  keyCollected: c.keyCollected,
+                  doorUnlocked: c.doorUnlocked,
+                }
+              : buildClassroomCompletionPayload(c);
             if (c.startedAt && c.completedAt) {
               durationSeconds = Math.max(
                 0,

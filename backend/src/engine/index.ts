@@ -5,6 +5,7 @@ import {
   type LevelEvaluationResult,
   evaluateClassroomMvp,
   evaluateClassroomSecret,
+  evaluateClassroomDynamic,
 } from './classroom';
 import {
   type CorridorCompletionPayload,
@@ -21,6 +22,7 @@ import {
 
 export type LevelEvaluator = (
   payload: unknown,
+  trustedSeed?: string,
 ) => { ok: true; result: LevelEvaluationResult } | { ok: false; message: string; details?: unknown };
 
 const MVP_EVALUATORS: Record<LevelId, LevelEvaluator> = {
@@ -38,15 +40,25 @@ const SECRET_EVALUATORS: Record<LevelId, LevelEvaluator> = {
   4: MVP_EVALUATORS[4],
 };
 
+const DYNAMIC_EVALUATORS: Record<LevelId, LevelEvaluator> = {
+  ...SECRET_EVALUATORS,
+  1: (payload, trustedSeed) => evaluateClassroomDynamic(
+    payload as Parameters<typeof evaluateClassroomDynamic>[0],
+    trustedSeed ?? '',
+  ),
+};
+
 const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
   '1.0.0-mvp': MVP_EVALUATORS,
   '1.1.0-secret': SECRET_EVALUATORS,
+  '1.2.0-classroom': DYNAMIC_EVALUATORS,
 };
 
 export function evaluateLevelSubmission(
   gameVersion: string,
   levelId: LevelId,
   payload: unknown,
+  trustedSeed?: string,
 ): { ok: true; result: LevelEvaluationResult } | { ok: false; message: string; details?: unknown } {
   const versionEvaluators = ENGINE_REGISTRY[gameVersion];
   if (!versionEvaluators) {
@@ -55,12 +67,13 @@ export function evaluateLevelSubmission(
       message: `Unsupported game version for score validation: ${gameVersion}`,
     };
   }
-  return versionEvaluators[levelId](payload);
+  return versionEvaluators[levelId](payload, trustedSeed);
 }
 
 export {
   evaluateClassroomMvp,
   evaluateClassroomSecret,
+  evaluateClassroomDynamic,
   normalizeRiddleAnswer,
 } from './classroom';
 export {
@@ -68,6 +81,7 @@ export {
   generateLibrarySequence,
 } from './library';
 export { evaluateCorridorMvp } from './corridor';
+export { generateClassroomPuzzles } from './classroomPuzzles';
 export {
   evaluateLaboratoryMvp,
   simulateLabLaser,

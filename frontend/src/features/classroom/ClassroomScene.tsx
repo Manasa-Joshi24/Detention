@@ -35,6 +35,7 @@ import type {
 import { getCompletionPercentage } from "@/utils";
 import { ClassroomBackdrop } from "./ClassroomBackdrop";
 import { RiddlePanel } from "./RiddlePanel";
+import { DynamicClassroomScene } from "./DynamicClassroomScene";
 
 export function ClassroomScene() {
   const router = useRouter();
@@ -184,6 +185,10 @@ export function ClassroomScene() {
     classroom.startedAt,
     classroom.completed ? classroom.completedAt : nowMs,
   );
+
+  if (classroom.puzzleVersion === "dynamic") {
+    return <DynamicClassroomScene />;
+  }
 
   const hudTelemetry = {
     roomNumber: 1 as const,

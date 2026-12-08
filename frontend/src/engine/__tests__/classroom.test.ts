@@ -232,6 +232,7 @@ describe('Classroom Zustand Store Integration', () => {
     useGameStore.getState().resetProgress();
     useGameStore.getState().registerPlayer('MayaTester', 'maya');
     useGameStore.getState().completeIntroduction();
+    useGameStore.setState({ gameVersion: '1.0.0-mvp' });
   });
 
   it('keeps Level 2 locked until Classroom is escaped and updates inventory/scores atomically once', () => {

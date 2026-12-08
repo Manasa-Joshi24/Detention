@@ -282,6 +282,7 @@ describe('Library Zustand Store Integration', () => {
     useGameStore.getState().resetProgress();
     useGameStore.getState().registerPlayer('LibraryTester', 'maya');
     useGameStore.getState().completeIntroduction();
+    useGameStore.setState({ gameVersion: '1.0.0-mvp' });
 
     // Complete Level 1 (Classroom) with 90 points (1 wrong + 1 hint)
     const store = useGameStore.getState();

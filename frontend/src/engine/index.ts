@@ -28,6 +28,7 @@ export {
   submitRegisterNumber,
   unlockClassroomExitDoor,
 } from './classroom';
+export { generateClassroomPuzzles, validateGeneratedClassroomPuzzles } from './classroomPuzzles';
 export {
   beginCorridorChallenge,
   calculateCorridorScore,

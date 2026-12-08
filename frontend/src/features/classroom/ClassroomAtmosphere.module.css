@@ -1,0 +1,12 @@
+.scene { isolation: isolate; }
+.scene::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; opacity:.09; mix-blend-mode:screen; background:radial-gradient(ellipse at 76% 24%,rgba(255,204,117,.38),transparent 26%),radial-gradient(ellipse at 46% 57%,rgba(181,104,255,.28),transparent 34%); animation:lanternFlicker 4.8s steps(1,end) infinite; }
+.curtain { position:absolute; inset:0 auto 0 0; width:15%; pointer-events:none; z-index:1; background:linear-gradient(90deg,rgba(18,8,35,.66),rgba(113,57,150,.12) 42%,transparent); transform-origin:top left; animation:curtainSway 8s ease-in-out infinite alternate; }
+.curtainRight { left:auto; right:0; transform-origin:top right; animation-delay:-3s; }
+.mist { position:absolute; inset:auto -20% 0; height:28%; pointer-events:none; z-index:2; opacity:.42; background:radial-gradient(ellipse at 25% 100%,rgba(125,71,192,.5),transparent 42%),radial-gradient(ellipse at 70% 100%,rgba(95,103,216,.34),transparent 48%); filter:blur(14px); animation:mistDrift 17s ease-in-out infinite alternate; }
+.dust { position:absolute; inset:0; pointer-events:none; z-index:2; opacity:.32; background-image:radial-gradient(circle,#f5dca5 1px,transparent 1.7px),radial-gradient(circle,#c5a2ff 1px,transparent 1.7px); background-position:0 0,29px 33px; background-size:73px 91px,109px 127px; animation:dustDrift 28s linear infinite; }
+.objectGlow { box-shadow:0 0 34px rgba(168,85,247,.45),inset 0 0 34px rgba(168,85,247,.18); }
+@keyframes curtainSway { from { transform:skewY(-1.3deg) scaleX(1); } to { transform:skewY(1.4deg) scaleX(.96); } }
+@keyframes mistDrift { from { transform:translateX(-5%) translateY(2%); } to { transform:translateX(5%) translateY(-3%); } }
+@keyframes dustDrift { from { background-position:0 0,29px 33px; } to { background-position:80px -120px,-60px -70px; } }
+@keyframes lanternFlicker { 0%,20%,22%,64%,68%,100% { opacity:.09; } 21%,66% { opacity:.18; } }
+@media (prefers-reduced-motion: reduce) { .curtain,.mist,.dust,.scene::after { animation:none; } }

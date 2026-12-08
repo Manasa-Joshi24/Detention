@@ -202,6 +202,7 @@ export async function completeLevel(
       session.gameVersion,
       levelId,
       parsedPayload.data,
+      session.challengeSeeds.sessionSeed,
     );
     if (!evaluation.ok) {
       throw badRequest(
