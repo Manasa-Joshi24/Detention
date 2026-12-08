@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { DoorOpen, Home, KeyRound, LockKeyhole, MapPin, RotateCcw, TicketCheck, UnlockKeyhole } from "lucide-react";
@@ -140,7 +140,7 @@ function SchoolMapContent() {
   const blocked = useRef(false);
   const restoreControls = useRef(false);
   const leavingTimers = useRef<number[]>([]);
-  const [entry, setEntry] = useState<{ target: PortalId; x: number; y: number }>();
+  const [entry, setEntry] = useState<{ target: PortalId; left: number; top: number; width: number; height: number; scale: number; dx: number; dy: number }>();
   const [notice, setNotice] = useState<string>();
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ id: PortalId; count: number }>();
@@ -218,10 +218,18 @@ function SchoolMapContent() {
     blocked.current = true;
     audioService.playSfx("click");
     audioService.playMapCue("portal");
-    const rect = stage.current?.querySelector(`[data-portal="${target}"]`)?.getBoundingClientRect();
-    const x = rect ? (rect.x + rect.width * .5) / window.innerWidth * 100 : 50;
-    const y = rect ? (rect.y + rect.height * .5) / window.innerHeight * 100 : 50;
-    setEntry({ target, x: Math.max(12, Math.min(88, x)), y: y > 0 && y < 100 ? y : 50 });
+    const rect = stage.current?.querySelector(`[data-portal="${target}"] .${styles.portalArt}`)?.getBoundingClientRect();
+    const width = rect?.width || 180;
+    const height = rect?.height || 110;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // The action panel may be several screens below its room on a phone.
+    const visible = rect && rect.bottom > 0 && rect.top < vh;
+    const left = visible ? rect.left : (vw - width) / 2;
+    const top = visible ? rect.top : (vh - height) / 2;
+    setEntry({ target, left, top, width, height,
+      scale: Math.max(vw / width, vh / height) * 1.06,
+      dx: (vw - width) / 2 - left, dy: (vh - height) / 2 - top });
 
     leavingTimers.current.push(window.setTimeout(() => {
       if (!accessible()) {
@@ -236,7 +244,7 @@ function SchoolMapContent() {
         state.setCurrentLevel(target);
         router.push(`/game/${LEVEL_METADATA_BY_ID[target].slug}`);
       }
-    }, reduced ? 140 : 1080));
+    }, reduced ? 140 : 980));
     leavingTimers.current.push(window.setTimeout(() => {
       blocked.current = false;
       setEntry(undefined);
@@ -253,6 +261,10 @@ function SchoolMapContent() {
   return (
     <div ref={stage} className={styles.stage} data-reduced={reduced} data-entering={Boolean(entry)}
       onPointerDownCapture={() => audioService.resumeStoryAudio()} onKeyDownCapture={() => audioService.resumeStoryAudio()}
+      onPointerLeave={event => {
+        event.currentTarget.style.removeProperty("--parallax-x");
+        event.currentTarget.style.removeProperty("--parallax-y");
+      }}
       onPointerMove={event => {
         if (reduced || event.pointerType !== "mouse") return;
         event.currentTarget.style.setProperty("--parallax-x", `${(event.clientX / window.innerWidth - .5) * -12}px`);
@@ -264,7 +276,7 @@ function SchoolMapContent() {
         <main className={styles.layout}>
           <SchoolMapCanvas levels={LEVEL_METADATA_LIST} scores={scores} levelStates={stateByRoom}
             selected={selected} completed={completed} unlocked={unlocked} gateReady={gateReady} escaped={gameStatus === "completed"}
-            newUnlocks={reveals.unlocked} newClears={reveals.completed} gateOpened={reveals.gate}
+            newUnlocks={reveals.unlocked} newClears={reveals.completed} gateOpened={reveals.gate} reduced={reduced}
             entryTarget={entry?.target} feedback={feedback} selection={selection?.count ?? 0}
             onSelect={select} onHover={() => audioService.playMapHover()} />
           <aside className={styles.sidebar} aria-label="Map objectives and route">
@@ -325,11 +337,12 @@ function SchoolMapContent() {
         </main>
       </div>
       {entry && <motion.div className={styles.entry} aria-hidden="true" data-testid="map-portal-entry"
-        style={{ "--entry-x": entry.x + "%", "--entry-y": entry.y + "%" } as CSSProperties}
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? .08 : .32 }}>
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? .08 : .18 }}>
         {!reduced && <motion.div className={styles.entryArtwork}
-          initial={{ scale: .15, opacity: 0 }} animate={{ scale: [0.15, .55, 2.65], opacity: [0, .72, 0] }}
-          transition={{ duration: 1.08, times: [0, .42, 1], ease: "easeInOut" }}>
+          style={{ left: entry.left, top: entry.top, width: entry.width, height: entry.height }}
+          initial={{ scale: 1, x: 0, y: 0, opacity: 1 }}
+          animate={{ scale: entry.scale, x: entry.dx, y: entry.dy, opacity: [1, 1, 0] }}
+          transition={{ duration: .98, ease: [.45, .03, .35, 1], opacity: { duration: .98, times: [0, .7, 1] } }}>
           <PortalArtwork id={entry.target} />
         </motion.div>}
       </motion.div>}

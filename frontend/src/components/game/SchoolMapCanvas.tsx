@@ -1,13 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { LockKeyhole, Shield, UnlockKeyhole } from "lucide-react";
 import type { LevelId, LevelMetadata, LevelScores, RoomVisualState } from "@/types";
 import { RoomPortal, type PortalId } from "./RoomPortal";
 import styles from "./CinematicMap.module.css";
 
 const PORTALS: readonly PortalId[] = [1, 2, 3, 4, "gate"];
-const desktop = [[12, 68], [30, 23], [48, 68], [66, 23], [87, 68]];
+const desktop = [[15, 70], [32, 26], [50, 70], [68, 26], [85, 70]];
 const mobile = [[31, 10], [67, 30], [33, 50], [67, 70], [36, 90]];
 const statusLegend = ["completed", "active", "unlocked", "locked"] as const;
 
@@ -23,6 +23,7 @@ interface MapCanvasProps {
   newUnlocks: readonly LevelId[];
   newClears: readonly LevelId[];
   gateOpened: boolean;
+  reduced: boolean;
   entryTarget?: PortalId;
   feedback?: { id: PortalId; count: number };
   selection: number;
@@ -38,50 +39,92 @@ function placement(index: number): CSSProperties {
 
 interface RouteSegment {
   path: string;
-  arrow: string;
+  filament: string;
+  start: [number, number];
+  end: [number, number];
 }
 
 function connectPortals(source: DOMRect, target: DOMRect, bounds: DOMRect): RouteSegment {
-  const across = Math.sign(target.left + target.width / 2 - source.left - source.width / 2);
+  const across = Math.sign(target.left - source.left);
   const down = Math.sign(target.top - source.top);
-  const x1 = source.left - bounds.left + source.width * (.5 + across * .28);
-  const x2 = target.left - bounds.left + target.width * (.5 - across * .28);
-  const y1 = source.top - bounds.top + source.height * (.5 + down * .46);
-  const y2 = target.top - bounds.top + target.height * (.5 - down * .46);
-  const midY = (y1 + y2) / 2;
-  const angle = Math.atan2(y2 - y1, 2 * (x2 - x1)) * 180 / Math.PI;
+  // Stable anchors at opposite sides of the illustrated stone shelves.
+  const x1 = source.left - bounds.left + source.width * (.5 + across * .36);
+  const x2 = target.left - bounds.left + target.width * (.5 - across * .36);
+  const y1 = source.top - bounds.top + source.height * .65;
+  const y2 = target.top - bounds.top + target.height * .65;
+  const reach = Math.min(62, Math.abs(y2 - y1) * .36) * across;
+  const fall = (y2 - y1) * .38;
 
   return {
-    path: `M ${x1},${y1} C ${x1},${midY} ${x2},${midY} ${x2},${y2}`,
-    arrow: `translate(${(x1 + x2) / 2} ${midY}) rotate(${angle})`,
+    start: [x1, y1],
+    end: [x2, y2],
+    path: `M ${x1},${y1} C ${x1 + reach},${y1 + fall * .28} ${x2 - reach},${y2 - fall * .28} ${x2},${y2}`,
+    filament: `M ${x1},${y1} C ${x1 + reach * 1.25},${y1 - down * 30} ${x2 - reach * 1.25},${y2 + down * 25} ${x2},${y2}`,
   };
 }
 
-function EscapePath({ segments, completed, unlocked, gateReady, escaped }: {
+function EscapePath({ segments, completed, unlocked, gateReady, escaped, newUnlocks, gateOpened, reduced }: {
   segments: readonly RouteSegment[];
+  newUnlocks: readonly LevelId[];
+  gateOpened: boolean;
   completed: readonly LevelId[];
   unlocked: readonly LevelId[];
   gateReady: boolean;
   escaped: boolean;
+  reduced: boolean;
 }) {
+  const id = useId();
+  const final = segments[3];
+  const finalPaint = (layer: string) => ({ stroke: `url(#${id}-${layer})` });
+
   return (
     <svg className={styles.paths} aria-hidden="true">
-      {segments.map(({ path, arrow }, index) => {
+      <defs>
+        <filter id={`${id}-bloom`} x="-60%" y="-45%" width="220%" height="190%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+        {final && [
+          ["glow", "#aa35ff", "#ffab32"],
+          ["energy", "#ae52ff", "#ffc457"],
+          ["core", "#f3d6ff", "#fff3ba"],
+        ].map(([layer, violet, gold]) => (
+          <linearGradient key={layer} id={`${id}-${layer}`} gradientUnits="userSpaceOnUse"
+            x1={final.start[0]} y1={final.start[1]} x2={final.end[0]} y2={final.end[1]}>
+            <stop stopColor={escaped ? "#35ec9b" : violet} />
+            <stop offset=".32" stopColor={escaped ? "#74ffc1" : violet} />
+            <stop offset="1" stopColor={gold} />
+          </linearGradient>
+        ))}
+      </defs>
+      {segments.map(({ path, filament }, index) => {
         const source = PORTALS[index];
         const destination = PORTALS[index + 1];
-        const state = destination === "gate"
+        const toGate = destination === "gate";
+        const state = toGate
           ? (gateReady ? (escaped ? "completed" : "active") : "locked")
           : completed.includes(destination) ? "completed"
           : unlocked.includes(destination) ? "active" : "locked";
         const starter = index === 0 && state === "locked" && unlocked.includes(1) && !completed.includes(1);
 
         return <g key={source} data-path={`${source}-${destination}`} data-state={state}>
-          <path className={styles.pathTrack} d={path} />
-          <path className={styles.pathGlow} d={path} />
-          <path className={styles.pathDots} d={path} />
-          {state === "active" && <path className={styles.pathFlow} d={path} pathLength={100} />}
-          {starter && <path className={styles.pathStarter} d={path} pathLength={100} data-path-starter />}
-          <path className={styles.pathArrow} d="M -3 -4 L 2 0 L -3 4" transform={arrow} />
+          <path className={styles.pathGlow} d={path} filter={`url(#${id}-bloom)`} style={toGate ? finalPaint("glow") : undefined} />
+          <path className={styles.pathEnergy} d={path} style={toGate ? finalPaint("energy") : undefined} />
+          <path className={styles.filament} d={filament} style={toGate ? finalPaint("energy") : undefined} />
+          <path className={styles.pathCore} d={path} style={toGate ? finalPaint("core") : undefined} />
+          <path className={styles.pathCurrent} d={path} pathLength={100} data-path-starter={starter || undefined}
+            style={toGate ? finalPaint("core") : undefined} />
+          {!reduced && [0, 1, 2, 3, 4, 5].map(mote => (
+            <g key={mote} className={styles.pathMote}>
+              <ellipse rx={mote % 2 ? 3.6 : 5} ry="1.65" />
+              <circle r={mote % 2 ? 1 : 1.6} cy={mote % 2 ? -5 : 4} />
+              <animateMotion path={mote % 2 ? filament : path} rotate="auto"
+                begin={`${-(index * .47 + mote * .72)}s`} dur={mote % 2 ? "4.5s" : "3.8s"} repeatCount="indefinite" />
+              {toGate && <animate attributeName="fill" values="#f3d6ff;#f3d6ff;#fff3ba"
+                begin={`${-(index * .47 + mote * .72)}s`} dur={mote % 2 ? "4.5s" : "3.8s"} repeatCount="indefinite" />}
+            </g>
+          ))}
+          {(toGate ? gateOpened : newUnlocks.includes(destination)) &&
+            <path className={styles.pathReveal} d={path} pathLength="1" />}
         </g>;
       })}
     </svg>
@@ -90,7 +133,7 @@ function EscapePath({ segments, completed, unlocked, gateReady, escaped }: {
 
 export function SchoolMapCanvas({
   levels, levelStates, selected, scores, completed, unlocked, gateReady, newUnlocks, newClears,
-  gateOpened, escaped, entryTarget, feedback, selection, onSelect, onHover,
+  gateOpened, escaped, reduced, entryTarget, feedback, selection, onSelect, onHover,
 }: MapCanvasProps) {
   const networkRef = useRef<HTMLDivElement>(null);
   const [segments, setSegments] = useState<RouteSegment[]>([]);
@@ -101,11 +144,13 @@ export function SchoolMapCanvas({
     const portals = [...network.querySelectorAll<HTMLElement>("[data-portal]")];
 
     // Observe layout boxes while the artwork floats inside the stable portal controls.
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const bounds = network.getBoundingClientRect();
       const rooms = portals.map(portal => portal.getBoundingClientRect());
       setSegments(rooms.slice(0, -1).map((room, index) => connectPortals(room, rooms[index + 1], bounds)));
-    });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(network);
     portals.forEach(portal => observer.observe(portal));
     return () => observer.disconnect();
@@ -127,7 +172,8 @@ export function SchoolMapCanvas({
         </ul>
       </div>
       <div ref={networkRef} className={styles.network} data-testid="escape-path">
-        <EscapePath segments={segments} completed={completed} unlocked={unlocked} gateReady={gateReady} escaped={escaped} />
+        <EscapePath segments={segments} completed={completed} unlocked={unlocked} gateReady={gateReady} escaped={escaped} newUnlocks={newUnlocks} gateOpened={gateOpened} reduced={reduced} />
+        <div className={styles.foregroundMist} aria-hidden="true" />
         {levels.map((level, index) => {
           const state = levelStates[level.id];
           return <RoomPortal key={level.id} id={level.id} name={level.shortName} state={state}

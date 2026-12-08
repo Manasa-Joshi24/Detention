@@ -1,25 +1,64 @@
 "use client";
 
 import { useId, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { BookOpen, Check, DoorClosed, FlaskConical, Footprints, Library, LockKeyhole, LockKeyholeOpen, Sparkles } from "lucide-react";
+import { BookOpen, Check, Crown, DoorClosed, FlaskConical, Footprints, Library, LockKeyhole, LockKeyholeOpen, Sparkles } from "lucide-react";
 import type { LevelId, RoomVisualState } from "@/types";
 import styles from "./CinematicMap.module.css";
 
 export type PortalId = LevelId | "gate";
 export type PortalState = RoomVisualState | "sealed" | "ready";
 
-const ART_CROPS: Record<PortalId, string> = {
-  1: "124 535 232 103",
-  2: "342 346 179 62",
-  3: "519 560 194 84",
-  4: "702 342 189 60",
-  gate: "881 565 190 88",
+const ISLANDS: Record<PortalId, string> = {
+  1: "classroom", 2: "library", 3: "corridor", 4: "laboratory", gate: "gate",
 };
 
 export function PortalArtwork({ id }: { id: PortalId }) {
-  return <svg className={styles.portalArt} viewBox={ART_CROPS[id]} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <image href="/images/map/school-map-reference.png" width="1672" height="941" />
+  return <svg className={styles.portalArt} viewBox="0 0 512 512" aria-hidden="true">
+    <image href={`/images/map/island-${ISLANDS[id]}.webp`} width="512" height="512" />
   </svg>;
+}
+
+function PlatformRing() {
+  return <span className={styles.ringPlane} aria-hidden="true">
+    <svg className={styles.islandRing} viewBox="0 0 160 160">
+      <circle className={styles.ringRim} cx="80" cy="80" r="74" />
+      <circle cx="80" cy="80" r="69" />
+      <circle cx="80" cy="80" r="55" />
+      <g className={styles.ringRunes}>
+        {Array.from({ length: 14 }, (_, index) => (
+          <path key={index} transform={`rotate(${index * 360 / 14} 80 80)`}
+            d={index % 2 ? "M 75 19 L 80 14 L 85 19 L 80 24 Z M 80 14 V 24" : "M 76 23 L 80 15 L 84 23 M 77 20 H 83"} />
+        ))}
+      </g>
+    </svg>
+  </span>;
+}
+
+function ChainSeal({ breaking }: { breaking: boolean }) {
+  const id = useId();
+  return <span className={styles.chainSeal} data-breaking={breaking || undefined} aria-hidden="true">
+    <svg className={styles.chains} viewBox="0 0 120 61">
+      <defs>
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stopColor="#d4bfdc" />
+          <stop offset=".34" stopColor="#72617e" />
+          <stop offset=".61" stopColor="#332940" />
+          <stop offset="1" stopColor="#ab8abc" />
+        </linearGradient>
+      </defs>
+      {[-1, 1].map(direction => (
+        <g key={direction} className={styles.chainLine} transform={`rotate(${direction * 24} 60 30)`}>
+          <path d="M 8 29 Q 60 35 112 29" stroke="#170f20" strokeWidth="4" fill="none" />
+          {Array.from({ length: 13 }, (_, index) => (
+            <rect key={index} x={5 + index * 8} y={27 + Math.sin(index * Math.PI / 12) * 3}
+              width="10" height={index % 2 ? 3.4 : 6} rx="1.8" fill="none" stroke={`url(#${id})`} strokeWidth="2.2" />
+          ))}
+        </g>
+      ))}
+    </svg>
+    <span className={styles.chainLock}><LockKeyhole size={18} strokeWidth={2.1} /></span>
+    {breaking && <span className={styles.chainBurst} />}
+  </span>;
 }
 
 export const ROOM_ICONS = {
@@ -58,7 +97,7 @@ export function RoomPortal({
   const descriptionId = useId();
   const StatelyIcon = ROOM_ICONS[id];
   const locked = state === "locked" || state === "sealed";
-  const Icon = locked ? LockKeyhole : state === "completed" ? Check : StatelyIcon;
+  const Icon = id === "gate" ? Crown : locked ? LockKeyhole : state === "completed" ? Check : StatelyIcon;
   const pointerRef = useRef<HTMLButtonElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
 
@@ -68,11 +107,15 @@ export function RoomPortal({
     if (!rect) return;
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
+    event.currentTarget.style.setProperty("--art-x", `${-x * 9}px`);
+    event.currentTarget.style.setProperty("--art-y", `${-y * 7}px`);
     event.currentTarget.style.setProperty("--tilt-x", `${-y * 9}deg`);
     event.currentTarget.style.setProperty("--tilt-y", `${x * 9}deg`);
   }
 
   function resetTilt() {
+    pointerRef.current?.style.removeProperty("--art-x");
+    pointerRef.current?.style.removeProperty("--art-y");
     pointerRef.current?.style.removeProperty("--tilt-x");
     pointerRef.current?.style.removeProperty("--tilt-y");
   }
@@ -89,11 +132,12 @@ export function RoomPortal({
         onPointerEnter={event => { if (event.pointerType === "mouse") onHover(); }}
         onPointerMove={tilt} onPointerLeave={resetTilt} onClick={onSelect}>
         <span className={styles.portalVisual}>
-          <span className={styles.portalSurface}>
-            <PortalArtwork id={id} />
-            <span className={styles.portalShade} />
-            <span className={styles.portalSweep} />
-            <span className={styles.portalInfo}>
+          <span className={styles.islandScene}>
+            <span className={styles.islandDepth}>
+              <PortalArtwork id={id} />
+              {(locked || reveal) && <ChainSeal breaking={Boolean(reveal)} />}
+            </span>
+            <span className={styles.islandPlaque}>
               <span className={styles.portalTitle}>{name}</span>
               {children ?? (
                 <span className={styles.status}>
@@ -109,8 +153,10 @@ export function RoomPortal({
             {reveal && <LockKeyholeOpen className={styles.openingLock} size={20} />}
           </span>
           {(selected || reveal) && <span key={selection} className={styles.ripple} aria-hidden="true" />}
-          <span className={styles.portalSparks} aria-hidden="true"><i /><i /><i /><i /></span>
         </span>
+        <span className={styles.islandShadow} aria-hidden="true" />
+        <PlatformRing />
+        <span className={styles.portalSparks} aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
       </button>
       {description && <span id={descriptionId} className={styles.portalTooltip}>{description}</span>}
     </div>

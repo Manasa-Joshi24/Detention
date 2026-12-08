@@ -306,38 +306,36 @@
 }
 .paths {
   position: absolute;
+  z-index: 2;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
 }
-.paths g { --trail: #d28aff; --trail-core: #f3c4ff; }
-.paths g[data-state="locked"] { --trail: #8c758f; --trail-core: #bc9fc4; }
-.paths g[data-state="completed"] { --trail: #43e99b; --trail-core: #b5fbd9; }
+.paths > g {
+  --trail: #b94cff;
+  --trail-core: #fff0ff;
+  transition: opacity .4s;
+}
+.paths > g[data-state="locked"] { opacity: .84; }
+.paths > g[data-state="completed"] { --trail: #36ec9c; --trail-core: #dbffed; }
 .paths path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.pathTrack { stroke: #100721; stroke-width: 6; opacity: .83; }
-.pathGlow { stroke: var(--trail); stroke-width: 10; opacity: .64; filter: blur(4px); }
-.pathDots { stroke: var(--trail-core); stroke-width: 2.5; stroke-dasharray: 2 5; }
-.pathArrow { stroke: var(--trail-core); stroke-width: 2.4; filter: drop-shadow(0 0 4px var(--trail)); }
-.paths g[data-state="locked"] .pathGlow { opacity: .19; }
-.paths g[data-state="locked"] :is(.pathDots, .pathArrow) { opacity: .7; }
-.pathFlow, .pathStarter {
-  stroke: #f3c4ff;
-  stroke-width: 3;
-  filter: drop-shadow(0 0 5px #b94aff);
+.pathGlow { stroke: var(--trail); stroke-width: 26; opacity: .9; }
+.pathEnergy { stroke: var(--trail); stroke-width: 10; opacity: .85; }
+.pathCore { stroke: var(--trail-core); stroke-width: 2.8; }
+.filament { stroke: var(--trail); stroke-width: 2; opacity: .75; }
+.pathCurrent {
+  stroke: var(--trail-core);
+  stroke-width: 4.5;
+  stroke-dasharray: 2 9 4 17;
+  opacity: .7;
+  animation: surge 2.6s linear infinite;
 }
-.pathFlow {
-  stroke-dasharray: 8 17;
-  animation: pathFlow 2.4s linear infinite;
-}
-.pathStarter {
-  stroke-dasharray: 21 100;
-  opacity: .8;
-  animation: pathPulse 3.8s ease-in-out infinite;
-}
-@keyframes pathFlow { to { stroke-dashoffset: -100; } }
-@keyframes pathPulse { 50% { opacity: .45; } }
+@keyframes surge { to { stroke-dashoffset: -64; } }
+.pathMote { fill: var(--trail-core); filter: drop-shadow(0 0 3px var(--trail)); }
+.pathReveal { stroke: var(--trail-core); stroke-width: 5; stroke-dasharray: 1; animation: energize 1.25s ease-out both; }
+@keyframes energize { from { stroke-dashoffset: 1; } 75% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
 
 .portalAnchor {
   --portal-edge: #88677f;
@@ -346,7 +344,7 @@
   --frame: polygon(12% 0, 88% 0, 93% 4%, 98% 8%, 100% 18%, 100% 82%, 97% 92%, 92% 97%, 86% 100%, 14% 100%, 8% 97%, 3% 92%, 0 82%, 0 18%, 2% 8%, 7% 4%);
   position: absolute;
   isolation: isolate;
-  z-index: 1;
+  z-index: 4;
   left: var(--dx);
   top: var(--dy);
   translate: -50% -50%;
@@ -356,7 +354,7 @@
 .portalAnchor[data-state="active"] { --portal-edge: #d989fb; --halo: #ca52ff; }
 .portalAnchor[data-state="completed"] { --portal-edge: #73bf97; --halo: #58dd9e; --label: #dcffed; }
 .portalAnchor[data-state="unlocked"] { --portal-edge: #b3a0fd; --halo: #a38cff; }
-.portalAnchor:hover, .portalAnchor:focus-within, .portalAnchor[data-entry-target] { z-index: 3; }
+.portalAnchor:hover, .portalAnchor:focus-within, .portalAnchor[data-entry-target] { z-index: 5; }
 .portalAnchor::before {
   content: "";
   position: absolute;
@@ -386,18 +384,18 @@
   display: block;
   position: relative;
   pointer-events: none;
-  transform: perspective(850px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  z-index: 2;
   transition: transform .25s ease, filter .25s;
   filter: drop-shadow(0 9px 12px #040207b9);
   animation: portalFloat 7s ease-in-out infinite;
 }
 .portalAnchor:nth-of-type(2n) .portalVisual { animation-delay: -2s; }
 .portalAnchor:nth-of-type(3n) .portalVisual { animation-delay: -4s; }
-@keyframes portalFloat { 50% { translate: 0 -6px; } }
+@keyframes portalFloat { 50% { translate: 0 -8px; } }
 .portalAnchor:is([data-selected], [data-state="active"], [data-state="ready"]) .portalVisual { filter: drop-shadow(0 0 7px var(--halo)) drop-shadow(0 12px 13px #07020c); }
 .portalAnchor[data-entry-target] .portalVisual { animation-play-state: paused; transform: scale(1.14); filter: brightness(1.34) drop-shadow(0 0 18px var(--halo)); }
 @media (hover: hover) and (pointer: fine) {
-  .portal:hover:not(:disabled) .portalVisual { transform: perspective(850px) translateY(-4px) scale(1.035) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); filter: drop-shadow(0 0 12px var(--halo)) drop-shadow(0 10px 14px #050207b9); }
+  .portal:hover:not(:disabled) .portalVisual { transform: translateY(-4px); filter: drop-shadow(0 0 12px var(--halo)) drop-shadow(0 10px 14px #050207b9); }
 }
 .portalSurface {
   display: flex;
@@ -580,9 +578,9 @@
   border: 1px solid #ad774b7f;
   border-radius: 50%;
 }
-.seals [data-cleared="true"] { color: #e6c39b; border-style: dashed; opacity: .47; background: transparent; }
+.seals [data-cleared="true"] { color: #fff0bf; border-color: #f2c175; background: #604124; box-shadow: inset 0 0 5px #f2b66055, 0 0 7px #efab525c; }
 .seals [data-breaking="true"] { animation: sealBreak .9s ease-out both; }
-@keyframes sealBreak { 0% { scale: 1; opacity: 1; box-shadow: 0 0 8px #ffd38b; } 40% { scale: 1.35; opacity: 1; } 100% { scale: .9; opacity: .47; } }
+@keyframes sealBreak { 0% { scale: 1; opacity: 1; box-shadow: 0 0 8px #ffd38b; } 40% { scale: 1.35; opacity: 1; } 100% { scale: 1; opacity: 1; } }
 
 .sidebar { display: grid; gap: 18px; min-width: 0; }
 .panel {
@@ -703,21 +701,16 @@
   inset: 0;
   overflow: hidden;
   pointer-events: auto;
-  background: #0a0510;
-  animation: entryVeil 1.08s ease-in-out both;
+  background: transparent;
 }
-.entryArtwork {
-  position: absolute;
-  inset: 0;
-  transform-origin: var(--entry-x) var(--entry-y);
-  mask-image: radial-gradient(ellipse at var(--entry-x) var(--entry-y), #000 20%, transparent 68%);
+.entry::before {
+  content: ""; position: absolute; inset: 0; background: #0a0510;
+  animation: entryVeil .88s ease-in both;
 }
-.entryArtwork::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 14vw #a33cff; mix-blend-mode: screen; }
-@keyframes entryVeil {
-  0% { background: radial-gradient(ellipse at var(--entry-x) var(--entry-y), #b951f230, #0a051000); }
-  38% { background: radial-gradient(ellipse at var(--entry-x) var(--entry-y), #cb7eff66, #170422dd); }
-  100% { background: #0a0510; }
-}
+.entryArtwork { position: absolute; transform-origin: center; }
+.entryArtwork .portalArt { inset: 0; width: 100%; height: 100%; }
+.stage[data-reduced="true"] .entry { background: #0a0510; }
+@keyframes entryVeil { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 1170px) {
   .brand { min-width: auto; }
@@ -771,10 +764,293 @@
   .panelHeader > span { font-size: .62rem; }
   .objectiveActions > button { padding-inline: .85rem; }
   .objectiveActions > button > span:last-child { white-space: normal; line-height: 1.2; }
-  .entryArtwork { inset: -15%; }
+
+}
+/* Surface lighting stays inside the existing frames and panel borders. */
+@media (hover: hover) and (pointer: fine) {
+  .stage[data-reduced="false"] .portalSurface > .portalArt { transition: transform .22s ease-out, filter .3s; }
+  .stage[data-reduced="false"] .portal:hover .portalArt { transform: translate3d(var(--art-x,0),var(--art-y,0),0) scale(1.07); }
+}
+.portalAnchor[data-state="locked"] .portalShade::after {
+  content: ""; position: absolute; inset: 27% -10% 32%; pointer-events: none;
+  background: radial-gradient(ellipse at 45% 70%, #aa92c62a, transparent 62%);
+  animation: coldMist 8s ease-in-out alternate infinite;
+}
+@keyframes coldMist { from { transform: translateX(-6%); } to { transform: translateX(7%); } }
+.portalAnchor[data-state="locked"] .portalCrest > svg { transform-origin: 50% 15%; animation: lockSway 8s ease-in-out infinite; }
+@keyframes lockSway { 0%, 70%, 100% { rotate: 0deg; } 79% { rotate: -4deg; } 89% { rotate: 2deg; } }
+.portalAnchor[data-portal="gate"][data-unlock]::before { animation: gateRelease 1.5s ease-out both; }
+@keyframes gateRelease { 0% { opacity: .25; scale: .85; } 42% { opacity: .92; scale: 1.3; } 100% { opacity: .52; scale: 1; } }
+.panel { background-size: 190% 100%; animation: gildedEdge 12s ease-in-out infinite alternate; }
+.panel::before { box-shadow: inset 0 1px 12px #f1c68317, inset 0 -12px 24px #07031166; }
+@keyframes gildedEdge { to { background-position: 100% 50%; } }
+.routeList [data-state="active"] button { position: relative; overflow: hidden; }
+.routeList [data-state="active"] button::after {
+  content: ""; position: absolute; pointer-events: none; bottom: 0; left: -25%; width: 25%; height: 1px;
+  background: linear-gradient(90deg, transparent, #ecc5ff, transparent); animation: routeGlint 5.5s ease-in-out infinite;
+}
+@keyframes routeGlint { 75%, 100% { transform: translateX(500%); } }
+.dust i:nth-child(6n) { background: #ffd598; box-shadow: 0 0 7px #ffb356; animation-name: ember; }
+@keyframes ember { 0%, 60%, 100% { opacity: 0; } 74% { opacity: .72; } 92% { transform: translate(5px,-18px); opacity: 0; } }
+.stage[data-reduced="true"] :is(.pathMote, .pathReveal) { display: none; }
+/* Cutaway environments sit above their own stone shelves. The hit areas
+   stay stationary while the illustration, crest and plaque float together. */
+.portalAnchor, .portalAnchor[data-portal="gate"] { width: min(30%, 310px); }
+.islandScene { display: block; position: relative; aspect-ratio: 1.12; isolation: isolate; }
+.islandDepth { position: absolute; inset: 0; perspective: 750px; }
+.islandDepth > .portalArt { inset: -3% -4%; width: 108%; height: 106%; clip-path: none; }
+.portalAnchor[data-state="locked"] .islandDepth > .portalArt { filter: saturate(.76) brightness(.85); }
+.islandPlaque { position: absolute; top: 67%; left: 50%; translate: -50% -16%; min-width: 57%; max-width: 95%;
+  display: grid; justify-items: center; gap: 2px; padding: 5px 10px 6px; border: 1px solid var(--portal-edge);
+  border-radius: 10px 3px; color: var(--label);
+  background: linear-gradient(158deg,#352237fa,#160d20 58%,#251726); box-shadow: inset 0 0 0 2px #090611, inset 0 0 0 3px #a77c5c40, 0 5px 10px #040107a6;
+}
+.portalAnchor[data-portal="gate"] .islandPlaque { background: linear-gradient(150deg,#533521,#211323 58%); }
+.portalAnchor[data-portal="gate"] .islandPlaque .status { font-size: .6rem; }
+.islandPlaque .portalTitle { white-space: nowrap; }
+.islandPlaque .rewardCollected { font-size: .57rem; line-height: 1.1; }
+.portalCrest { top: 7%; width: clamp(28px,2.7vw,39px); box-shadow: inset 0 0 0 2px #1d1023,0 0 8px var(--halo); }
+.portalAnchor[data-portal="gate"] .portalCrest { color: #ffdb85; background: radial-gradient(#684327,#261222); }
+.portalAnchor .ripple { inset: 52% 4% 19%; border-radius: 50%; clip-path: none; }
+.portalAnchor[data-portal="gate"]::before { background: radial-gradient(ellipse,#ffd58580,transparent 68%); }
+.hud { backdrop-filter: blur(12px); box-shadow: inset 0 -2px 0 #e8b16819,0 5px 22px #06020bb5; }
+.schoolCrest { outline: 1px solid #ac834680; outline-offset: 3px; box-shadow: inset 0 0 14px #c88a401f, 0 0 18px #e7a45628; }
+.hudButton:hover { translate: 0 -1px; }
+.panel::before { background: radial-gradient(ellipse at 88% 0%,#3d244cc9,transparent 65%),linear-gradient(155deg,#24182d,#100b1a 70%,#211329); }
+.panel::after { box-shadow: inset 0 0 16px #d49b5522; }
+.enterButton.enterButton { min-height: 56px; border-radius: 18px 6px; box-shadow: inset 0 1px 4px #e9b8ffaf,inset 0 -5px 14px #9528cf66,0 0 16px #a943d66e; }
+.enterButton.enterButton:hover { translate: 0 -2px; box-shadow: inset 0 1px 6px #f4d7ff,0 0 22px #bf5af5aa; }
+@media (hover:hover) and (pointer:fine) {
+  .portal:hover .islandPlaque { border-color: var(--halo); color: #fff3dc; }
+}
+@media(max-width:700px) {
+  .portalAnchor, .portalAnchor[data-portal="gate"] { width: min(54%,210px); }
+  .network { height: 900px; }
+  .islandScene { aspect-ratio: 1.26; }
+  .islandPlaque { min-width: 68%; padding: 3px 7px 5px; }
+  .islandPlaque .portalTitle { font-size: 1rem; }
 }
 .stage[data-reduced="true"] *, .stage[data-reduced="true"] *::before, .stage[data-reduced="true"] *::after {
   animation: none !important;
   transition: none !important;
 }
 .stage[data-reduced="true"] .portalVisual { transform: none !important; }
+
+/* Stage depth. The path overlay sits above both fog layers and below the portals. */
+.network { isolation: isolate; overflow: visible; }
+.floorFog { translate: calc(var(--parallax-x, 0px) * .65) calc(var(--parallax-y, 0px) * .65); }
+.dust { translate: calc(var(--parallax-x, 0px) * -1.35) calc(var(--parallax-y, 0px) * -1.35); }
+.foregroundMist {
+  position: absolute;
+  z-index: 1;
+  inset: 35% 0 -8%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 40% 11% at 16% 71%, #ba57f138, transparent 95%),
+    radial-gradient(ellipse 38% 12% at 67% 86%, #8140e641, transparent 95%);
+  translate: calc(var(--parallax-x, 0px) * -1.55) calc(var(--parallax-y, 0px) * -1.55);
+  animation: fog 17s ease-in-out infinite alternate;
+}
+
+.portalAnchor { --ring-intensity: .48; }
+.portalAnchor[data-state="active"] { --ring-intensity: 1; }
+.portalAnchor[data-state="locked"] { --halo: #9b62d0; }
+.portalAnchor[data-state="completed"] { --ring-intensity: .87; }
+.portalAnchor[data-portal="gate"] { --ring-intensity: 1; }
+.portal { isolation: isolate; }
+.islandDepth {
+  transform: perspective(700px) translate3d(var(--art-x, 0px), var(--art-y, 0px), 0)
+    rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform .24s ease-out;
+}
+.islandShadow, .ringPlane {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.islandShadow {
+  inset: 85% 6% -1%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #050209 18%, #080312d1 45%, transparent 73%);
+  filter: blur(5px);
+  animation: shelfShadow 7s ease-in-out infinite;
+}
+@keyframes shelfShadow { 50% { scale: .88; opacity: .66; } }
+.ringPlane {
+  inset: 79% 0 auto;
+  height: 23%;
+  translate: calc(var(--art-x, 0px) * .35) calc(var(--art-y, 0px) * .2);
+  opacity: var(--ring-intensity);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--halo) 54%, transparent), transparent 69%);
+  animation: ringAura 6s ease-in-out infinite;
+}
+.islandRing {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: auto;
+  top: 50%;
+  transform: translateY(-50%) scaleY(.24);
+  color: color-mix(in srgb, var(--halo) 64%, #fff);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .8px;
+  overflow: visible;
+  filter: drop-shadow(0 0 2px var(--halo));
+}
+.ringRim { stroke-width: 1.7px; }
+.ringRunes { transform-origin: 50% 50%; animation: runeOrbit 24s linear infinite; }
+@keyframes runeOrbit { to { transform: rotate(360deg); } }
+@keyframes ringAura { 50% { scale: 1.055; opacity: calc(var(--ring-intensity) * .75); } }
+
+.portalAnchor[data-state="active"] .islandDepth > .portalArt {
+  filter: drop-shadow(0 6px 6px #b934ffbb) drop-shadow(0 0 14px #b74aff7a);
+}
+.portalAnchor[data-portal="gate"] .islandDepth > .portalArt {
+  filter: drop-shadow(0 5px 8px #ffba56af);
+}
+.portalAnchor[data-portal="gate"] .ringRunes { animation-direction: reverse; animation-duration: 19s; }
+.portalAnchor[data-portal="gate"] .islandDepth::before {
+  content: "";
+  position: absolute;
+  inset: -8% -14% 12%;
+  background: repeating-conic-gradient(from -42deg at 50% 73%, transparent 0deg 15deg, #ffc97745 21deg, transparent 26deg 42deg);
+  mask-image: radial-gradient(ellipse at 50% 58%, #000 12%, transparent 68%);
+  animation: gateRays 7s ease-in-out infinite alternate;
+}
+@keyframes gateRays { to { opacity: .5; rotate: 5deg; } }
+.portalAnchor[data-portal="gate"][data-unlock] .ringPlane { animation: releaseRing 1.5s ease-out both; }
+@keyframes releaseRing {
+  0% { scale: .85; }
+  38% { scale: 1.24; filter: brightness(1.65); }
+  100% { scale: 1; }
+}
+.portalSparks {
+  z-index: 3;
+  opacity: var(--ring-intensity);
+  translate: calc(var(--art-x, 0px) * -.55) calc(var(--art-y, 0px) * -.55);
+}
+.portalSparks i {
+  background: color-mix(in srgb, var(--halo), white 35%);
+  animation: ringEmber 4.5s linear infinite;
+}
+.portalSparks i:nth-child(1) { top: 87%; left: 11%; }
+.portalSparks i:nth-child(2) { top: 83%; right: 12%; }
+.portalSparks i:nth-child(3) { top: 93%; right: 24%; }
+.portalSparks i:nth-child(4) { top: 88%; left: 24%; }
+.portalSparks i:nth-child(5) { top: 72%; left: 17%; animation-delay: -3.6s; }
+.portalSparks i:nth-child(6) { top: 75%; right: 16%; animation-delay: -2.8s; }
+@keyframes ringEmber {
+  from { translate: 0 5px; opacity: 0; }
+  24% { opacity: .95; }
+  to { translate: 9px -32px; opacity: 0; }
+}
+
+.chainSeal {
+  position: absolute;
+  inset: 24% 24% auto;
+  height: 35%;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 2px 2px #10081c);
+}
+.chains { position: absolute; width: 100%; overflow: visible; }
+.chainLock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 15%, 32px);
+  aspect-ratio: 1;
+  border: 1px solid #be9cc7;
+  border-radius: 22%;
+  background: linear-gradient(145deg, #8b759a, #3f304e 45%, #21152b 65%, #69547a);
+  color: #f3defa;
+  box-shadow: inset 0 0 0 2px #231929, 0 0 7px #b771ed87;
+}
+.chainLock svg { width: 64%; }
+.chainSeal[data-breaking] .chainLine { animation: snapChain .85s ease-in both; }
+.chainSeal[data-breaking] .chainLine:first-of-type { --snap: -24px; }
+.chainSeal[data-breaking] .chainLine:last-of-type { --snap: 24px; }
+.chainSeal[data-breaking] .chainLock { animation: snapChain .78s ease-in both; }
+.chainBurst {
+  position: absolute;
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff0ff, var(--halo) 16%, transparent 63%);
+  animation: sealBurst .95s ease-out both;
+}
+@keyframes snapChain {
+  25% { filter: brightness(1.7); }
+  to { translate: var(--snap, 0px) 25px; opacity: 0; }
+}
+@keyframes sealBurst {
+  from { scale: .2; opacity: .95; }
+  to { scale: 2.25; opacity: 0; }
+}
+
+.islandPlaque {
+  z-index: 2;
+  translate: calc(-50% - var(--art-x, 0px) * .27) calc(-16% - var(--art-y, 0px) * .27);
+  transition: translate .28s ease, box-shadow .28s ease;
+  border-radius: 8px 3px;
+  background-image: linear-gradient(165deg, #3f2c47, #150d20 47%, #2b1a30);
+  box-shadow: inset 0 1px 0 #f2c0ec5e, inset 0 0 0 3px #0c0713,
+    inset 0 0 0 4px color-mix(in srgb, var(--portal-edge) 40%, transparent),
+    0 4px 0 #100918, 0 8px 15px #050209c2;
+}
+.islandPlaque::before, .islandPlaque::after {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--portal-edge);
+  border-width: 1px 0 0 1px;
+  border-radius: 50% 0 0;
+  filter: drop-shadow(0 0 3px var(--halo));
+}
+.islandPlaque::after { inset: auto 3px 3px auto; rotate: 180deg; }
+.portalAnchor:is([data-state="active"], [data-state="completed"], [data-portal="gate"]) .islandPlaque {
+  box-shadow: inset 0 0 0 2px #130a20, inset 0 0 9px color-mix(in srgb, var(--halo) 45%, transparent),
+    0 4px 0 #100918, 0 0 11px color-mix(in srgb, var(--halo) 70%, transparent);
+}
+.portalAnchor[data-portal="gate"] .seals span { border-radius: 4px 9px; }
+
+.panel {
+  background-image: linear-gradient(118deg, #f8d8a0, #775233 19%, #bd9364 39%, #5f3c34 53%, #f7cd88 72%, #745040 91%);
+  filter: drop-shadow(0 8px 10px #070410a8);
+}
+.panel::after {
+  background: radial-gradient(ellipse at 0 0, #ffd29961, transparent 13%),
+    radial-gradient(ellipse at 100% 0, #ffd29961, transparent 13%),
+    radial-gradient(ellipse at 0 100%, #ffd29943, transparent 13%),
+    radial-gradient(ellipse at 100% 100%, #ffd29943, transparent 13%);
+}
+.enterButton.enterButton {
+  isolation: isolate;
+  overflow: hidden;
+  border-color: #f2c3ff;
+  box-shadow: inset 0 0 0 2px #57247e, inset 0 0 15px #c464ffb8, 0 0 19px #a942f2a6;
+  transition: translate .24s, box-shadow .24s;
+}
+.enterButton.enterButton::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 8% 25%, #e9c1ff 1px, transparent 3px),
+    radial-gradient(circle at 84% 72%, #fff0ff 1px, transparent 3px),
+    linear-gradient(112deg, transparent 28%, #f2d3ff5e 50%, transparent 72%);
+  transform: translateX(-100%);
+  animation: buttonEnergy 5s ease-in-out infinite;
+}
+@keyframes buttonEnergy { 65%, 100% { transform: translateX(100%); } }
+
+.stage[data-reduced="true"] :is(.islandDepth, .islandPlaque, .ringPlane, .portalSparks) {
+  --art-x: 0px;
+  --art-y: 0px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+}
+.stage[data-reduced="true"] :is(.chainSeal[data-breaking], .pathReveal) { display: none; }
