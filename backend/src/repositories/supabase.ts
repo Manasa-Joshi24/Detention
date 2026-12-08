@@ -22,6 +22,7 @@ import type {
   LevelResultRepository,
   PlayerRepository,
 } from './interfaces';
+import { AvatarNotSupportedError } from './errors';
 
 interface DbPlayerRow {
   id: string;
@@ -97,6 +98,32 @@ function mapPlayerRow(row: DbPlayerRow): PlayerRecord {
   };
 }
 
+interface DatabaseErrorLike {
+  code?: string;
+  message?: string;
+  details?: string | null;
+  hint?: string | null;
+}
+
+function databaseError(message: string, error: DatabaseErrorLike | null): Error {
+  return internalError(message, 'DATABASE_ERROR', error
+    ? {
+        databaseCode: error.code,
+        databaseMessage: error.message,
+        databaseDetails: error.details,
+        databaseHint: error.hint,
+      }
+    : undefined);
+}
+
+function isAvatarConstraintError(error: DatabaseErrorLike | null): boolean {
+  if (!error) {
+    return false;
+  }
+  const composed = `${error.message ?? ''} ${error.details ?? ''}`;
+  return error.code === '23514' && /chk_(players|sessions)_avatar_id|avatar_id/i.test(composed);
+}
+
 function mapLevelScores(raw: Record<string, number> | null | undefined): LevelScores {
   return {
     1: Number(raw?.['1'] ?? 0),
@@ -169,7 +196,10 @@ export class SupabasePlayerRepository implements PlayerRepository {
       .single<DbPlayerRow>();
 
     if (error || !data) {
-      throw internalError('Failed to persist player profile in Supabase', 'DATABASE_ERROR');
+      if (isAvatarConstraintError(error)) {
+        throw new AvatarNotSupportedError(player.avatarId, error);
+      }
+      throw databaseError('Failed to persist player profile in Supabase', error);
     }
 
     return mapPlayerRow(data);
@@ -190,7 +220,10 @@ export class SupabasePlayerRepository implements PlayerRepository {
       .maybeSingle<DbPlayerRow>();
 
     if (error) {
-      throw internalError('Failed to update player profile in Supabase', 'DATABASE_ERROR');
+      if (isAvatarConstraintError(error)) {
+        throw new AvatarNotSupportedError(player.avatarId, error);
+      }
+      throw databaseError('Failed to update player profile in Supabase', error);
     }
 
     return data ? mapPlayerRow(data) : null;

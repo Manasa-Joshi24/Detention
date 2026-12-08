@@ -1,8 +1,10 @@
 import type { LevelId } from '../types';
 import {
   type ClassroomCompletionPayload,
+  type ClassroomSecretCompletionPayload,
   type LevelEvaluationResult,
   evaluateClassroomMvp,
+  evaluateClassroomSecret,
 } from './classroom';
 import {
   type CorridorCompletionPayload,
@@ -28,8 +30,17 @@ const MVP_EVALUATORS: Record<LevelId, LevelEvaluator> = {
   4: (payload) => evaluateLaboratoryMvp(payload as LaboratoryCompletionPayload),
 };
 
+const SECRET_EVALUATORS: Record<LevelId, LevelEvaluator> = {
+  1: (payload) =>
+    evaluateClassroomSecret(payload as ClassroomSecretCompletionPayload),
+  2: MVP_EVALUATORS[2],
+  3: MVP_EVALUATORS[3],
+  4: MVP_EVALUATORS[4],
+};
+
 const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
   '1.0.0-mvp': MVP_EVALUATORS,
+  '1.1.0-secret': SECRET_EVALUATORS,
 };
 
 export function evaluateLevelSubmission(
@@ -49,6 +60,7 @@ export function evaluateLevelSubmission(
 
 export {
   evaluateClassroomMvp,
+  evaluateClassroomSecret,
   normalizeRiddleAnswer,
 } from './classroom';
 export {

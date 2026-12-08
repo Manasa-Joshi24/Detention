@@ -56,8 +56,8 @@ import {
 } from '@/services';
 import type {
   AvatarId,
+  ClassroomHintId,
   ClassroomHotspotId,
-  ClassroomRiddleId,
   CorridorDirection,
   FinalGameResult,
   GameState,
@@ -321,14 +321,14 @@ export const useGameStore = create<GameStore>()(
         }));
       },
 
-      inspectClassroomClueAction: (clueId: ClassroomRiddleId) => {
+      inspectClassroomClueAction: (clueId: ClassroomHotspotId) => {
         const result = inspectClassroomClue(get().classroom, clueId, Date.now());
         set({ classroom: result.state });
         return result;
       },
 
       submitClassroomAnswerAction: (
-        clueId: ClassroomRiddleId,
+        clueId: ClassroomHotspotId,
         rawAnswer: string,
       ) => {
         const result = submitClassroomAnswer(
@@ -341,7 +341,7 @@ export const useGameStore = create<GameStore>()(
         return result;
       },
 
-      revealClassroomHintAction: (clueId: ClassroomRiddleId) => {
+      revealClassroomHintAction: (clueId: ClassroomHintId) => {
         const result = revealClassroomHint(get().classroom, clueId, Date.now());
         set({ classroom: result.state });
         return result;
@@ -863,7 +863,7 @@ export const useGameStore = create<GameStore>()(
           }
 
           const auth = await ensureAnonymousSession();
-          const { player } = await apiClient.registerPlayer({
+          const { player, avatarFallback } = await apiClient.registerPlayer({
             playerName: normalizedName,
             avatarId,
           });
@@ -894,7 +894,7 @@ export const useGameStore = create<GameStore>()(
             finalResult: null,
           });
 
-          return { ok: true, sessionId: session.sessionId };
+          return { ok: true, sessionId: session.sessionId, avatarFallback };
         } catch (err) {
           const message =
             err instanceof ApiClientError || err instanceof Error

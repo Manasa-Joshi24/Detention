@@ -26,6 +26,7 @@ export type {
   LevelResultRepository,
   PlayerRepository,
 } from './interfaces';
+export { AvatarNotSupportedError } from './errors';
 export {
   InMemoryGameSessionRepository,
   InMemoryLeaderboardRepository,

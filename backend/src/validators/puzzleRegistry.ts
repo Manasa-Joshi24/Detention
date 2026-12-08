@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import type { LevelId } from '../types';
-import { DEFAULT_GAME_VERSION } from './common';
+import {
+  CLASSROOM_SECRET_GAME_VERSION,
+  DEFAULT_GAME_VERSION,
+  MVP_GAME_VERSION,
+} from './common';
 
 export interface PuzzleValidatorSet {
   version: string;
@@ -79,8 +83,46 @@ const laboratoryMvpPayloadSchema = z.object({
   durationSeconds: z.number().int().min(0).max(86400).optional(),
 });
 
+const classroomSecretHintSchema = z.enum([
+  'blackboard',
+  'notebook',
+  'bookshelf',
+  'clock',
+  'register',
+  'fragments',
+  'lock',
+]);
+
+const classroomSecretPayloadSchema = z.object({
+  puzzleVersion: z.literal('secret'),
+  roots: z.object({
+    smaller: z.number().int().nullable(),
+    greater: z.number().int().nullable(),
+  }),
+  decodedMessage: z.string().trim().min(1).max(32).nullable(),
+  bookValue: z.number().int().nullable(),
+  clockDigit: z.number().int().nullable(),
+  registerMissingNumber: z.number().int(),
+  registerDigit: z.number().int().nullable(),
+  fragmentsAssembled: z.boolean(),
+  combination: z.string().trim().min(4).max(8),
+  discoveredIds: z.array(z.string().trim().max(32)).max(20).optional(),
+  solvedIds: z.array(z.string().trim().max(32)).max(12).optional(),
+  hintedIds: z
+    .union([
+      z.number().int().min(0).max(7),
+      z.array(classroomSecretHintSchema).max(7),
+    ])
+    .optional(),
+  wrongAnswers: z.number().int().min(0).max(500).optional(),
+  drawerOpened: z.boolean(),
+  keyCollected: z.boolean(),
+  doorUnlocked: z.boolean(),
+  durationSeconds: z.number().int().min(0).max(86400).optional(),
+});
+
 const mvpValidatorSet: PuzzleValidatorSet = {
-  version: DEFAULT_GAME_VERSION,
+  version: MVP_GAME_VERSION,
   classroom: classroomMvpPayloadSchema,
   library: libraryMvpPayloadSchema,
   corridor: corridorMvpPayloadSchema,
@@ -93,8 +135,24 @@ const mvpValidatorSet: PuzzleValidatorSet = {
   },
 };
 
+const secretValidatorSet: PuzzleValidatorSet = {
+  version: CLASSROOM_SECRET_GAME_VERSION,
+  classroom: classroomSecretPayloadSchema,
+  library: libraryMvpPayloadSchema,
+  corridor: corridorMvpPayloadSchema,
+  laboratory: laboratoryMvpPayloadSchema,
+  byLevel: {
+    1: classroomSecretPayloadSchema,
+    2: libraryMvpPayloadSchema,
+    3: corridorMvpPayloadSchema,
+    4: laboratoryMvpPayloadSchema,
+  },
+};
+
 export const PUZZLE_VALIDATOR_REGISTRY: Record<string, PuzzleValidatorSet> = {
-  [DEFAULT_GAME_VERSION]: mvpValidatorSet,
+  [MVP_GAME_VERSION]: mvpValidatorSet,
+  [CLASSROOM_SECRET_GAME_VERSION]: secretValidatorSet,
+  [DEFAULT_GAME_VERSION]: secretValidatorSet,
 };
 
 export function hasPuzzleVersion(version: string): boolean {

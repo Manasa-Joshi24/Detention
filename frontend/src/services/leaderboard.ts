@@ -7,7 +7,7 @@ import type { LeaderboardEntry, LeaderboardSnapshot } from '@/types';
 import { readStorageJson, writeStorageJson } from './storage';
 
 export const LEADERBOARD_STORAGE_KEY = 'detention_midnight_leaderboard_v1';
-export const GAME_VERSION = '1.0.0-mvp';
+export const GAME_VERSION = '1.1.0-secret';
 
 /**
  * Repository contract for leaderboard persistence & ranking.

@@ -7,6 +7,7 @@ import { ArrowLeft, Compass, MoonStar, Volume2, VolumeX } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { ConfirmationModal, PlayerRegistrationForm } from "@/components/game";
 import styles from "@/components/game/Registration.module.css";
+import { AVATAR_BY_ID } from "@/data";
 import { useHydrated, useReturnToHome } from "@/hooks";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
@@ -52,6 +53,7 @@ export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [approved, setApproved] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const busy = useRef(false);
   const mounted = useRef(false);
   const handoff = useRef(0);
@@ -86,10 +88,16 @@ export default function RegisterPage() {
     busy.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
+    setAvatarNotice(null);
     try {
       const response = await register(validation.normalized, selectedAvatarId);
       if (!mounted.current) return;
       if (!response.ok) throw new Error(response.error || "Unable to register your student pass. Please try again.");
+      if (response.avatarFallback) {
+        const requested = AVATAR_BY_ID[response.avatarFallback.requested].shortName;
+        const applied = AVATAR_BY_ID[response.avatarFallback.applied].shortName;
+        setAvatarNotice(`The ${requested} avatar is not available in this game yet, so ${applied} was assigned for this session.`);
+      }
       setApproved(true);
       audioService.playSfx("stamp");
       handoff.current = window.setTimeout(() => router.push("/introduction"), reduced ? 180 : 880);
@@ -160,7 +168,7 @@ export default function RegisterPage() {
             setSelectedAvatarId(id);
           }}
           onSubmit={handleSubmit} isSubmitting={isSubmitting || !hydrated} submitError={submitError}
-          approved={approved} reduced={reduced} />
+          submitNotice={avatarNotice} approved={approved} reduced={reduced} />
         {approved && <p role="status" className="sr-only">Student pass approved. Opening the introduction.</p>}
       </main>
       {approved && <div className={styles.handoff} aria-hidden="true" />}

@@ -49,8 +49,9 @@ Until Supabase Auth is integrated (Phase 6+), session-specific endpoints require
 }
 ```
 - `playerName`: 2–20 chars (trimmed). Duplicate nicknames are allowed for distinct players.
-- `avatarId`: `"leo" | "maya" | "zane" | "aria"`.
+- `avatarId`: `"leo" | "maya" | "zane" | "aria" | "elias" | "ravi" | "noah" | "imani" | "sofia" | "freya"`.
 - Re-registering while authenticated as the same Supabase user updates that player's nickname and avatar instead of returning the stale profile.
+- If the database has not yet applied `supabase/migrations/004_expand_avatar_roster.sql`, an extended avatar is safely replaced with `maya` and the response includes `avatarFallback` so the client can tell the player. The response is `201` either way.
 
 **Response `201 Created`:**
 ```json
@@ -64,10 +65,16 @@ Until Supabase Auth is integrated (Phase 6+), session-specific endpoints require
       "avatarId": "maya",
       "createdAt": 1796639400000,
       "updatedAt": 1796639400000
+    },
+    "avatarFallback": {
+      "requested": "elias",
+      "applied": "maya"
     }
   }
 }
 ```
+
+`avatarFallback` is omitted when the requested avatar was persisted as-is.
 
 ### 3. Create Game Session
 `POST /api/sessions`

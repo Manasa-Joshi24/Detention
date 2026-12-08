@@ -1,7 +1,8 @@
 import type {
   ClassroomActionResult,
+  ClassroomFragmentId,
+  ClassroomHintId,
   ClassroomHotspotId,
-  ClassroomRiddleId,
   ClassroomState,
 } from './classroom';
 import type {
@@ -47,6 +48,11 @@ export interface AvatarOption {
   accentHex: string;
   gender: 'male' | 'female';
   portraitIndex: number;
+}
+
+export interface AvatarFallback {
+  requested: AvatarId;
+  applied: AvatarId;
 }
 
 export interface StoryScene {
@@ -147,14 +153,14 @@ export interface GameActions {
   enterClassroom: () => void;
   setClassroomHotspot: (hotspot: ClassroomHotspotId | null) => void;
   inspectClassroomClueAction: (
-    clueId: ClassroomRiddleId,
+    clueId: ClassroomHotspotId,
   ) => ClassroomActionResult;
   submitClassroomAnswerAction: (
-    clueId: ClassroomRiddleId,
+    clueId: ClassroomHotspotId,
     rawAnswer: string,
   ) => ClassroomActionResult;
   revealClassroomHintAction: (
-    clueId: ClassroomRiddleId,
+    clueId: ClassroomHintId,
   ) => ClassroomActionResult;
   openTeacherDrawerAction: () => ClassroomActionResult;
   collectClassroomKeyAction: () => ClassroomActionResult;
@@ -197,7 +203,12 @@ export interface GameActions {
   registerPlayerAndSession: (
     playerName: string,
     avatarId: AvatarId,
-  ) => Promise<{ ok: boolean; sessionId?: string; error?: string }>;
+  ) => Promise<{
+    ok: boolean;
+    sessionId?: string;
+    error?: string;
+    avatarFallback?: AvatarFallback;
+  }>;
   syncLevelCompletionAction: (
     levelId: LevelId,
   ) => Promise<{ ok: boolean; error?: string }>;

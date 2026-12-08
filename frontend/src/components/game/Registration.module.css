@@ -207,6 +207,7 @@
 .feedback { color: #dbc8e1; font-size: .72rem; min-height: 1.3em; margin: 5px 0 10px; }
 .feedback[data-invalid="true"], .submitError { color: #ffabb8; }
 .submitError { margin-top: 10px; font-size: .85rem; }
+.submitNotice { margin-top: 10px; font-size: .85rem; color: #fbbf24; }
 .rosterHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 9px; }
 .filters { display: flex; gap: 5px; }
 .filters button {

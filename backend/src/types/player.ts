@@ -18,4 +18,8 @@ export interface RegisterPlayerRequest {
 
 export interface RegisterPlayerResponse {
   player: PlayerRecord;
+  avatarFallback?: {
+    requested: AvatarId;
+    applied: AvatarId;
+  };
 }

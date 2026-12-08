@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import { AVATAR_IDS } from '../types/player';
 
-export const DEFAULT_GAME_VERSION = '1.0.0-mvp';
+export const DEFAULT_GAME_VERSION = '1.1.0-secret';
+export const MVP_GAME_VERSION = '1.0.0-mvp';
+export const CLASSROOM_SECRET_GAME_VERSION = '1.1.0-secret';
 
 export const uuidSchema = z.string().uuid('Must be a valid UUID');
 
