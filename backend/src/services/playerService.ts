@@ -11,21 +11,31 @@ export async function registerPlayer(input: {
   avatarId: AvatarId;
   authUserId?: string;
 }): Promise<RegisterPlayerResponse> {
+  const trimmedName = input.playerName.trim();
+  const normalizedName = trimmedName.toLowerCase();
+  const now = Date.now();
+
   if (input.authUserId) {
     const existing = await playerRepository.findByAuthUserId(input.authUserId);
     if (existing) {
-      return { player: existing };
+      // A returning anonymous user may submit a new nickname or avatar.
+      // Update the existing profile so the refreshed header/session reflects it.
+      const updated = await playerRepository.update({
+        ...existing,
+        playerName: trimmedName,
+        normalizedName,
+        avatarId: input.avatarId,
+        updatedAt: now,
+      });
+      return { player: updated ?? existing };
     }
   }
-
-  const trimmedName = input.playerName.trim();
-  const now = Date.now();
 
   const player: PlayerRecord = {
     id: crypto.randomUUID(),
     authUserId: input.authUserId ?? null,
     playerName: trimmedName,
-    normalizedName: trimmedName.toLowerCase(),
+    normalizedName,
     avatarId: input.avatarId,
     createdAt: now,
     updatedAt: now,
