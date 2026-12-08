@@ -1,4 +1,5 @@
-export type AvatarId = 'leo' | 'maya' | 'zane' | 'aria';
+export const AVATAR_IDS = ['leo', 'maya', 'zane', 'aria', 'elias', 'ravi', 'noah', 'imani', 'sofia', 'freya'] as const;
+export type AvatarId = (typeof AVATAR_IDS)[number];
 
 export interface PlayerRecord {
   id: string;

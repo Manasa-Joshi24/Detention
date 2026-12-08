@@ -19,7 +19,7 @@ import type {
 
 export type LevelId = 1 | 2 | 3 | 4;
 
-export type AvatarId = 'leo' | 'maya' | 'zane' | 'aria';
+export type AvatarId = 'leo' | 'maya' | 'zane' | 'aria' | 'elias' | 'ravi' | 'noah' | 'imani' | 'sofia' | 'freya';
 
 export type InventoryItemId = 'classroom_key' | 'library_pass' | 'security_key';
 
@@ -45,7 +45,8 @@ export interface AvatarOption {
   shortName: string;
   trait: string;
   accentHex: string;
-  expectedImagePath: string;
+  gender: 'male' | 'female';
+  portraitIndex: number;
 }
 
 export interface StoryScene {

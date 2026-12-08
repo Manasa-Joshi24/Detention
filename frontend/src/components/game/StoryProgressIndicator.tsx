@@ -1,58 +1,55 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
+import { Clock3 } from "lucide-react";
+import { STORY_CHAPTERS } from "@/data/storyCinematics";
 import type { StoryScene } from "@/types";
+import styles from "./CinematicStory.module.css";
 
 export interface StoryProgressIndicatorProps {
   scenes: readonly StoryScene[];
   currentIndex: number;
+  simple: boolean;
+  locked: boolean;
+  ready: readonly boolean[];
   onSelectScene: (index: number) => void;
 }
 
 export function StoryProgressIndicator({
-  scenes,
-  currentIndex,
-  onSelectScene,
+  scenes, currentIndex, simple, locked, ready, onSelectScene,
 }: StoryProgressIndicatorProps) {
-  const currentScene = scenes[currentIndex] ?? scenes[0];
-
   return (
-    <div className="flex items-center gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded-full bg-surface-container/85 backdrop-blur-md border border-outline-variant">
-      <span className="font-mono text-mono-sm text-gold tabular-nums sm:pr-gutter-sm sm:border-r sm:border-outline-variant">
-        {currentScene.timeLabel}
-      </span>
-
-      <span className="text-outline sm:hidden" aria-hidden="true">
-        •
-      </span>
-
-      <div
-        className="hidden sm:flex items-center gap-gutter-xs"
-        role="tablist"
-        aria-label="Story scenes"
-      >
-        {scenes.map((scene, idx) => {
-          const isCurrent = idx === currentIndex;
-          return (
-            <button
-              key={scene.id}
-              type="button"
-              role="tab"
-              aria-selected={isCurrent}
-              aria-label={`Scene ${idx + 1}: ${scene.title}`}
-              onClick={() => onSelectScene(idx)}
-              className={`h-2.5 rounded-full transition-all duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                isCurrent
-                  ? "w-8 bg-primary"
-                  : "w-4 bg-outline hover:bg-on-surface-variant"
-              }`}
-            />
-          );
-        })}
+    <div className={styles.progress}>
+      <div className={styles.clock} role="status" aria-atomic="true">
+        <Clock3 size={15} aria-hidden="true" />
+        <span className={styles.time}>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span key={currentIndex}
+              initial={simple ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: simple ? 0 : -5 }}
+              transition={{ duration: simple ? 0 : 0.24 }}>
+              {scenes[currentIndex].timeLabel}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <span className={styles.count} aria-label={`Scene ${currentIndex + 1} of ${scenes.length}`}>
+          {currentIndex + 1} / {scenes.length}
+        </span>
       </div>
-
-      <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums sm:pl-gutter-sm">
-        {currentIndex + 1} / {scenes.length}
-      </span>
+      <nav className={styles.markers} aria-label="Story scenes">
+        {scenes.map((scene, index) => (
+          <button key={scene.id} type="button"
+            aria-current={index === currentIndex ? "step" : undefined}
+            aria-label={`Scene ${index + 1}: ${STORY_CHAPTERS[index]}`}
+            data-visited={index < currentIndex}
+            disabled={locked || !ready[index]}
+            onClick={() => onSelectScene(index)}>
+            <span aria-hidden="true" />
+          </button>
+        ))}
+      </nav>
+      <span className={styles.chapter}>{STORY_CHAPTERS[currentIndex]}</span>
     </div>
   );
 }

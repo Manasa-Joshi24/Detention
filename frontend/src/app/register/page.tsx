@@ -1,209 +1,178 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Compass } from "lucide-react";
-import {
-  ConfirmationModal,
-  CLASSROOM_MOONLIGHT_BACKDROP_URI,
-  PlayerRegistrationForm,
-} from "@/components/game";
-import { HudHeader, StageContainer } from "@/components/layout";
-import { Button } from "@/components/ui";
+import { ArrowLeft, Compass, MoonStar, Volume2, VolumeX } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import { ConfirmationModal, PlayerRegistrationForm } from "@/components/game";
+import styles from "@/components/game/Registration.module.css";
 import { useHydrated, useReturnToHome } from "@/hooks";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type { AvatarId } from "@/types";
-import {
-  getResumeRoute,
-  hasRegisteredSession,
-  validateNickname,
-} from "@/utils";
+import { getResumeRoute, hasRegisteredSession, validateNickname } from "@/utils";
+
+function RegistrationAtmosphere() {
+  return (
+    <div className={styles.atmosphere} aria-hidden="true">
+      <Image src="/images/map/oakridge-hall.png" alt="" fill sizes="100vw" fetchPriority="high" loading="eager" />
+      <div className={styles.moonlight} />
+      <div className={styles.fog} />
+      <div className={styles.candles} />
+      <div className={styles.papers}>{[0, 1, 2, 3].map(index => (
+        <i key={index} style={{ "--paper": index } as CSSProperties} />
+      ))}</div>
+      <div className={styles.motes}>{Array.from({ length: 14 }, (_, index) => (
+        <i key={index} style={{ left: `${(index * 29 + 11) % 100}%`, top: `${(index * 41 + 9) % 100}%`,
+          animationDelay: `-${index * 0.71}s` }} />
+      ))}</div>
+    </div>
+  );
+}
 
 export default function RegisterPage() {
   const router = useRouter();
   const hydrated = useHydrated();
   const returnToHome = useReturnToHome();
-
-  const sessionId = useGameStore((state) => state.sessionId);
-  const storedName = useGameStore((state) => state.playerName);
-  const gameStatus = useGameStore((state) => state.gameStatus);
-  const introCompleted = useGameStore((state) => state.introCompleted);
-  const totalScore = useGameStore((state) => state.totalScore);
-  const registerPlayerAndSession = useGameStore(
-    (state) => state.registerPlayerAndSession,
-  );
+  const systemReduced = useReducedMotion();
+  const sessionId = useGameStore(state => state.sessionId);
+  const storedName = useGameStore(state => state.playerName);
+  const gameStatus = useGameStore(state => state.gameStatus);
+  const introCompleted = useGameStore(state => state.introCompleted);
+  const totalScore = useGameStore(state => state.totalScore);
+  const preferences = useGameStore(state => state.soundPreferences);
+  const toggleMusic = useGameStore(state => state.toggleMusic);
+  const register = useGameStore(state => state.registerPlayerAndSession);
 
   const [nickname, setNickname] = useState("");
   const [selectedAvatarId, setSelectedAvatarId] = useState<AvatarId>("maya");
   const [showValidation, setShowValidation] = useState(false);
   const [confirmReplaceOpen, setConfirmReplaceOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [approved, setApproved] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const busy = useRef(false);
+  const mounted = useRef(false);
+  const handoff = useRef(0);
 
   const validation = validateNickname(nickname);
-  const hasActiveSession =
-    hydrated &&
-    hasRegisteredSession({
-      sessionId,
-      playerName: storedName,
-      gameStatus,
-    });
+  const reduced = hydrated && Boolean(systemReduced || preferences.reducedMotion);
+  const musicEnabled = !hydrated || preferences.musicEnabled;
+  const hasActiveSession = hydrated && hasRegisteredSession({ sessionId, playerName: storedName, gameStatus });
+  const resumeHref = getResumeRoute({ sessionId, playerName: storedName, gameStatus, introCompleted });
 
-  const completeRegistration = async () => {
-    if (isSubmitting) return;
+  useEffect(() => {
+    mounted.current = true;
+    router.prefetch("/introduction");
+    return () => {
+      mounted.current = false;
+      window.clearTimeout(handoff.current);
+    };
+  }, [router]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    let stop: (() => void) | undefined;
+    const frame = requestAnimationFrame(() => { stop = audioService.playRegistrationAmbience(); });
+    return () => {
+      cancelAnimationFrame(frame);
+      stop?.();
+    };
+  }, [hydrated, preferences.musicEnabled, preferences.sfxEnabled]);
+
+  async function completeRegistration() {
+    if (busy.current || !hydrated || !validation.valid) return;
+    busy.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
-    const res = await registerPlayerAndSession(
-      validation.normalized,
-      selectedAvatarId,
-    );
-    setIsSubmitting(false);
-
-    if (!res.ok) {
+    try {
+      const response = await register(validation.normalized, selectedAvatarId);
+      if (!mounted.current) return;
+      if (!response.ok) throw new Error(response.error || "Unable to register your student pass. Please try again.");
+      setApproved(true);
+      audioService.playSfx("stamp");
+      handoff.current = window.setTimeout(() => router.push("/introduction"), reduced ? 180 : 880);
+    } catch (error) {
+      if (!mounted.current) return;
+      busy.current = false;
+      setIsSubmitting(false);
+      setSubmitError(error instanceof Error ? error.message : "Unable to register your student pass. Please try again.");
       audioService.playSfx("error");
-      setSubmitError(
-        res.error ?? "Unable to register your student pass. Please try again.",
-      );
-      return;
     }
+  }
 
-    router.push("/introduction");
-  };
-
-  const handleNicknameChange = (value: string) => {
-    setNickname(value);
-    if (!showValidation && value.length > 0) {
-      setShowValidation(true);
-    }
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy.current || !hydrated) return;
     setShowValidation(true);
-
     if (!validation.valid) {
       audioService.playSfx("error");
       return;
     }
-
     audioService.playSfx("click");
-
-    if (hasActiveSession) {
-      setConfirmReplaceOpen(true);
-      return;
-    }
-
-    void completeRegistration();
-  };
-
-  const resumeHref = getResumeRoute({
-    sessionId,
-    playerName: storedName,
-    gameStatus,
-    introCompleted,
-  });
+    if (hasActiveSession) setConfirmReplaceOpen(true);
+    else void completeRegistration();
+  }
 
   return (
-    <StageContainer
-      backgroundImage={CLASSROOM_MOONLIGHT_BACKDROP_URI}
-      scrimVariant="solid"
-      showFog={false}
-      mainClassName="items-center justify-center px-gutter-md sm:px-gutter-xl py-gutter-md sm:py-gutter-lg"
-      header={
-        <HudHeader
-          variant="minimal"
-          className="max-w-6xl"
-          leftSlot={
-            <Button
-              type="button"
-              variant="secondary"
-              size="md"
-              onClick={returnToHome}
-              leftIcon={<ArrowLeft size={18} aria-hidden="true" />}
-            >
-              Back
-            </Button>
-          }
-          rightSlot={
-            <div className="inline-flex items-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded-full bg-surface-container/85 backdrop-blur-md border border-gold/40 sm:border-outline-variant font-mono text-mono-sm text-gold tabular-nums">
-              <BadgeCheck
-                size={18}
-                className="hidden sm:inline shrink-0"
-                aria-hidden="true"
-              />
-              <span className="sm:hidden">ID #0412</span>
-              <span className="hidden sm:inline">NIGHT PASS • 12:00 AM</span>
-            </div>
-          }
-        />
-      }
-      footer={
-        <footer className="hidden sm:block w-full max-w-6xl mx-auto px-gutter-xl pb-gutter-lg text-center">
-          <p className="font-body text-body-sm text-on-surface-variant">
-            No email or password required—your student pass is saved locally for
-            this escape.
-          </p>
-        </footer>
-      }
-    >
-      <div className="w-full max-w-3xl flex flex-col gap-gutter-md">
-        {hasActiveSession && (
-          <div
-            role="status"
-            className="rounded-xl bg-surface-container/90 backdrop-blur-md border border-gold/40 px-gutter-md sm:px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm"
-          >
-            <div className="flex flex-col">
-              <span className="font-label text-label-sm text-gold">
-                Active Session Found: {storedName}
-              </span>
-              <span className="font-body text-body-sm text-on-surface-variant">
-                Score {totalScore}/400 • Starting a new registration will ask to
-                replace this progress.
-              </span>
-            </div>
-            <Button
-              type="button"
-              variant="utility"
-              size="sm"
-              onClick={() => router.push(resumeHref)}
-              leftIcon={<Compass size={16} aria-hidden="true" />}
-            >
-              Resume Current Game
-            </Button>
+    <div className={styles.stage} data-reduced={reduced} data-approved={approved}
+      onPointerDownCapture={() => audioService.resumeStoryAudio()} onKeyDownCapture={() => audioService.resumeStoryAudio()}>
+      <RegistrationAtmosphere />
+      <header className={styles.hud}>
+        <button className={styles.utility} type="button" disabled={isSubmitting} onClick={returnToHome}>
+          <ArrowLeft size={17} aria-hidden="true" /> Back
+        </button>
+        <div className={styles.wordmark} aria-label="Detention: The Midnight Escape">
+          <strong className="font-display">Detention</strong><span>The Midnight Escape</span>
+        </div>
+        <div className={styles.hudTools}>
+          <span className={styles.nightPass}><MoonStar size={15} aria-hidden="true" /> Night Pass <span>· 12:00 AM</span></span>
+          <button type="button" className={styles.utility} disabled={!hydrated || isSubmitting}
+            onClick={() => { audioService.playSfx("click"); toggleMusic(); }}
+            aria-label="Toggle background music" aria-pressed={musicEnabled}>
+            {musicEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          </button>
+        </div>
+      </header>
+
+      <main className={styles.main}>
+        <div className={styles.heading}>
+          <h1 className="font-display">Oakridge High</h1>
+          <p>Student Identity Card</p>
+          <span>Register your student pass to begin tonight’s escape.</span>
+        </div>
+        {hasActiveSession && !approved && (
+          <div className={styles.resume} role="status">
+            <div><strong>Active session found for {storedName}</strong><small>Score {totalScore}/400</small></div>
+            <button className={styles.utility} type="button" disabled={isSubmitting} onClick={() => router.push(resumeHref)}>
+              <Compass size={15} aria-hidden="true" /> Resume Current Game
+            </button>
           </div>
         )}
-
-        <PlayerRegistrationForm
-          nickname={nickname}
-          onNicknameChange={handleNicknameChange}
-          validation={validation}
-          showValidation={showValidation}
-          selectedAvatarId={selectedAvatarId}
-          onSelectAvatar={(avatarId) => {
-            audioService.playSfx("click");
-            setSelectedAvatarId(avatarId);
+        <PlayerRegistrationForm nickname={nickname} onNicknameChange={value => {
+          setNickname(value);
+          if (!showValidation && value.length) setShowValidation(true);
+        }} validation={validation} showValidation={showValidation} selectedAvatarId={selectedAvatarId}
+          onSelectAvatar={id => {
+            audioService.playSfx("select");
+            audioService.playSfx("stamp");
+            setSelectedAvatarId(id);
           }}
-          onSubmit={handleSubmit}
-          isSubmitting={isSubmitting}
-          submitError={submitError}
-        />
-      </div>
-
-      <ConfirmationModal
-        open={confirmReplaceOpen}
-        title="Replace Unfinished Adventure?"
+          onSubmit={handleSubmit} isSubmitting={isSubmitting || !hydrated} submitError={submitError}
+          approved={approved} reduced={reduced} />
+        {approved && <p role="status" className="sr-only">Student pass approved. Opening the introduction.</p>}
+      </main>
+      {approved && <div className={styles.handoff} aria-hidden="true" />}
+      <ConfirmationModal open={confirmReplaceOpen} title="Replace Unfinished Adventure?"
         description={`An active game for "${storedName}" is already saved in this browser.`}
         details="Starting a new student pass will clear your current room unlocks, inventory, and score."
-        confirmLabel="Replace & Start Fresh"
-        cancelLabel="Keep Existing Game"
-        variant="danger"
+        confirmLabel="Replace & Start Fresh" cancelLabel="Keep Existing Game" variant="danger"
         onCancel={() => setConfirmReplaceOpen(false)}
         onConfirm={() => {
           setConfirmReplaceOpen(false);
           void completeRegistration();
-        }}
-      />
-    </StageContainer>
+        }} />
+    </div>
   );
 }

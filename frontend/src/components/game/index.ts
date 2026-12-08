@@ -41,7 +41,6 @@ export { RouteGuard, type RouteGuardProps } from "./RouteGuard";
 export {
   CLASSROOM_MOONLIGHT_BACKDROP_URI,
   SCHOOL_FLOORPLAN_BACKDROP_URI,
-  STORY_BACKDROP_URIS,
 } from "./SceneBackdrops";
 export {
   SchoolMapCanvas,
