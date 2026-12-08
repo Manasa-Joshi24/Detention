@@ -66,11 +66,22 @@ test("map shows real room progress, protects locks, and reveals the next room fr
   await expect(page.getByRole("img", { name: "Aria Chen portrait" })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Escape progress" })).toHaveAttribute("aria-valuenow", "0");
   await expect(page.getByRole("button", { name: "Classroom (Active)", exact: true })).toHaveAttribute("aria-pressed", "true");
-  const paths = page.locator('[data-testid="escape-path"] svg > g');
+  const paths = page.locator('[data-testid="escape-path"] svg > g[data-path]');
   await expect(paths).toHaveCount(4);
   expect(await paths.evaluateAll(items => items.map(item => item.getAttribute("data-path"))))
     .toEqual(["1-2", "2-3", "3-4", "4-gate"]);
   await expect(paths.first()).toHaveAttribute("data-state", "locked");
+  await expect(page.locator("[data-portal] svg circle[r='74']")).toHaveCount(5);
+  await expect(page.locator('[data-portal][data-state="locked"] svg rect')).toHaveCount(78);
+  const streams = await paths.evaluateAll(items => items.map(item => {
+    const [glow, energy, , core] = item.querySelectorAll("path");
+    return {
+      widths: [glow, energy, core].map(path => getComputedStyle(path).strokeWidth),
+      particles: item.querySelectorAll("animateMotion").length,
+    };
+  }));
+  expect(streams).toEqual(Array.from({ length: 4 }, () => ({ widths: ["26px", "10px", "2.8px"], particles: 6 })));
+
   await expect(paths.first().locator("[data-path-starter]")).toBeVisible();
   const classroom = page.getByRole("button", { name: "Classroom (Active)", exact: true });
   expect(await classroom.evaluate(button => getComputedStyle(button.firstElementChild!).animationName)).toContain("portalFloat");
@@ -161,6 +172,7 @@ test.describe("mobile school map", () => {
     const errors = await loadMap(page, true);
     const portals = page.locator("[data-portal]");
     await expect(portals).toHaveCount(5);
+    await expect(page.locator("[data-path] animateMotion")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     const boxes = await portals.evaluateAll(items => items.map(item => {
       const { top, bottom } = item.getBoundingClientRect();
