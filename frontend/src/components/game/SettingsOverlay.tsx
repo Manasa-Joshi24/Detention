@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Accessibility,
   HelpCircle,
@@ -16,6 +16,7 @@ import { Button, Modal } from "@/components/ui";
 
 export interface SettingsOverlayProps {
   open: boolean;
+  audioVolumeControls?: ReactNode;
   onClose: () => void;
   musicEnabled: boolean;
   sfxEnabled: boolean;
@@ -31,6 +32,7 @@ export interface SettingsOverlayProps {
 
 export function SettingsOverlay({
   open,
+  audioVolumeControls,
   onClose,
   musicEnabled,
   sfxEnabled,
@@ -136,6 +138,8 @@ export function SettingsOverlay({
               {sfxEnabled ? "ON" : "OFF"}
             </span>
           </button>
+
+          {audioVolumeControls}
 
           <button
             type="button"

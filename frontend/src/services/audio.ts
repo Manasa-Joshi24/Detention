@@ -1,11 +1,14 @@
 import type { SoundPreferences } from '@/types';
 import { DEFAULT_SOUND_PREFERENCES } from './storage';
+import { synthesizeStoryScene } from './storyAudio';
+import { createMapAudio, readMapVolumes, type MapCue } from './mapAudio';
 
 export type CinematicDirection = 'forward' | 'reverse';
 
 export type AudioCue =
   | 'click'
   | 'hover'
+  | 'stamp'
   | 'select'
   | 'illuminate'
   | 'countdown'
@@ -75,6 +78,10 @@ const SYNTH_CUE_STEPS: Record<AudioCue, readonly ToneStep[]> = {
     { freq: 392, durationSec: 0.06, offsetSec: 0, type: 'sine', gain: 0.018 },
     { freq: 523.25, durationSec: 0.08, offsetSec: 0.025, type: 'sine', gain: 0.014 },
   ],
+  stamp: [
+    { freq: 128, durationSec: 0.12, offsetSec: 0.09, type: 'triangle', gain: 0.06 },
+    { freq: 91, durationSec: 0.18, offsetSec: 0.105, type: 'sine', gain: 0.072 },
+  ],
   select: [
     { freq: 620, durationSec: 0.06, offsetSec: 0, type: 'triangle', gain: 0.045 },
   ],
@@ -143,6 +150,10 @@ const SYNTH_CUE_STEPS: Record<AudioCue, readonly ToneStep[]> = {
 class AudioService {
   private preferences: SoundPreferences = { ...DEFAULT_SOUND_PREFERENCES };
   private musicActive = false;
+  private mapAudio?: ReturnType<typeof createMapAudio>;
+  private mapHandoff?: number;
+  private mapRequested = false;
+  private lastMapHover = -Infinity;
   private audioCtx: AudioContext | null = null;
 
   private getAudioContext(): AudioContext | null {
@@ -161,7 +172,7 @@ class AudioService {
         this.audioCtx = new AudioCtx();
       }
       if (this.audioCtx.state === 'suspended') {
-        void this.audioCtx.resume();
+        void this.audioCtx.resume().catch(() => undefined);
       }
       return this.audioCtx;
     } catch {
@@ -171,6 +182,8 @@ class AudioService {
 
   syncPreferences(preferences: SoundPreferences): void {
     this.preferences = { ...preferences };
+    if (this.mapRequested && !this.mapAudio) this.ensureMapAudio();
+    this.updateMapAudioMix();
     if (!this.preferences.musicEnabled) {
       this.pauseMusic();
     }
@@ -220,13 +233,84 @@ class AudioService {
         gainNode.gain.exponentialRampToValueAtTime(0.0001, endAt);
 
         osc.connect(gainNode);
-        gainNode.connect(ctx.destination);
+        gainNode.connect(this.mapAudio?.effects ?? ctx.destination);
+        osc.onended = () => { osc.disconnect(); gainNode.disconnect(); };
 
         osc.start(startAt);
         osc.stop(endAt + 0.01);
       }
     } catch {
       // Audio playback must never break UI interactions.
+    }
+  }
+
+  resumeStoryAudio(): void {
+    if (this.audioCtx?.state === 'suspended') {
+      void this.audioCtx.resume().catch(() => undefined);
+    }
+  }
+
+  playStoryScene(index: number, chronological: boolean): (() => void) | undefined {
+    if (!this.preferences.musicEnabled && !this.preferences.sfxEnabled) return;
+    const context = this.getAudioContext();
+    if (!context) return;
+    return synthesizeStoryScene(context, index, chronological, this.preferences);
+  }
+
+  playRegistrationAmbience(): (() => void) | undefined {
+    // Use the moonlit classroom soundscape without its story-specific clock and heartbeat.
+    return this.playStoryScene(2, false);
+  }
+
+  playRegistrationHover(): void {
+    if (this.audioCtx?.state === 'running') this.playSfx('hover');
+  }
+
+  startMapAudio(): void {
+    if (this.mapHandoff !== undefined) window.clearTimeout(this.mapHandoff);
+    this.mapHandoff = undefined;
+    this.mapRequested = true;
+    this.ensureMapAudio();
+  }
+
+  private ensureMapAudio(): void {
+    if (!this.preferences.musicEnabled && !this.preferences.sfxEnabled) return;
+    const context = this.getAudioContext();
+    if (!context || this.mapAudio) return;
+    this.mapAudio = createMapAudio(context);
+    this.updateMapAudioMix();
+  }
+
+  prepareMapAudio(): void {
+    this.startMapAudio();
+    this.mapHandoff = window.setTimeout(() => this.stopMapAudio(), 3000);
+  }
+
+  updateMapAudioMix(): void {
+    this.mapAudio?.mix(this.preferences, readMapVolumes());
+  }
+
+  stopMapAudio(): void {
+    if (this.mapHandoff !== undefined) window.clearTimeout(this.mapHandoff);
+    this.mapHandoff = undefined;
+    this.mapAudio?.stop();
+    this.mapAudio = undefined;
+    this.mapRequested = false;
+    this.lastMapHover = -Infinity;
+  }
+
+  playMapHover(): void {
+    if (typeof performance === 'undefined' || !this.audioCtx || this.audioCtx.state !== 'running') return;
+    const now = performance.now();
+    if (now - this.lastMapHover < 200) return;
+    this.lastMapHover = now;
+    this.playSfx('hover');
+  }
+
+  playMapCue(cue: MapCue): void {
+    if (this.preferences.sfxEnabled) {
+      this.resumeStoryAudio();
+      this.mapAudio?.play(cue);
     }
   }
 

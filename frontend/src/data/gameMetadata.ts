@@ -21,47 +21,20 @@ export const INVENTORY_ITEM_LABELS: Record<InventoryItemId, string> = {
   security_key: 'Security Key',
 };
 
-export const AVATAR_OPTIONS: readonly AvatarOption[] = [
-  {
-    id: 'leo',
-    name: 'Leo Vance',
-    shortName: 'Leo',
-    trait: 'Observant • Sharp Memory',
-    accentHex: '#6366F1',
-    expectedImagePath: '/images/avatar-leo.webp',
-  },
-  {
-    id: 'maya',
-    name: 'Maya Lin',
-    shortName: 'Maya',
-    trait: 'Resourceful • Carries Flashlight',
-    accentHex: '#A855F7',
-    expectedImagePath: '/images/avatar-maya.webp',
-  },
-  {
-    id: 'zane',
-    name: 'Zane Brooks',
-    shortName: 'Zane',
-    trait: 'Agile • Quick Reflexes',
-    accentHex: '#FBBF24',
-    expectedImagePath: '/images/avatar-zane.webp',
-  },
-  {
-    id: 'aria',
-    name: 'Aria Chen',
-    shortName: 'Aria',
-    trait: 'Curious • Keen Listener',
-    accentHex: '#22C55E',
-    expectedImagePath: '/images/avatar-aria.webp',
-  },
-];
-
 export const AVATAR_BY_ID: Record<AvatarId, AvatarOption> = {
-  leo: AVATAR_OPTIONS[0],
-  maya: AVATAR_OPTIONS[1],
-  zane: AVATAR_OPTIONS[2],
-  aria: AVATAR_OPTIONS[3],
+  leo: { id: 'leo', name: 'Leo Vance', shortName: 'Leo', trait: 'Observant · Sharp Memory', accentHex: '#8385ff', gender: 'male', portraitIndex: 0 },
+  maya: { id: 'maya', name: 'Maya Lin', shortName: 'Maya', trait: 'Resourceful · Carries Flashlight', accentHex: '#bd78fc', gender: 'female', portraitIndex: 5 },
+  zane: { id: 'zane', name: 'Zane Brooks', shortName: 'Zane', trait: 'Agile · Quick Reflexes', accentHex: '#f0b765', gender: 'male', portraitIndex: 1 },
+  aria: { id: 'aria', name: 'Aria Chen', shortName: 'Aria', trait: 'Curious · Keen Listener', accentHex: '#68cf9d', gender: 'female', portraitIndex: 6 },
+  elias: { id: 'elias', name: 'Elias Ward', shortName: 'Elias', trait: 'Thoughtful · Solves Puzzles', accentHex: '#9daeff', gender: 'male', portraitIndex: 2 },
+  imani: { id: 'imani', name: 'Imani Okafor', shortName: 'Imani', trait: 'Poised · Keeps a Clear Head', accentHex: '#65ded6', gender: 'female', portraitIndex: 7 },
+  ravi: { id: 'ravi', name: 'Ravi Shah', shortName: 'Ravi', trait: 'Analytical · Spots Patterns', accentHex: '#eebf7d', gender: 'male', portraitIndex: 3 },
+  sofia: { id: 'sofia', name: 'Sofia Alvarez', shortName: 'Sofia', trait: 'Cheerful · Quick Thinker', accentHex: '#ec8fc0', gender: 'female', portraitIndex: 8 },
+  noah: { id: 'noah', name: 'Noah Reyes', shortName: 'Noah', trait: 'Daring · Finds Shortcuts', accentHex: '#f0977d', gender: 'male', portraitIndex: 4 },
+  freya: { id: 'freya', name: 'Freya Doyle', shortName: 'Freya', trait: 'Imaginative · Reads the Room', accentHex: '#daa8ff', gender: 'female', portraitIndex: 9 },
 };
+
+export const AVATAR_OPTIONS: readonly AvatarOption[] = Object.values(AVATAR_BY_ID);
 
 export const STORY_SCENES: readonly StoryScene[] = [
   {
@@ -74,7 +47,7 @@ export const STORY_SCENES: readonly StoryScene[] = [
       'The school bell rings at 4 PM. Everyone leaves for the day as golden afternoon light fills the hallways, while you stay behind in Room 204 to finish your detention essay.',
     alt: 'School dismissal at 4 PM with golden afternoon light in the hallway',
     backdropKey: 'scene1',
-    expectedImagePath: '/images/story-scene-1.webp',
+    expectedImagePath: '/images/introduction/scene1.png',
   },
   {
     id: 'scene-2',
@@ -86,7 +59,7 @@ export const STORY_SCENES: readonly StoryScene[] = [
       'The quiet classroom hums softly. You accidentally fall asleep inside the classroom—and the janitor locks up the building without noticing you inside.',
     alt: 'Student fast asleep at a wooden desk in an empty classroom at dusk',
     backdropKey: 'scene2',
-    expectedImagePath: '/images/story-scene-2.webp',
+    expectedImagePath: '/images/introduction/scene3.png',
   },
   {
     id: 'scene-3',
@@ -98,7 +71,7 @@ export const STORY_SCENES: readonly StoryScene[] = [
       'A chill sweeps across the desks as the hallway clock strikes midnight. The school is dark, deserted, and locked tight.',
     alt: 'Student waking up at midnight in a dark locked classroom under moonlight',
     backdropKey: 'scene3',
-    expectedImagePath: '/images/story-scene-3.webp',
+    expectedImagePath: '/images/introduction/scene2.png',
   },
   {
     id: 'scene-4',
@@ -108,9 +81,9 @@ export const STORY_SCENES: readonly StoryScene[] = [
     title: 'A Mysterious Message Reveals the Only Way Out',
     description:
       'On the teacher’s desk, a mysterious message reveals that four challenges—Classroom, Library, Corridor, and Science Laboratory—must be completed to unlock the Main Gate and escape.',
-    alt: 'Mysterious glowing violet parchment note on the teacher desk with four arcane seals',
+    alt: 'A student reads a glowing parchment beneath visions of the four rooms and the school gate',
     backdropKey: 'scene4',
-    expectedImagePath: '/images/story-scene-4.webp',
+    expectedImagePath: '/images/introduction/scene4.png',
   },
 ];
 
@@ -268,13 +241,5 @@ export const MILESTONE_DESTINATIONS: Record<
 
 export const MISSING_MILESTONE_2_2_IMAGE_ASSETS = [
   '/images/classroom-moonlight.webp',
-  '/images/story-scene-1.webp',
-  '/images/story-scene-2.webp',
-  '/images/story-scene-3.webp',
-  '/images/story-scene-4.webp',
   '/images/school-floorplan.webp',
-  '/images/avatar-leo.webp',
-  '/images/avatar-maya.webp',
-  '/images/avatar-zane.webp',
-  '/images/avatar-aria.webp',
 ] as const;

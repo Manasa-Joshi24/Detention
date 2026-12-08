@@ -19,6 +19,7 @@ import { useGameStore } from "@/stores";
 import type { LevelId } from "@/types";
 import { formatScoreDisplay, getCompletionPercentage } from "@/utils";
 import { AvatarPortrait } from "./AvatarPortrait";
+import { MapHudHeader, type MapHudPresentation } from "./MapHudHeader";
 import { SettingsOverlay } from "./SettingsOverlay";
 
 export interface GameplayTelemetry {
@@ -41,6 +42,7 @@ export interface GameHudProps {
   showReturnToMapInSettings?: boolean;
   showReturnToMapButton?: boolean;
   gameplayTelemetry?: GameplayTelemetry;
+  cinematicMap?: MapHudPresentation;
   onPauseOverlayChange?: (open: boolean) => void;
 }
 
@@ -49,6 +51,7 @@ export function GameHud({
   showReturnToMapInSettings = false,
   showReturnToMapButton = false,
   gameplayTelemetry,
+  cinematicMap,
   onPauseOverlayChange,
 }: GameHudProps) {
   const router = useRouter();
@@ -128,7 +131,12 @@ export function GameHud({
 
   return (
     <>
-      <HudHeader
+      {cinematicMap ? (
+        <MapHudHeader name={displayName} avatar={<AvatarPortrait avatarId={displayAvatarId} size="sm" />}
+          room={displayRoomNumber} progress={progressPercent} score={totalScore} muted={muted}
+          reduced={cinematicMap.reduced} onHome={cinematicMap.onHome} onMute={handleToggleSound}
+          onSettings={openSettingsOverlay} />
+      ) : <HudHeader
         variant="game"
         playerName={displayName}
         avatarNode={<AvatarPortrait avatarId={displayAvatarId} size="sm" />}
@@ -141,7 +149,7 @@ export function GameHud({
         onOpenSettings={openSettingsOverlay}
         onPause={openSettingsOverlay}
         extraSlot={quickNavButton}
-      />
+      />}
 
       {gameplayTelemetry && (
         <section
@@ -287,6 +295,7 @@ export function GameHud({
 
       <SettingsOverlay
         open={settingsOpen}
+        audioVolumeControls={cinematicMap?.volumeControls}
         onClose={closeSettingsOverlay}
         musicEnabled={soundPreferences.musicEnabled}
         sfxEnabled={soundPreferences.sfxEnabled}

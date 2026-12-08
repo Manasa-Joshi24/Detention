@@ -5,13 +5,12 @@ import type {
   LevelScores,
   RankedLeaderboardEntry,
 } from '@/types';
+import { AVATAR_BY_ID } from '@/data/gameMetadata';
 import { clampScore, computeTotalScore, getAchievementForScore } from '@/utils';
-
-const VALID_AVATAR_IDS: readonly AvatarId[] = ['leo', 'maya', 'zane', 'aria'];
 
 function isValidAvatarId(value: unknown): value is AvatarId {
   return (
-    typeof value === 'string' && VALID_AVATAR_IDS.includes(value as AvatarId)
+    typeof value === 'string' && Object.hasOwn(AVATAR_BY_ID, value)
   );
 }
 

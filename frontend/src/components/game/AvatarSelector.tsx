@@ -1,7 +1,13 @@
-"use client";
+﻿"use client";
 
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { Check, Users } from "lucide-react";
+import { audioService } from "@/services";
 import type { AvatarId, AvatarOption } from "@/types";
 import { AvatarPortrait } from "./AvatarPortrait";
+import styles from "./Registration.module.css";
+
+const FILTERS = [{ id: "all", label: "All" }, { id: "male", label: "Male" }, { id: "female", label: "Female" }] as const;
 
 export interface AvatarSelectorProps {
   options: readonly AvatarOption[];
@@ -9,48 +15,61 @@ export interface AvatarSelectorProps {
   onSelectAvatar: (avatarId: AvatarId) => void;
 }
 
-export function AvatarSelector({
-  options,
-  selectedAvatarId,
-  onSelectAvatar,
-}: AvatarSelectorProps) {
+export function AvatarSelector({ options, selectedAvatarId, onSelectAvatar }: AvatarSelectorProps) {
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
+  const lastHover = useRef(-Infinity);
+  const visible = filter === "all" ? options : options.filter(avatar => avatar.gender === filter);
+
+  function tilt(event: PointerEvent<HTMLLabelElement>) {
+    if (event.pointerType !== "mouse") return;
+    const tile = event.currentTarget;
+    const bounds = tile.getBoundingClientRect();
+    tile.style.setProperty("--tilt-x", `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 12}deg`);
+    tile.style.setProperty("--tilt-y", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 12}deg`);
+  }
+
   return (
-    <div className="flex flex-col gap-gutter-xs sm:gap-gutter-sm">
-      <span className="font-label text-label-lg text-on-surface">
-        Choose Your Character
-      </span>
-      <div
-        role="radiogroup"
-        aria-label="Character avatar selection"
-        className="grid grid-cols-4 gap-gutter-sm sm:gap-gutter-md"
-      >
-        {options.map((avatar) => {
-          const isSelected = avatar.id === selectedAvatarId;
+    <section className={styles.roster} aria-labelledby="character-heading">
+      <header className={styles.rosterHeader}>
+        <h2 id="character-heading"><Users size={17} aria-hidden="true" /> Choose Your Character</h2>
+        <div className={styles.filters} role="group" aria-label="Filter characters">
+          {FILTERS.map(option => (
+            <button key={option.id} type="button" aria-pressed={filter === option.id} onClick={() => {
+              if (filter === option.id) return;
+              audioService.playSfx("click");
+              setFilter(option.id);
+            }}>{option.label}</button>
+          ))}
+        </div>
+      </header>
+      <div role="radiogroup" aria-label="Character avatar selection" className={styles.avatarGrid}>
+        {visible.map((avatar, index) => {
+          const selected = avatar.id === selectedAvatarId;
           return (
-            <button
-              key={avatar.id}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              aria-label={`${avatar.name} — ${avatar.trait}`}
-              onClick={() => onSelectAvatar(avatar.id)}
-              className={[
-                "group rounded-lg p-1 sm:p-gutter-xs flex flex-col items-center gap-1 sm:gap-gutter-xs transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer",
-                isSelected
-                  ? "bg-primary-container/40 border-2 border-primary shadow-[0_0_16px_rgba(168,85,247,0.35)]"
-                  : "bg-surface-container-low border border-outline-variant hover:border-primary",
-              ].join(" ")}
-            >
-              <div className="w-full aspect-square overflow-hidden rounded-sm sm:rounded-md">
+            <label key={avatar.id} className={styles.avatarTile}
+              style={{ "--accent": avatar.accentHex, "--stagger": `${index * -.34}s` } as CSSProperties}
+              onPointerEnter={event => {
+                if (event.pointerType !== "mouse" || performance.now() - lastHover.current < 175) return;
+                lastHover.current = performance.now();
+                audioService.playRegistrationHover();
+              }}
+              onPointerMove={tilt}
+              onPointerLeave={event => {
+                event.currentTarget.style.removeProperty("--tilt-x");
+                event.currentTarget.style.removeProperty("--tilt-y");
+              }}>
+              <input type="radio" name="character" value={avatar.id} checked={selected}
+                aria-label={`${avatar.name} — ${avatar.trait}`}
+                onChange={() => onSelectAvatar(avatar.id)} />
+              <span className={styles.tileArt} aria-hidden="true">
                 <AvatarPortrait avatarId={avatar.id} size="sm" />
-              </div>
-              <span className="font-label text-label-sm text-on-surface">
-                {avatar.shortName}
+                <span className={styles.tileCaption}>{avatar.shortName}</span>
+                {selected && <span className={styles.tileCheck}><Check size={13} /></span>}
               </span>
-            </button>
+            </label>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

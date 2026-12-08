@@ -1,5 +1,5 @@
 export const NICKNAME_MIN_LENGTH = 2;
-export const NICKNAME_MAX_LENGTH = 30;
+export const NICKNAME_MAX_LENGTH = 20;
 
 export interface NicknameValidationResult {
   valid: boolean;
@@ -16,7 +16,7 @@ export function normalizeNickname(raw: string): string {
 
 /**
  * Pure validation helper for player registration nicknames.
- * Enforces 2–30 trimmed characters and rejects empty or unsafe inputs.
+ * Enforces 2–20 trimmed characters and rejects empty or unsafe inputs.
  */
 export function validateNickname(raw: string): NicknameValidationResult {
   const normalized = normalizeNickname(raw);

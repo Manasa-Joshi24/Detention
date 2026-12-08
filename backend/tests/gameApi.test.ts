@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
+import type { AvatarId } from '../src/types/player';
 import { generateLibrarySequence } from '../src/engine';
 
 const app = createApp();
@@ -53,7 +54,7 @@ function buildLibraryPayload(seedPrefix: string, incorrectAttempts = 0, timeoutC
   };
 }
 
-async function registerAndStartSession(playerName: string, avatarId: 'leo' | 'maya' | 'zane' | 'aria' = 'maya') {
+async function registerAndStartSession(playerName: string, avatarId: AvatarId = 'maya') {
   const playerRes = await request(app)
     .post('/api/players')
     .send({ playerName, avatarId });
@@ -95,6 +96,11 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
       .send({ playerName: 'A', avatarId: 'maya' });
     expect(invalid.status).toBe(400);
     expect(invalid.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it.each(['elias', 'ravi', 'noah', 'imani', 'sofia', 'freya'] as const)('persists the new avatar %s to a game session', async avatarId => {
+    const { session } = await registerAndStartSession('Night Owl', avatarId);
+    expect(session.avatarId).toBe(avatarId);
   });
 
   it('creates a session with server seeds, unlocks only level 1, and protects session endpoints with token auth', async () => {

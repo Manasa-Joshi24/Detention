@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AVATAR_IDS } from '../types/player';
 
 export const DEFAULT_GAME_VERSION = '1.0.0-mvp';
 
@@ -16,7 +17,7 @@ export const nicknameSchema = z
   .min(2, 'Nickname must be at least 2 characters')
   .max(20, 'Nickname must be at most 20 characters');
 
-export const avatarIdSchema = z.enum(['leo', 'maya', 'zane', 'aria']);
+export const avatarIdSchema = z.enum(AVATAR_IDS);
 
 export const levelIdSchema = z.union([
   z.literal(1),
