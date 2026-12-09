@@ -8,6 +8,7 @@ import {
 } from "next/font/google";
 import { MotionProvider } from "@/components/animations/MotionProvider";
 import { CinematicTransitionProvider } from "@/components/animations/CinematicTransitionProvider";
+import { DoorTransitionProvider } from "@/components/animations/DoorTransitionProvider";
 import "./globals.css";
 
 const cinzelDecorative = Cinzel_Decorative({
@@ -62,7 +63,11 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary overflow-x-hidden">
         <MotionProvider>
-          <CinematicTransitionProvider>{children}</CinematicTransitionProvider>
+          <CinematicTransitionProvider>
+            <DoorTransitionProvider>
+              {children}
+            </DoorTransitionProvider>
+          </CinematicTransitionProvider>
         </MotionProvider>
       </body>
     </html>
