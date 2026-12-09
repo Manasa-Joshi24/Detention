@@ -1,3 +1,5 @@
+import type { LibraryTrialState, LibraryTrialDraft } from '@/engine/libraryTrials';
+import type { TrialEvent, TrialProgress } from '@/engine/libraryTrials';
 import type {
   ClassroomActionResult,
   ClassroomHintId,
@@ -133,6 +135,7 @@ export interface GameState {
   finalizationError: string | null;
   classroom: ClassroomState;
   library: LibraryState;
+  libraryTrials: LibraryTrialState;
   corridor: CorridorState;
   laboratory: LaboratoryState;
   soundPreferences: SoundPreferences;
@@ -169,6 +172,8 @@ export interface GameActions {
   openTeacherDrawerAction: () => ClassroomActionResult;
   collectClassroomKeyAction: () => ClassroomActionResult;
   unlockClassroomDoorAction: () => ClassroomActionResult;
+  updateLibraryTrialDraft: (draft: Partial<LibraryTrialDraft>) => void;
+  recordLibraryTrial: (event: TrialEvent) => TrialProgress | null;
   enterLibraryAction: () => void;
   reconcileLibraryClockAction: () => LibraryState;
   beginLibraryChallengeAction: (customSeed?: string) => LibraryActionResult;
