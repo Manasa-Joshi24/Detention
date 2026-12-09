@@ -24,7 +24,11 @@ export type AudioCue =
   | 'key'
   | 'unlock'
   | 'error'
-  | 'victory';
+  | 'victory'
+  | 'libraryBook'
+  | 'libraryPlacement'
+  | 'libraryChains'
+  | 'libraryDoor';
 
 export interface MissingAudioAsset {
   key: 'ambient' | 'click' | 'unlock' | 'error' | 'victory';
@@ -73,6 +77,23 @@ interface ToneStep {
 }
 
 const SYNTH_CUE_STEPS: Record<AudioCue, readonly ToneStep[]> = {
+  libraryBook: [
+    { freq: 329.63, durationSec: 0.24, offsetSec: 0, type: 'sine', gain: 0.032 },
+    { freq: 987.77, durationSec: 0.33, offsetSec: 0.06, type: 'triangle', gain: 0.023 },
+  ],
+  libraryPlacement: [
+    { freq: 155, durationSec: 0.09, offsetSec: 0, type: 'triangle', gain: 0.052 },
+    { freq: 740, durationSec: 0.2, offsetSec: 0.05, type: 'sine', gain: 0.03 },
+  ],
+  libraryChains: [
+    { freq: 180, durationSec: 0.11, offsetSec: 0, type: 'square', gain: 0.022 },
+    { freq: 710, durationSec: 0.22, offsetSec: 0.07, type: 'triangle', gain: 0.045 },
+    { freq: 950, durationSec: 0.48, offsetSec: 0.17, type: 'sine', gain: 0.045 },
+  ],
+  libraryDoor: [
+    { freq: 68, durationSec: 0.54, offsetSec: 0, type: 'triangle', gain: 0.055 },
+    { freq: 114, durationSec: 0.7, offsetSec: 0.12, type: 'sawtooth', gain: 0.019 },
+  ],
   click: [{ freq: 540, durationSec: 0.045, offsetSec: 0, type: 'sine', gain: 0.04 }],
   hover: [
     { freq: 392, durationSec: 0.06, offsetSec: 0, type: 'sine', gain: 0.018 },
@@ -153,6 +174,9 @@ class AudioService {
   private mapAudio?: ReturnType<typeof createMapAudio>;
   private mapHandoff?: number;
   private mapRequested = false;
+  private libraryRequested = false;
+  private libraryMaster: GainNode | null = null;
+  private libraryVoices: OscillatorNode[] = [];
   private lastMapHover = -Infinity;
   private audioCtx: AudioContext | null = null;
   private classroomAmbientRequested = false;
@@ -187,6 +211,7 @@ class AudioService {
     this.preferences = { ...preferences };
     if (this.mapRequested && !this.mapAudio) this.ensureMapAudio();
     this.updateMapAudioMix();
+    this.mixLibraryMusic();
     if (!this.preferences.musicEnabled) {
       this.pauseMusic();
       this.stopClassroomAmbientNodes();
@@ -209,6 +234,85 @@ class AudioService {
 
   pauseMusic(): void {
     this.musicActive = false;
+  }
+
+  startLibraryAmbience(): void {
+    this.libraryRequested = true;
+    this.stopMapAudio();
+    this.mixLibraryMusic();
+  }
+
+  stopLibraryAmbience(): void {
+    this.libraryRequested = false;
+    this.mixLibraryMusic();
+  }
+
+  private mixLibraryMusic(): void {
+    if (!this.libraryRequested || !this.preferences.musicEnabled) {
+      for (const voice of this.libraryVoices) {
+        voice.stop();
+        voice.disconnect();
+      }
+      this.libraryVoices = [];
+      this.libraryMaster?.disconnect();
+      this.libraryMaster = null;
+      return;
+    }
+    if (this.libraryMaster) return;
+    const context = this.getAudioContext();
+    if (!context) return;
+
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.0001, context.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.027, context.currentTime + 1.4);
+    master.connect(context.destination);
+    this.libraryMaster = master;
+
+    const breath = context.createOscillator();
+    const depth = context.createGain();
+    breath.frequency.value = 0.17;
+    depth.gain.value = 0.008;
+    breath.connect(depth).connect(master.gain);
+    breath.start();
+    this.libraryVoices = [breath, ...[73.42, 110, 146.83, 174.61].map((frequency, index) => {
+      const voice = context.createOscillator();
+      const balance = context.createGain();
+      voice.type = index === 1 ? 'triangle' : 'sine';
+      voice.frequency.value = frequency;
+      balance.gain.value = 0.46 / (index + 1);
+      voice.connect(balance).connect(master);
+      voice.start();
+      return voice;
+    })];
+  }
+
+  playLibraryRustle(kind: 'whisper' | 'page'): void {
+    if (!this.preferences.sfxEnabled) return;
+    const context = this.getAudioContext();
+    if (!context) return;
+    const duration = kind === 'whisper' ? 1.1 : 0.34;
+    const buffer = context.createBuffer(1, Math.floor(context.sampleRate * duration), context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      const fraction = i / samples.length;
+      const flutter = kind === 'whisper' ? 0.55 + 0.45 * Math.sin(fraction * 28) : 1;
+      samples[i] = (Math.random() * 2 - 1) * Math.sin(fraction * Math.PI) * flutter;
+    }
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = kind === 'whisper' ? 920 : 2100;
+    filter.Q.value = 0.72;
+    gain.gain.value = kind === 'whisper' ? 0.095 : 0.067;
+    source.connect(filter).connect(gain).connect(context.destination);
+    source.onended = () => {
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+    source.start();
   }
 
   startClassroomAmbience(): void {

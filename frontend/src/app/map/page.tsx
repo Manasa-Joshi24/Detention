@@ -218,6 +218,11 @@ function SchoolMapContent() {
     blocked.current = true;
     audioService.playSfx("click");
     audioService.playMapCue("portal");
+    if (target === 2) {
+      useGameStore.getState().setCurrentLevel(target);
+      router.push("/game/library");
+      return;
+    }
     const rect = stage.current?.querySelector(`[data-portal="${target}"] .${styles.portalArt}`)?.getBoundingClientRect();
     const width = rect?.width || 180;
     const height = rect?.height || 110;

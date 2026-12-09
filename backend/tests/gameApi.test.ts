@@ -2,7 +2,8 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import type { AvatarId } from '../src/types/player';
-import { generateClassroomPuzzles, generateLibrarySequence } from '../src/engine';
+import { generateClassroomPuzzles } from '../src/engine';
+import { createLibraryTrials, type TrialEvent } from '../src/engine/libraryTrials';
 
 const app = createApp();
 
@@ -29,29 +30,17 @@ const OPTIMAL_LAB_ROTATIONS = [
   { row: 0, col: 4 },
 ];
 
-function buildLibraryPayload(seedPrefix: string, incorrectAttempts = 0, timeoutCount = 0) {
-  return {
-    rounds: [
-      {
-        round: 1,
-        seed: `${seedPrefix}-r1`,
-        submittedSequence: generateLibrarySequence(3, `${seedPrefix}-r1`),
-      },
-      {
-        round: 2,
-        seed: `${seedPrefix}-r2`,
-        submittedSequence: generateLibrarySequence(4, `${seedPrefix}-r2`),
-      },
-      {
-        round: 3,
-        seed: `${seedPrefix}-r3`,
-        submittedSequence: generateLibrarySequence(5, `${seedPrefix}-r3`),
-      },
-    ],
-    incorrectAttempts,
-    timeoutCount,
-    doorExited: true,
-  };
+function buildLibraryPayload(seed: string, withPenalties = false) {
+  const trials = createLibraryTrials(seed);
+  const events: TrialEvent[] = [{ type: 'observe' }];
+  if (withPenalties) events.push({ type: 'memory', order: [...trials.memory].reverse() });
+  events.push({ type: 'memory', order: trials.memory });
+  for (const riddle of trials.riddles) {
+    if (withPenalties) events.push({ type: 'hint' });
+    events.push({ type: 'answer', value: riddle.answer }, { type: 'next-riddle' });
+  }
+  events.push({ type: 'arrange', order: trials.arrangement.solutions[0] }, { type: 'collect' }, { type: 'exit' });
+  return { events };
 }
 
 function buildClassroomPayload(seed: string, wrongAnswers = 0, hintedIds: string[] = []) {
@@ -224,7 +213,7 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     const l2 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/2/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({ payload: buildLibraryPayload(sessionId) });
+      .send({ payload: buildLibraryPayload(session.challengeSeeds.library) });
     expect(l2.status).toBe(200);
     expect(l2.body.data.levelResult.score).toBe(100);
 
@@ -272,13 +261,22 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
       .set('Authorization', `Bearer ${sessionToken}`)
       .send(buildClassroomPayload(session.challengeSeeds.sessionSeed));
 
-    // Level 2 with 1 mistake & 1 timeout => 80
+    // Level 2 with one incorrect submission and three hints earns 80.
     const l2 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/2/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({ payload: buildLibraryPayload('pen', 1, 1) });
+      .send({ payload: buildLibraryPayload(session.challengeSeeds.library, true) });
     expect(l2.status).toBe(200);
     expect(l2.body.data.levelResult.score).toBe(80);
+
+    const duplicate = await request(app)
+      .post(`/api/sessions/${sessionId}/levels/2/complete`)
+      .set('Authorization', `Bearer ${sessionToken}`)
+      .send({ payload: buildLibraryPayload(session.challengeSeeds.library) });
+    expect(duplicate.status).toBe(200);
+    expect(duplicate.body.data.levelResult).toEqual(l2.body.data.levelResult);
+    expect(duplicate.body.data.completedLevels).toEqual([1, 2]);
+    expect(duplicate.body.data.unlockedLevels).toEqual([1, 2, 3]);
 
     // Invalid corridor (hits wall on first move 'up') -> 400
     const badCorridor = await request(app)

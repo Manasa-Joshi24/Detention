@@ -19,6 +19,7 @@ import {
   type LibraryCompletionPayload,
   evaluateLibraryMvp,
 } from './library';
+import { createLibraryTrials, libraryTrialScore, LIBRARY_TRIALS_VERSION, replayLibraryTrials, type TrialEvent } from './libraryTrials';
 
 export type LevelEvaluator = (
   payload: unknown,
@@ -52,6 +53,23 @@ const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
   '1.0.0-mvp': MVP_EVALUATORS,
   '1.1.0-secret': SECRET_EVALUATORS,
   '1.2.0-classroom': DYNAMIC_EVALUATORS,
+  [LIBRARY_TRIALS_VERSION]: {
+    ...DYNAMIC_EVALUATORS,
+    2: (payload, trustedSeed) => {
+      const { events } = payload as { events: TrialEvent[] };
+      const result = trustedSeed && Array.isArray(events)
+        ? replayLibraryTrials(createLibraryTrials(trustedSeed), events) : null;
+      if (!result || result.stage !== 'escaped') {
+        return { ok: false, message: 'Complete the three Library trials, collect the key and open the exit in order.' };
+      }
+      return { ok: true, result: {
+        score: libraryTrialScore(result),
+        attempts: result.wrong + 1,
+        penalties: (result.wrong + result.hints.length) * 5,
+        metadata: { puzzleVersion: LIBRARY_TRIALS_VERSION, incorrectAttempts: result.wrong, hintsUsed: result.hints.length },
+      } };
+    },
+  },
 };
 
 export function evaluateLevelSubmission(

@@ -1,4 +1,8 @@
 import { create } from 'zustand';
+import {
+  applyTrialEvent, createLibraryTrials, initialLibraryTrialState,
+  LIBRARY_TRIALS_VERSION, replayLibraryTrials,
+} from '@/engine/libraryTrials';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   appendLibrarySymbolInput,
@@ -130,6 +134,7 @@ function createInitialSessionState(): Omit<GameState, 'soundPreferences'> {
     finalizationError: null,
     classroom: createInitialClassroomState(),
     library: createInitialLibraryState(),
+    libraryTrials: initialLibraryTrialState,
     corridor: createInitialCorridorState(),
     laboratory: createInitialLaboratoryState(),
   };
@@ -313,7 +318,7 @@ export const useGameStore = create<GameStore>()(
       enterClassroom: () => {
         const session = get();
         const current = session.classroom;
-        const seed = session.gameVersion === GAME_VERSION
+        const seed = (session.gameVersion === GAME_VERSION || session.gameVersion === LIBRARY_TRIALS_VERSION)
           ? session.challengeSeeds?.sessionSeed ?? session.sessionId ?? current.puzzleSeed
           : current.puzzleSeed;
         const baseClassroom = session.gameVersion === '1.1.0-secret'
@@ -458,6 +463,37 @@ export const useGameStore = create<GameStore>()(
         });
 
         return result;
+      },
+
+      updateLibraryTrialDraft: (draft) => {
+        const state = get();
+        if (state.gameVersion !== LIBRARY_TRIALS_VERSION || !state.unlockedLevels.includes(2)
+          || state.completedLevels.includes(2) || state.libraryTrials.escapedAt !== null) return;
+        set({ libraryTrials: { ...state.libraryTrials, ...draft } });
+      },
+
+      recordLibraryTrial: (event) => {
+        const state = get();
+        const seed = state.challengeSeeds?.library;
+        if (!seed || state.gameVersion !== LIBRARY_TRIALS_VERSION
+          || !state.unlockedLevels.includes(2) || state.completedLevels.includes(2)) return null;
+        const trials = createLibraryTrials(seed);
+        const current = state.libraryTrials;
+        const progress = replayLibraryTrials(trials, current.events);
+        if (!progress) return null;
+        if (event.type === 'observe' && (current.revealAt === null || Date.now() < current.revealAt + 6000)) return null;
+        const next = applyTrialEvent(trials, progress, event);
+        if (!next) return null;
+        set({ libraryTrials: {
+          ...current,
+          events: [...current.events, event],
+          revealAt: event.type === 'observe' ? null : current.revealAt,
+          memoryInput: event.type === 'memory' ? [] : current.memoryInput,
+          riddleInput: event.type === 'next-riddle' ? '' : current.riddleInput,
+          escapedAt: event.type === 'exit' ? Date.now() : current.escapedAt,
+        } });
+        if (event.type === 'exit') void get().syncLevelCompletionAction(2);
+        return next;
       },
 
       enterLibraryAction: () => {
@@ -994,6 +1030,12 @@ export const useGameStore = create<GameStore>()(
                 Math.floor((c.completedAt - c.startedAt) / 1000),
               );
             }
+          } else if (levelId === 2 && state.gameVersion === LIBRARY_TRIALS_VERSION) {
+            const trial = state.libraryTrials;
+            payload = { events: trial.events };
+            if (trial.startedAt !== null && trial.escapedAt !== null) {
+              durationSeconds = Math.min(86400, Math.max(0, Math.floor((trial.escapedAt - trial.startedAt) / 1000)));
+            }
           } else if (levelId === 2) {
             const l = state.library;
             const rounds = ([1, 2, 3] as const).map((r) => {
@@ -1284,6 +1326,7 @@ export const useGameStore = create<GameStore>()(
         finalizationError: state.finalizationError,
         classroom: state.classroom,
         library: state.library,
+        libraryTrials: state.libraryTrials,
         corridor: state.corridor,
         laboratory: state.laboratory,
         soundPreferences: state.soundPreferences,
@@ -1344,9 +1387,12 @@ export const useGameStore = create<GameStore>()(
           authUserId: saved.authUserId ?? null,
           challengeSeeds: saved.challengeSeeds ?? null,
           gameVersion: saved.gameVersion ?? GAME_VERSION,
+          libraryTrials: saved.libraryTrials ?? initialLibraryTrialState,
           levelSyncStatus: {
             ...createInitialSyncStatus(),
             ...(saved.levelSyncStatus ?? {}),
+            ...(saved.gameVersion === LIBRARY_TRIALS_VERSION && saved.levelSyncStatus?.[2] !== 'synced'
+              ? { 2: 'idle' as const } : {}),
           },
           levelSyncErrors: createInitialSyncErrors(),
           finalizationSyncStatus:

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { LevelId } from '../types';
+import { artefactIds, bookIds, LIBRARY_TRIALS_VERSION } from '../engine/libraryTrials';
 import {
   CLASSROOM_SECRET_GAME_VERSION,
   CLASSROOM_DYNAMIC_GAME_VERSION,
@@ -168,10 +169,29 @@ const dynamicValidatorSet: PuzzleValidatorSet = {
   },
 };
 
+const libraryTrialsSchema = z.object({
+  events: z.array(z.discriminatedUnion('type', [
+    z.object({ type: z.literal('observe') }),
+    z.object({ type: z.literal('memory'), order: z.array(z.enum(bookIds)).length(6) }),
+    z.object({ type: z.literal('answer'), value: z.string().trim().min(1).max(240) }),
+    z.object({ type: z.literal('next-riddle') }),
+    z.object({ type: z.literal('hint') }),
+    z.object({ type: z.literal('arrange'), order: z.array(z.enum(artefactIds)).length(4) }),
+    z.object({ type: z.literal('collect') }),
+    z.object({ type: z.literal('exit') }),
+  ])).max(1000),
+});
+
 export const PUZZLE_VALIDATOR_REGISTRY: Record<string, PuzzleValidatorSet> = {
   [MVP_GAME_VERSION]: mvpValidatorSet,
   [CLASSROOM_SECRET_GAME_VERSION]: secretValidatorSet,
   [CLASSROOM_DYNAMIC_GAME_VERSION]: dynamicValidatorSet,
+  [LIBRARY_TRIALS_VERSION]: {
+    ...dynamicValidatorSet,
+    version: LIBRARY_TRIALS_VERSION,
+    library: libraryTrialsSchema,
+    byLevel: { ...dynamicValidatorSet.byLevel, 2: libraryTrialsSchema },
+  },
 };
 
 export function hasPuzzleVersion(version: string): boolean {
