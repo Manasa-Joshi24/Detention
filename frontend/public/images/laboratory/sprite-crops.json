@@ -1,0 +1,227 @@
+{
+  "circuit-blank-off": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      30,
+      24,
+      214,
+      202
+    ]
+  },
+  "circuit-blank-on": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      30,
+      223,
+      214,
+      401
+    ]
+  },
+  "circuit-straight-off": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      241,
+      24,
+      425,
+      202
+    ]
+  },
+  "circuit-straight-on": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      241,
+      223,
+      425,
+      401
+    ]
+  },
+  "circuit-vertical-off": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      450,
+      24,
+      634,
+      202
+    ]
+  },
+  "circuit-vertical-on": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      450,
+      223,
+      634,
+      401
+    ]
+  },
+  "circuit-elbow-off": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      660,
+      24,
+      844,
+      202
+    ]
+  },
+  "circuit-elbow-on": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      660,
+      223,
+      844,
+      401
+    ]
+  },
+  "circuit-elbow-alt-off": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      870,
+      24,
+      1054,
+      202
+    ]
+  },
+  "circuit-elbow-alt-on": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      870,
+      223,
+      1054,
+      401
+    ]
+  },
+  "circuit-cross-off": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      1078,
+      24,
+      1262,
+      202
+    ]
+  },
+  "circuit-cross-on": {
+    "source": "circuit-atlas.png",
+    "crop_px": [
+      1078,
+      223,
+      1262,
+      401
+    ]
+  },
+  "potion-violet": {
+    "source": "chemistry-atlas.png",
+    "crop_px": [
+      30,
+      5,
+      238,
+      308
+    ]
+  },
+  "potion-blue": {
+    "source": "chemistry-atlas.png",
+    "crop_px": [
+      248,
+      5,
+      453,
+      308
+    ]
+  },
+  "potion-gold": {
+    "source": "chemistry-atlas.png",
+    "crop_px": [
+      466,
+      5,
+      666,
+      308
+    ]
+  },
+  "potion-green": {
+    "source": "chemistry-atlas.png",
+    "crop_px": [
+      678,
+      5,
+      880,
+      308
+    ]
+  },
+  "empty-cylinder": {
+    "source": "chemistry-atlas.png",
+    "crop_px": [
+      905,
+      12,
+      1013,
+      286
+    ]
+  },
+  "empty-beaker": {
+    "source": "chemistry-atlas.png",
+    "crop_px": [
+      843,
+      315,
+      974,
+      464
+    ]
+  },
+  "empty-flask": {
+    "source": "chemistry-atlas.png",
+    "crop_px": [
+      43,
+      310,
+      173,
+      468
+    ]
+  },
+  "mirror-slash": {
+    "source": "optics-atlas.png",
+    "crop_px": [
+      974,
+      265,
+      1108,
+      370
+    ]
+  },
+  "mirror-backslash": {
+    "source": "optics-atlas.png",
+    "crop_px": [
+      1116,
+      265,
+      1250,
+      370
+    ]
+  },
+  "obstacle": {
+    "source": "optics-atlas.png",
+    "crop_px": [
+      948,
+      635,
+      1082,
+      735
+    ]
+  },
+  "sensor-off": {
+    "source": "optics-atlas.png",
+    "crop_px": [
+      990,
+      145,
+      1128,
+      244
+    ]
+  },
+  "sensor-red": {
+    "source": "optics-atlas.png",
+    "crop_px": [
+      1167,
+      145,
+      1305,
+      244
+    ]
+  },
+  "sensor-green": {
+    "source": "optics-atlas.png",
+    "crop_px": [
+      1360,
+      145,
+      1496,
+      244
+    ]
+  }
+}
