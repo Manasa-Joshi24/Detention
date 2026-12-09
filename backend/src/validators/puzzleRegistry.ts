@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { LevelId } from '../types';
+import { CORRIDOR_HUNT_VERSION, huntCommands, HUNT_MAX_RUNS, HUNT_MAX_TICKS } from '../engine/corridorHunt';
 import { artefactIds, bookIds, LIBRARY_TRIALS_VERSION } from '../engine/libraryTrials';
 import {
   CLASSROOM_SECRET_GAME_VERSION,
@@ -182,15 +183,29 @@ const libraryTrialsSchema = z.object({
   ])).max(1000),
 });
 
+const huntPayloadSchema = z.object({
+  runs: z.array(z.tuple([
+    z.number().int().min(1).max(HUNT_MAX_TICKS), z.number().int().min(0).max(huntCommands.length - 1),
+  ])).min(1).max(HUNT_MAX_RUNS),
+});
+
+const libraryValidatorSet: PuzzleValidatorSet = {
+  ...dynamicValidatorSet,
+  version: LIBRARY_TRIALS_VERSION,
+  library: libraryTrialsSchema,
+  byLevel: { ...dynamicValidatorSet.byLevel, 2: libraryTrialsSchema },
+};
+
 export const PUZZLE_VALIDATOR_REGISTRY: Record<string, PuzzleValidatorSet> = {
   [MVP_GAME_VERSION]: mvpValidatorSet,
   [CLASSROOM_SECRET_GAME_VERSION]: secretValidatorSet,
   [CLASSROOM_DYNAMIC_GAME_VERSION]: dynamicValidatorSet,
-  [LIBRARY_TRIALS_VERSION]: {
-    ...dynamicValidatorSet,
-    version: LIBRARY_TRIALS_VERSION,
-    library: libraryTrialsSchema,
-    byLevel: { ...dynamicValidatorSet.byLevel, 2: libraryTrialsSchema },
+  [LIBRARY_TRIALS_VERSION]: libraryValidatorSet,
+  [CORRIDOR_HUNT_VERSION]: {
+    ...libraryValidatorSet,
+    version: CORRIDOR_HUNT_VERSION,
+    corridor: huntPayloadSchema,
+    byLevel: { ...libraryValidatorSet.byLevel, 3: huntPayloadSchema },
   },
 };
 

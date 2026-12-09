@@ -1,3 +1,4 @@
+import type { CorridorHuntSave, HuntCommand, HuntState } from '@/engine/corridorHunt';
 import type { LibraryTrialState, LibraryTrialDraft } from '@/engine/libraryTrials';
 import type { TrialEvent, TrialProgress } from '@/engine/libraryTrials';
 import type {
@@ -137,6 +138,7 @@ export interface GameState {
   library: LibraryState;
   libraryTrials: LibraryTrialState;
   corridor: CorridorState;
+  corridorHunt: CorridorHuntSave;
   laboratory: LaboratoryState;
   soundPreferences: SoundPreferences;
 }
@@ -187,6 +189,8 @@ export interface GameActions {
   pauseLibraryChallengeAction: () => void;
   resumeLibraryChallengeAction: () => void;
   completeLibraryDoorExitAction: () => LibraryActionResult;
+  beginCorridorHunt: () => void;
+  advanceCorridorHunt: (command: HuntCommand) => HuntState | null;
   enterCorridorAction: () => void;
   beginCorridorChallengeAction: () => void;
   moveCorridorPlayerAction: (direction: CorridorDirection) => CorridorActionResult;

@@ -5,25 +5,11 @@ import type { AvatarId } from '../src/types/player';
 import { generateClassroomPuzzles } from '../src/engine';
 import { createLibraryTrials, type TrialEvent } from '../src/engine/libraryTrials';
 
+import { appendHuntRun, createHuntMaze, createHuntState, huntScore, stepHunt } from '../src/engine/corridorHunt';
+import { planHunt } from './helpers/corridorHuntPlan';
+
 const app = createApp();
-
-const OPTIMAL_CORRIDOR_MOVES = [
-  'right',
-  'down',
-  'down',
-  'left',
-  'down',
-  'down',
-  'right',
-  'right',
-  'down',
-  'right',
-  'right',
-  'right',
-  'down',
-  'right',
-] as const;
-
+let finalizedScore = 0;
 const OPTIMAL_LAB_ROTATIONS = [
   { row: 2, col: 2 },
   { row: 0, col: 2 },
@@ -217,12 +203,15 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     expect(l2.status).toBe(200);
     expect(l2.body.data.levelResult.score).toBe(100);
 
+    const hunt = planHunt(createHuntMaze(session.challengeSeeds.sessionSeed));
+    const corridorScore = huntScore(hunt.state);
     const l3 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/3/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({ payload: { moves: [...OPTIMAL_CORRIDOR_MOVES], failedAttempts: 0 } });
+      .send({ payload: { runs: hunt.runs } });
     expect(l3.status).toBe(200);
-    expect(l3.body.data.levelResult.score).toBe(100);
+    expect(l3.body.data.levelResult.score).toBe(corridorScore);
+    expect(l3.body.data.unlockedLevels).toEqual([1, 2, 3, 4]);
 
     const l4 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/4/complete`)
@@ -230,7 +219,7 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
       .send({ payload: { rotations: OPTIMAL_LAB_ROTATIONS, failedAttempts: 0 } });
     expect(l4.status).toBe(200);
     expect(l4.body.data.levelResult.score).toBe(100);
-    expect(l4.body.data.totalScore).toBe(400);
+    expect(l4.body.data.totalScore).toBe(300 + corridorScore);
     expect(l4.body.data.mainGateUnlocked).toBe(true);
 
     // Concurrent finalize calls -> exactly one fresh finalization, one alreadyFinalized
@@ -249,9 +238,9 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     expect(f2.status).toBe(200);
     const alreadyFlags = [f1.body.data.alreadyFinalized, f2.body.data.alreadyFinalized].sort();
     expect(alreadyFlags).toEqual([false, true]);
-    expect(f1.body.data.result.totalScore).toBe(400);
-    expect(f1.body.data.result.achievementTitle).toBe('Midnight Legend');
-  });
+    finalizedScore = 300 + corridorScore;
+    expect(f1.body.data.result.totalScore).toBe(finalizedScore);
+  }, 30000);
 
   it('rejects invalid corridor/lab submissions and computes penalized scores accurately', async () => {
     const { sessionId, sessionToken, session } = await registerAndStartSession('PenaltyTester');
@@ -278,21 +267,29 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     expect(duplicate.body.data.completedLevels).toEqual([1, 2]);
     expect(duplicate.body.data.unlockedLevels).toEqual([1, 2, 3]);
 
-    // Invalid corridor (hits wall on first move 'up') -> 400
+    // An interaction transcript without the key cannot complete the Corridor.
     const badCorridor = await request(app)
       .post(`/api/sessions/${sessionId}/levels/3/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({ payload: { moves: ['up'] } });
+      .send({ payload: { runs: [[1, 1]], score: 100 } });
     expect(badCorridor.status).toBe(400);
     expect(badCorridor.body.error.code).toBe('INVALID_GAMEPLAY_SUBMISSION');
 
-    // Valid corridor with 1 failed attempt => 90
+    const maze = createHuntMaze(session.challengeSeeds.sessionSeed);
+    const opening = stepHunt(maze, createHuntState(maze), 'hint');
+    const hunt = planHunt(maze, opening);
+    const runs = hunt.commands.reduce(appendHuntRun, appendHuntRun([], 'hint'));
+    const corridorScore = huntScore(hunt.state);
     const l3 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/3/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({ payload: { moves: [...OPTIMAL_CORRIDOR_MOVES], failedAttempts: 1 } });
+      .send({ payload: { runs } });
     expect(l3.status).toBe(200);
-    expect(l3.body.data.levelResult.score).toBe(90);
+    expect(l3.body.data.levelResult.score).toBe(corridorScore);
+    expect(l3.body.data.levelResult.metadata.hints).toBe(1);
+    const duplicateCorridor = await request(app).post(`/api/sessions/${sessionId}/levels/3/complete`)
+      .set('Authorization', `Bearer ${sessionToken}`).send({ payload: { runs } });
+    expect(duplicateCorridor.body.data.levelResult).toEqual(l3.body.data.levelResult);
 
     // Invalid lab (no rotations, beam misses target) -> 400
     const badLab = await request(app)
@@ -323,8 +320,8 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
       });
     expect(l4.status).toBe(200);
     expect(l4.body.data.levelResult.score).toBe(90);
-    expect(l4.body.data.totalScore).toBe(360);
-  });
+    expect(l4.body.data.totalScore).toBe(270 + corridorScore);
+  }, 30000);
 
   it('supports game abandonment and excludes abandoned/unfinalized sessions from leaderboard', async () => {
     const { sessionId, sessionToken } = await registerAndStartSession('Quitter');
@@ -369,7 +366,7 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     }>;
     expect(entries.length).toBeGreaterThanOrEqual(1);
     expect(entries[0].rank).toBe(1);
-    expect(entries[0].totalScore).toBe(400);
+    expect(entries[0].totalScore).toBe(finalizedScore);
 
     // Ensure unique players in topEntries
     const playerIds = entries.map((e) => e.playerId);

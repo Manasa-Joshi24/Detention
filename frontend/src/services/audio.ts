@@ -1,3 +1,4 @@
+import { createCorridorAudio, type HuntCue } from './corridorAudio';
 import type { SoundPreferences } from '@/types';
 import { DEFAULT_SOUND_PREFERENCES } from './storage';
 import { synthesizeStoryScene, type StorySceneAudioController, type StorySceneMixOptions } from './storyAudio';
@@ -171,6 +172,8 @@ const SYNTH_CUE_STEPS: Record<AudioCue, readonly ToneStep[]> = {
 class AudioService {
   private preferences: SoundPreferences = { ...DEFAULT_SOUND_PREFERENCES };
   private musicActive = false;
+  private corridorAudio?: ReturnType<typeof createCorridorAudio>;
+  private corridorPaused = false;
   private mapAudio?: ReturnType<typeof createMapAudio>;
   private mapHandoff?: number;
   private mapRequested = false;
@@ -212,6 +215,7 @@ class AudioService {
     if (this.mapRequested && !this.mapAudio) this.ensureMapAudio();
     this.updateMapAudioMix();
     this.mixLibraryMusic();
+    this.corridorAudio?.mix(this.preferences, this.corridorPaused);
     if (!this.preferences.musicEnabled) {
       this.pauseMusic();
       this.stopClassroomAmbientNodes();
@@ -234,6 +238,31 @@ class AudioService {
 
   pauseMusic(): void {
     this.musicActive = false;
+  }
+
+  startCorridorAudio(): void {
+    this.stopMapAudio();
+    const context = this.getAudioContext();
+    if (context && !this.corridorAudio) this.corridorAudio = createCorridorAudio(context, this.preferences);
+  }
+
+  pauseCorridorAudio(paused: boolean): void {
+    this.corridorPaused = paused;
+    this.corridorAudio?.mix(this.preferences, paused);
+  }
+
+  playCorridorCue(cue: HuntCue, pan = 0): void {
+    this.corridorAudio?.cue(cue, pan);
+  }
+
+  updateCorridorDanger(danger: number): void {
+    this.corridorAudio?.danger(danger);
+  }
+
+  stopCorridorAudio(): void {
+    this.corridorAudio?.stop();
+    this.corridorAudio = undefined;
+    this.corridorPaused = false;
   }
 
   startLibraryAmbience(): void {

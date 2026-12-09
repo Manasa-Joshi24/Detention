@@ -218,9 +218,9 @@ function SchoolMapContent() {
     blocked.current = true;
     audioService.playSfx("click");
     audioService.playMapCue("portal");
-    if (target === 2) {
+    if (target === 2 || target === 3) {
       useGameStore.getState().setCurrentLevel(target);
-      router.push("/game/library");
+      router.push(`/game/${LEVEL_METADATA_BY_ID[target].slug}`);
       return;
     }
     const rect = stage.current?.querySelector(`[data-portal="${target}"] .${styles.portalArt}`)?.getBoundingClientRect();
