@@ -31,19 +31,25 @@ export function useStoryNarration({
   const timerRef = useRef<number | null>(null);
   const fadeFrameRef = useRef<number | null>(null);
   const sceneIndexRef = useRef(sceneIndex);
+  const visitIdRef = useRef(visitId);
   const soundEnabledRef = useRef(soundEnabled);
   const mutedRef = useRef(false);
   const statusRef = useRef<StoryNarrationStatus>("idle");
+  const [stateVisitKey, setStateVisitKey] = useState(`${sceneIndex}:${visitId}`);
   const [status, setStatusState] = useState<StoryNarrationStatus>("idle");
   const [muted, setMuted] = useState(false);
   const [textComplete, setTextComplete] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [playbackId, setPlaybackId] = useState(0);
+  const currentVisitKey = `${sceneIndex}:${visitId}`;
+  const visitIsCurrent = stateVisitKey === currentVisitKey;
 
-  sceneIndexRef.current = sceneIndex;
-  soundEnabledRef.current = soundEnabled;
-  mutedRef.current = muted;
+  useEffect(() => {
+    sceneIndexRef.current = sceneIndex;
+    visitIdRef.current = visitId;
+    soundEnabledRef.current = soundEnabled;
+    mutedRef.current = muted;
+  }, [sceneIndex, visitId, soundEnabled, muted]);
 
   const updateStatus = useCallback((next: StoryNarrationStatus) => {
     statusRef.current = next;
@@ -70,9 +76,9 @@ export function useStoryNarration({
     audio.pause();
     audio.volume = 1;
     audio.muted = mutedRef.current || !soundEnabledRef.current;
+    setStateVisitKey(`${sceneIndexRef.current}:${visitIdRef.current}`);
     setCurrentTime(0);
     setDuration(0);
-    setPlaybackId((current) => current + 1);
 
     if (audio.muted) {
       setTextComplete(true);
@@ -152,28 +158,20 @@ export function useStoryNarration({
     const audio = audioRef.current;
     if (!audio) return;
     audio.muted = muted || !soundEnabled;
-    if (audio.muted) setTextComplete(true);
   }, [muted, soundEnabled]);
-
-  useEffect(() => {
-    if (soundEnabled && !muted && sceneReady && !transitioning && statusRef.current === "muted") {
-      startCurrentTrack();
-    }
-  }, [soundEnabled, muted, sceneReady, transitioning, startCurrentTrack]);
 
   useEffect(() => {
     clearPendingWork();
     const generation = ++generationRef.current;
-    setCurrentTime(0);
-    setDuration(0);
-    setTextComplete(mutedRef.current || !soundEnabledRef.current);
 
     if (!sceneReady || transitioning) return clearPendingWork;
 
-    updateStatus("idle");
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       if (generation !== generationRef.current) return;
+      setStateVisitKey(`${sceneIndexRef.current}:${visitIdRef.current}`);
+      setCurrentTime(0);
+      setDuration(0);
       if (mutedRef.current || !soundEnabledRef.current) {
         setTextComplete(true);
         updateStatus("muted");
@@ -198,8 +196,10 @@ export function useStoryNarration({
       audio.load();
       audio.volume = 1;
       audio.muted = mutedRef.current || !soundEnabledRef.current;
+      setStateVisitKey(`${sceneIndexRef.current}:${visitIdRef.current}`);
       setCurrentTime(0);
       setDuration(0);
+      setTextComplete(true);
       updateStatus("idle");
     };
 
@@ -246,18 +246,19 @@ export function useStoryNarration({
 
   const progress = duration > 0 ? Math.max(0, Math.min(1, currentTime / duration)) : 0;
   const audioMuted = muted || !soundEnabled;
+  const visibleStatus = visitIsCurrent ? status : "idle";
+  const visibleProgress = visitIsCurrent ? progress : 0;
 
   return {
-    status,
+    status: visibleStatus,
     muted,
     audioMuted,
-    textComplete: textComplete || audioMuted,
-    currentTime,
-    duration,
-    progress,
-    isPlaying: status === "playing" || status === "fading",
-    needsPlayButton: status === "blocked" || status === "error",
-    playbackId,
+    textComplete: (visitIsCurrent && textComplete) || audioMuted,
+    currentTime: visitIsCurrent ? currentTime : 0,
+    duration: visitIsCurrent ? duration : 0,
+    progress: visibleProgress,
+    isPlaying: visibleStatus === "playing" || visibleStatus === "fading",
+    needsPlayButton: visibleStatus === "blocked" || visibleStatus === "error" || (visibleStatus === "muted" && !audioMuted),
     toggleMute,
     replay,
     playNarration,
