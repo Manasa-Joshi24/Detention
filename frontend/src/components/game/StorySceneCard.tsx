@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight, ChevronLeft, DoorOpen, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { motion } from "motion/react";
 import { HauntedButton } from "@/components/ui";
@@ -23,7 +23,6 @@ export interface StorySceneCardProps {
   narrationProgress: number;
   narrationPlaying: boolean;
   narrationComplete: boolean;
-  playbackId: number;
   needsPlayButton: boolean;
   onToggleNarrationMute: () => void;
   onReplayNarration: () => void;
@@ -35,35 +34,25 @@ export interface StorySceneCardProps {
 export function StorySceneCard({
   scene, first, last, simple, ready, previousReady, focused,
   narrationStatus, narrationMuted, narrationAudioMuted, narrationProgress, narrationPlaying,
-  narrationComplete, playbackId, needsPlayButton, onToggleNarrationMute, onReplayNarration,
+  narrationComplete, needsPlayButton, onToggleNarrationMute, onReplayNarration,
   onPlayNarration, onPrevious, onNext,
 }: StorySceneCardProps) {
-  const [visibleSentenceCount, setVisibleSentenceCount] = useState(1);
-  const previousPlaybackId = useRef(playbackId);
   const heading = useRef<HTMLHeadingElement>(null);
   const sentences = scene.description.split(/(?<=[.!?])\s+/).filter(Boolean);
   const sentenceStarts = STORY_SENTENCE_START_PROGRESS[scene.sceneNumber - 1] ?? [0];
+  const currentSentenceIndex = sentenceStarts.reduce<number>((active, start, index) => narrationProgress >= start ? index : active, 0);
   const activeSentenceIndex = narrationPlaying && !narrationComplete
-    ? sentenceStarts.reduce<number>((active, start, index) => narrationProgress >= start ? index : active, 0)
+    ? currentSentenceIndex
     : -1;
   const targetVisibleCount = narrationComplete
     ? sentences.length
-    : Math.max(1, activeSentenceIndex + 1);
-  const displayedSentenceCount = Math.max(visibleSentenceCount, targetVisibleCount);
+    : Math.max(1, currentSentenceIndex + 1);
+  const displayedSentenceCount = targetVisibleCount;
 
   useEffect(() => {
     if (!focused) return;
     heading.current?.focus({ preventScroll: true });
   }, [focused]);
-
-  useEffect(() => {
-    if (previousPlaybackId.current !== playbackId) {
-      previousPlaybackId.current = playbackId;
-      setVisibleSentenceCount(1);
-      return;
-    }
-    setVisibleSentenceCount((current) => Math.max(current, targetVisibleCount));
-  }, [playbackId, targetVisibleCount]);
 
   return (
     <motion.article

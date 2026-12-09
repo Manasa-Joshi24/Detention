@@ -161,7 +161,7 @@ export function CinematicIntroduction() {
               narrationStatus={narration.status} narrationMuted={narration.muted}
               narrationAudioMuted={narration.audioMuted} narrationProgress={narration.progress}
               narrationPlaying={narration.isPlaying && !narration.audioMuted}
-              narrationComplete={narration.textComplete} playbackId={narration.playbackId}
+              narrationComplete={narration.textComplete}
               needsPlayButton={narration.needsPlayButton}
               onToggleNarrationMute={narration.toggleMute} onReplayNarration={narration.replay}
               onPlayNarration={narration.playNarration}
