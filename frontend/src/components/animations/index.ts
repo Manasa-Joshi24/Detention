@@ -14,5 +14,15 @@ export {
   type PlayCinematicTransitionOptions,
 } from "./CinematicTransitionProvider";
 export { FadeIn, type FadeInProps } from "./FadeIn";
+export {
+  DoorTransition,
+  type DoorTransitionConfig,
+  type DoorTransitionProps,
+} from "./DoorTransition";
+export {
+  DoorTransitionProvider,
+  useDoorTransition,
+  type DoorTransitionContextValue,
+} from "./DoorTransitionProvider";
 export { AtmosphereFog, type AtmosphereFogProps } from "./AtmosphereFog";
 export { MidnightClock, type MidnightClockProps } from "./MidnightClock";
