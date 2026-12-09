@@ -52,25 +52,28 @@ import { ClassroomPuzzleOverlay } from "./ClassroomPuzzleOverlay";
 
 const asset = (name: string) => `/images/classroom/assets/${name}`;
 const classroomBackground = "/images/classroom-bg-v2.png";
+const CLASSROOM_ARTWORK = { width: 1672, height: 941 } as const;
 
 interface HotspotConfig {
   id: ClassroomHotspotId;
   label: string;
+  /** Bounds measured in the source artwork's 1672×941 coordinate space. */
   x: number;
   y: number;
-  w: number;
-  h: number;
-  labelPosition: "above" | "below" | "left" | "right";
+  width: number;
+  height: number;
+  /** Vertical label anchor within the object's hitbox, from top to bottom. */
+  labelY: number;
 }
 
 const OBJECTS: readonly HotspotConfig[] = [
-  { id: "notebook", label: "Student Notebook", x: 6.2, y: 74.5, w: 18.8, h: 12.5, labelPosition: "above" },
-  { id: "blackboard", label: "Blackboard", x: 36.8, y: 22.5, w: 33, h: 29, labelPosition: "above" },
-  { id: "register", label: "Attendance Register", x: 49.5, y: 53.5, w: 9.3, h: 6, labelPosition: "below" },
-  { id: "clock", label: "Frozen Clock", x: 68.5, y: 7, w: 9.2, h: 17, labelPosition: "below" },
-  { id: "bookshelf", label: "Bookshelf", x: 69.8, y: 24.5, w: 16, h: 42, labelPosition: "below" },
-  { id: "drawer", label: "Teacher’s Drawer", x: 59.5, y: 61, w: 16.5, h: 13, labelPosition: "below" },
-  { id: "door", label: "Exit Door", x: 85.5, y: 19.8, w: 13.2, h: 57, labelPosition: "below" },
+  { id: "notebook", label: "Student Notebook", x: 136, y: 698, width: 274, height: 112, labelY: .55 },
+  { id: "blackboard", label: "Blackboard", x: 615, y: 214, width: 538, height: 272, labelY: .81 },
+  { id: "register", label: "Attendance Register", x: 786, y: 526, width: 210, height: 43, labelY: 1.48 },
+  { id: "clock", label: "Frozen Clock", x: 1136, y: 55, width: 160, height: 165, labelY: 1.11 },
+  { id: "bookshelf", label: "Bookshelf", x: 1180, y: 250, width: 210, height: 310, labelY: .54 },
+  { id: "drawer", label: "Teacher's Drawer", x: 998, y: 583, width: 200, height: 187, labelY: .32 },
+  { id: "door", label: "Exit Door", x: 1425, y: 184, width: 232, height: 535, labelY: .64 },
 ];
 
 export function DynamicClassroomScene() {
@@ -224,15 +227,20 @@ export function DynamicClassroomScene() {
     }
   };
 
+  const leaving = useRef(false);
+  const unlocked = useGameStore(state => state.unlockedLevels);
+  useEffect(() => {
+    if (leaving.current && completedLevels.includes(1) && unlocked.includes(2)) {
+      playDoorTransition(1, 2, () => router.push("/game/library"));
+    }
+  }, [completedLevels, unlocked, playDoorTransition, router]);
+
   const complete = () => {
-    audioService.playSfx("victory");
+    if (leaving.current) return;
+    leaving.current = true;
     const result = escape();
+    if (!result.ok) leaving.current = false;
     setFeedback({ message: result.message, kind: result.feedbackKind });
-    
-    // Trigger cinematic door transition to Library
-    playDoorTransition(1, 2, () => {
-      router.push("/game/library");
-    });
   };
 
   const collectKeyWithAnimation = () => {
@@ -252,6 +260,7 @@ export function DynamicClassroomScene() {
 
   const closeup = classroom.activeHotspot;
   const onObjectClick = (id: ClassroomHotspotId) => {
+    if (id === "door" && classroom.keyCollected && !classroom.completed) { complete(); return; }
     if (id === "drawer" && classroom.drawerUnlocked) {
       inspectObject(id);
       if (!classroom.drawerOpened) {
@@ -277,7 +286,7 @@ export function DynamicClassroomScene() {
     rawParallaxY.set(0);
   };
 
-  if (classroom.completed && !escapedReview) {
+  if (classroom.completed && !escapedReview && (!leaving.current || syncStatus === "error")) {
     return (
       <StageContainer
         scrimVariant="solid"
@@ -302,6 +311,7 @@ export function DynamicClassroomScene() {
         mainClassName="px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl justify-center"
       >
         <LevelCompletion
+          completedLevel={1}
           roomTitle="CLASSROOM ESCAPED!"
           roomBadge="Room 1 of 4 Cleared"
           subtitle="The lock yields, the classroom door opens, and the Library is now within reach."
@@ -403,14 +413,14 @@ export function DynamicClassroomScene() {
           onPointerLeave={handleScenePointerLeave}
           className={styles.scene}
         >
-          {/* Decorative environment fills the viewport behind the contained artwork. */}
-          <div aria-hidden="true" className={styles.ambientBackdrop} />
           <div aria-hidden="true" className={styles.roomLighting} />
 
-          {/* Artwork and hit regions share the background image's 1672×941 coordinate plane. */}
+          {/* Artwork and hit regions share measured bounds in the source image's coordinate plane. */}
           <motion.div
             className={styles.sceneWorld}
-            style={disableMotion || closeup ? undefined : { x: parallaxX, y: parallaxY }}
+            style={{
+              ...(disableMotion || closeup ? {} : { x: parallaxX, y: parallaxY }),
+            }}
           >
             <Image
               src={classroomBackground}
@@ -449,17 +459,17 @@ export function DynamicClassroomScene() {
                   onClick={() => onObjectClick(item.id)}
                   className={styles.hotspot}
                   style={{
-                    left: `${item.x}%`,
-                    top: `${item.y}%`,
-                    width: `${item.w}%`,
-                    height: `${item.h}%`,
+                    left: `${(item.x / CLASSROOM_ARTWORK.width) * 100}%`,
+                    top: `${(item.y / CLASSROOM_ARTWORK.height) * 100}%`,
+                    width: `${(item.width / CLASSROOM_ARTWORK.width) * 100}%`,
+                    height: `${(item.height / CLASSROOM_ARTWORK.height) * 100}%`,
                   }}
                 >
                   <span aria-hidden="true" className={styles.hotspotAura} />
                   <span
                     aria-hidden="true"
                     className={styles.hotspotLabel}
-                    data-position={item.labelPosition}
+                    style={{ top: `${item.labelY * 100}%` }}
                   >
                     <Search size={14} strokeWidth={2.1} />
                     <span>{labelText}</span>

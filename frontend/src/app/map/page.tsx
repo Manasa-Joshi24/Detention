@@ -6,7 +6,7 @@ import Image from "next/image";
 import { DoorOpen, Home, KeyRound, LockKeyhole, MapPin, RotateCcw, TicketCheck, UnlockKeyhole } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { GameHud, RouteGuard, SchoolMapCanvas } from "@/components/game";
-import { PortalArtwork, ROOM_ICONS, STATUS_LABELS, type PortalId } from "@/components/game/RoomPortal";
+import { ROOM_ICONS, STATUS_LABELS, type PortalId } from "@/components/game/RoomPortal";
 import styles from "@/components/game/CinematicMap.module.css";
 import { HauntedButton, Toast } from "@/components/ui";
 import { LEVEL_METADATA_BY_ID, LEVEL_METADATA_LIST } from "@/data";
@@ -140,7 +140,7 @@ function SchoolMapContent() {
   const blocked = useRef(false);
   const restoreControls = useRef(false);
   const leavingTimers = useRef<number[]>([]);
-  const [entry, setEntry] = useState<{ target: PortalId; left: number; top: number; width: number; height: number; scale: number; dx: number; dy: number }>();
+  const [entry, setEntry] = useState<{ target: PortalId }>();
   const [notice, setNotice] = useState<string>();
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ id: PortalId; count: number }>();
@@ -218,23 +218,7 @@ function SchoolMapContent() {
     blocked.current = true;
     audioService.playSfx("click");
     audioService.playMapCue("portal");
-    if (target === 2 || target === 3) {
-      useGameStore.getState().setCurrentLevel(target);
-      router.push(`/game/${LEVEL_METADATA_BY_ID[target].slug}`);
-      return;
-    }
-    const rect = stage.current?.querySelector(`[data-portal="${target}"] .${styles.portalArt}`)?.getBoundingClientRect();
-    const width = rect?.width || 180;
-    const height = rect?.height || 110;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    // The action panel may be several screens below its room on a phone.
-    const visible = rect && rect.bottom > 0 && rect.top < vh;
-    const left = visible ? rect.left : (vw - width) / 2;
-    const top = visible ? rect.top : (vh - height) / 2;
-    setEntry({ target, left, top, width, height,
-      scale: Math.max(vw / width, vh / height) * 1.06,
-      dx: (vw - width) / 2 - left, dy: (vh - height) / 2 - top });
+    setEntry({ target });
 
     leavingTimers.current.push(window.setTimeout(() => {
       if (!accessible()) {
@@ -249,7 +233,7 @@ function SchoolMapContent() {
         state.setCurrentLevel(target);
         router.push(`/game/${LEVEL_METADATA_BY_ID[target].slug}`);
       }
-    }, reduced ? 140 : 980));
+    }, reduced ? 90 : 260));
     leavingTimers.current.push(window.setTimeout(() => {
       blocked.current = false;
       setEntry(undefined);
@@ -341,15 +325,9 @@ function SchoolMapContent() {
           </aside>
         </main>
       </div>
-      {entry && <motion.div className={styles.entry} aria-hidden="true" data-testid="map-portal-entry"
+      {entry && <motion.div className={styles.entry} style={{ background: "#100b1b" }} aria-hidden="true" data-testid="map-portal-entry"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? .08 : .18 }}>
-        {!reduced && <motion.div className={styles.entryArtwork}
-          style={{ left: entry.left, top: entry.top, width: entry.width, height: entry.height }}
-          initial={{ scale: 1, x: 0, y: 0, opacity: 1 }}
-          animate={{ scale: entry.scale, x: entry.dx, y: entry.dy, opacity: [1, 1, 0] }}
-          transition={{ duration: .98, ease: [.45, .03, .35, 1], opacity: { duration: .98, times: [0, .7, 1] } }}>
-          <PortalArtwork id={entry.target} />
-        </motion.div>}
+
       </motion.div>}
       <Toast open={Boolean(message)} variant="warning" message={message ?? ""} autoDismissMs={5500}
         onDismiss={() => { setNotice(undefined); setDismissed(lockedParam); }} />

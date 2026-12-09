@@ -15,7 +15,7 @@ import { useGameStore } from "@/stores";
 import { getCompletionPercentage } from "@/utils";
 import { corridorArt, corridorLayer, hintDirection, HuntBoard, HuntMiniMap } from "./HuntBoard";
 import { HuntControls, HuntHud } from "./HuntControls";
-import { HuntExit } from "./HuntExit";
+import { useDoorTransition } from "@/components/animations/DoorTransitionProvider";
 import styles from "./HuntScene.module.css";
 
 const WARNING = "It cannot see everything. But it hears everything. Stay in the shadows, find the key, and whatever you do... don't let it catch you.";
@@ -66,7 +66,7 @@ export function HuntScene() {
   const [paused, setPaused] = useState(false);
   const [mode, setMode] = useState<HuntMode>("walk");
   const [handoff, setHandoff] = useState(() => Boolean(state?.escaped && !completed));
-  const [finishCinematic, setFinishCinematic] = useState(false);
+  const { playDoorTransition } = useDoorTransition();
   const [message, setMessage] = useState("");
   const [hint, setHint] = useState<{ cell: number; phase: HuntState["phase"]; key: boolean; direction?: HuntDirection } | null>(null);
   const [keyFlash, setKeyFlash] = useState(false);
@@ -209,32 +209,21 @@ export function HuntScene() {
   }, [advance, clearInput, maze, paused, playing]);
 
   useEffect(() => {
-    if (!escaped || completed) return;
-    audioService.playCorridorCue("unlock");
-    const cues = reduced ? [] : [
-      window.setTimeout(() => audioService.playCorridorCue("growl", -.8), 1150),
-      window.setTimeout(() => audioService.playCorridorCue("slam"), 3060),
-    ];
-    const end = window.setTimeout(() => setFinishCinematic(true), reduced ? 80 : 3430);
-    return () => { window.clearTimeout(end); cues.forEach(window.clearTimeout); };
-  }, [completed, escaped, reduced]);
+    if (escaped && !completed && sync === "idle") void submit(3);
+  }, [completed, escaped, submit, sync]);
 
   useEffect(() => {
-    if (escaped && finishCinematic && !completed && sync === "idle") void submit(3);
-  }, [completed, escaped, finishCinematic, submit, sync]);
-
-  useEffect(() => {
-    if (!handoff || !completed || !unlocks.includes(4)) return;
-    const timer = window.setTimeout(() => router.replace("/game/laboratory"), 1000);
-    return () => window.clearTimeout(timer);
-  }, [completed, handoff, router, unlocks]);
+    if (handoff && completed && unlocks.includes(4)) {
+      playDoorTransition(3, 4, () => router.replace("/game/laboratory"));
+    }
+  }, [completed, handoff, playDoorTransition, router, unlocks]);
 
   const elapsed = formatElapsedTime(0, (state?.tick ?? 0) * HUNT_TICK_MS);
   if (completed && !handoff) return (
     <main className={styles.stage} data-reduced={reduced}>
       <Image className={styles.background} src={`${corridorArt}/corridor-background.png`} fill alt="" />
       <div className={styles.summary}>
-        <LevelCompletion roomTitle="Corridor Escaped!" roomBadge="Room 3 of 4 Cleared"
+        <LevelCompletion completedLevel={3} roomTitle="Corridor Escaped!" roomBadge="Room 3 of 4 Cleared"
           subtitle="You outlasted the hunter and unlocked the Laboratory."
           pointsEarned={recordedScore} primaryPenaltyLabel="Cursed tiles and captures"
           wrongAnswersCount={(state?.traps ?? 0) + (state?.captures ?? 0)}
@@ -299,9 +288,9 @@ export function HuntScene() {
           {keyFlash && <div className={styles.keyFlash} aria-hidden="true" onAnimationEnd={() => setKeyFlash(false)}><KeyRound size={70} /></div>}
         </>
       )}
-      {escaped && <HuntExit reduced={reduced} status={completed ? `Corridor escaped · ${recordedScore} / 100`
-        : sync === "error" ? <><p>{syncError}</p><button type="button" onClick={() => void submit(3)}>Retry confirmation</button></>
-        : finishCinematic ? "Confirming the Laboratory unlock…" : <span className="sr-only">Opening the Laboratory</span>} />}
+      {escaped && sync === "error" && <div className={styles.notice} role="alert">
+        <p>{syncError}</p><button type="button" onClick={() => void submit(3)}>Retry confirmation</button>
+      </div>}
     </main>
   );
 }
