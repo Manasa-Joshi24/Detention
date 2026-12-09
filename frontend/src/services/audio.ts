@@ -1,6 +1,6 @@
 import type { SoundPreferences } from '@/types';
 import { DEFAULT_SOUND_PREFERENCES } from './storage';
-import { synthesizeStoryScene } from './storyAudio';
+import { synthesizeStoryScene, type StorySceneAudioController, type StorySceneMixOptions } from './storyAudio';
 import { createMapAudio, readMapVolumes, type MapCue } from './mapAudio';
 
 export type CinematicDirection = 'forward' | 'reverse';
@@ -413,11 +413,16 @@ class AudioService {
     }
   }
 
-  playStoryScene(index: number, chronological: boolean): (() => void) | undefined {
-    if (!this.preferences.musicEnabled && !this.preferences.sfxEnabled) return;
+  playStoryScene(
+    index: number,
+    chronological: boolean,
+    options: StorySceneMixOptions = {},
+  ): StorySceneAudioController | undefined {
+    const includeEffects = options.includeEffects !== false;
+    if (!this.preferences.musicEnabled && (!includeEffects || !this.preferences.sfxEnabled)) return;
     const context = this.getAudioContext();
     if (!context) return;
-    return synthesizeStoryScene(context, index, chronological, this.preferences);
+    return synthesizeStoryScene(context, index, chronological, this.preferences, options);
   }
 
   playRegistrationAmbience(): (() => void) | undefined {

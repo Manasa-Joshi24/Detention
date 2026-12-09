@@ -1,17 +1,38 @@
 import { STORY_ROOM_REVEAL_TIMES } from '@/data/storyCinematics';
 import type { SoundPreferences } from '@/types';
 
+export interface StorySceneMixOptions {
+  includeEffects?: boolean;
+  includeAir?: boolean;
+  initialMusicLevel?: number;
+}
+
+export type StorySceneAudioController = (() => void) & {
+  setMusicLevel: (level: number, fadeSeconds?: number) => void;
+};
+
 export function synthesizeStoryScene(
   context: AudioContext,
   scene: number,
   chronological: boolean,
   { musicEnabled, sfxEnabled }: SoundPreferences,
-): () => void {
+  { includeEffects = true, includeAir = true, initialMusicLevel = 1 }: StorySceneMixOptions = {},
+): StorySceneAudioController {
   const start = context.currentTime + 0.025;
   const output = context.createGain();
+  output.gain.setValueAtTime(musicEnabled ? Math.max(0, Math.min(1, initialMusicLevel)) : 1, start);
   output.connect(context.destination);
   const sources: AudioScheduledSourceNode[] = [];
   let noise: AudioBuffer | undefined;
+
+  function holdOutputGain(at: number) {
+    const gain = output.gain as AudioParam & { cancelAndHoldAtTime?: (time: number) => AudioParam };
+    if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(at);
+    else {
+      gain.cancelScheduledValues(at);
+      gain.setValueAtTime(gain.value, at);
+    }
+  }
 
   function tone(
     at: number, frequency: number, duration: number, volume: number,
@@ -76,11 +97,11 @@ export function synthesizeStoryScene(
     });
     // The continuous air bed is part of the ambience layer (not one-shot SFX),
     // so the music toggle genuinely silences the room.
-    if (scene === 2) air(0, Infinity, 425, 0.15, 1.5, 1);
-    if (scene === 3) air(0, Infinity, 750, 0.068, 1.1, 3.5);
+    if (includeAir && scene === 2) air(0, Infinity, 425, 0.15, 1.5, 1);
+    if (includeAir && scene === 3) air(0, Infinity, 750, 0.068, 1.1, 3.5);
   }
 
-  if (sfxEnabled) {
+  if (includeEffects && sfxEnabled) {
     switch (scene) {
       case 0:
         if (chronological) bell(0.18, 563, 2.4, 0.045);
@@ -117,19 +138,36 @@ export function synthesizeStoryScene(
     }
   }
 
-  return () => {
+  let stopped = false;
+  const stop = (() => {
+    if (stopped) return;
+    stopped = true;
     const now = context.currentTime;
     if (context.state !== 'running') {
       output.disconnect();
-      sources.forEach(source => source.stop());
+      sources.forEach(source => {
+        try { source.stop(); } catch { /* Already stopped. */ }
+      });
       return;
     }
-    output.gain.setValueAtTime(1, now);
+    holdOutputGain(now);
     output.gain.linearRampToValueAtTime(0, now + 0.12);
-    sources.forEach(source => source.stop(now + 0.14));
+    sources.forEach(source => {
+      try { source.stop(now + 0.14); } catch { /* Already stopped. */ }
+    });
     const tail = context.createConstantSource();
     tail.onended = () => output.disconnect();
     tail.start(now);
     tail.stop(now + 0.15);
+  }) as StorySceneAudioController;
+
+  stop.setMusicLevel = (level, fadeSeconds = 0.4) => {
+    if (stopped || !musicEnabled) return;
+    const now = context.currentTime;
+    const target = Math.max(0, Math.min(1, level));
+    holdOutputGain(now);
+    output.gain.linearRampToValueAtTime(target, now + Math.max(0, fadeSeconds));
   };
+
+  return stop;
 }
