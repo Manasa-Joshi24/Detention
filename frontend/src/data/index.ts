@@ -33,6 +33,10 @@ export {
   MISSING_CLASSROOM_IMAGE_ASSETS,
 } from './classroomRiddles';
 export {
+  DOOR_TRANSITIONS,
+  getDoorTransitionConfig,
+} from './doorTransitions';
+export {
   CORRIDOR_EXTRA_MOVE_PENALTY,
   CORRIDOR_FAIL_PENALTY,
   CORRIDOR_MAX_SCORE,

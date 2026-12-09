@@ -34,6 +34,7 @@ import {
 import { StageContainer } from "@/components/layout";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
+import { useDoorTransition } from "@/components/animations";
 import type {
   ClassroomFeedbackKind,
   ClassroomHotspotId,
@@ -75,6 +76,7 @@ const OBJECTS: readonly HotspotConfig[] = [
 export function DynamicClassroomScene() {
   const router = useRouter();
   const osReducedMotion = useReducedMotion();
+  const { playDoorTransition } = useDoorTransition();
 
   const classroom = useGameStore((state) => state.classroom);
   const completedLevels = useGameStore((state) => state.completedLevels);
@@ -107,9 +109,6 @@ export function DynamicClassroomScene() {
   const [notebookOpened, setNotebookOpened] = useState(false);
   const [bookPulling, setBookPulling] = useState<number | null>(null);
   const [bookOpening, setBookOpening] = useState(false);
-  const [doorAnimating, setDoorAnimating] = useState(false);
-  const [doorOpening, setDoorOpening] = useState(false);
-  const [doorCameraThrough, setDoorCameraThrough] = useState(false);
   const [keyFlying, setKeyFlying] = useState(false);
   const [keyFlight, setKeyFlight] = useState({ x: 0, y: 0 });
   const [fragmentPromptDismissed, setFragmentPromptDismissed] = useState(false);
@@ -119,7 +118,6 @@ export function DynamicClassroomScene() {
   const keySpriteRef = useRef<HTMLDivElement | null>(null);
   const keyInventoryRef = useRef<HTMLDivElement | null>(null);
   const keyCollectionCompletedRef = useRef(false);
-  const doorCompletionStartedRef = useRef(false);
   const disableMotion = Boolean(osReducedMotion || userReducedMotion);
 
   const rawParallaxX = useMotionValue(0);
@@ -230,6 +228,11 @@ export function DynamicClassroomScene() {
     audioService.playSfx("victory");
     const result = escape();
     setFeedback({ message: result.message, kind: result.feedbackKind });
+    
+    // Trigger cinematic door transition to Library
+    playDoorTransition(1, 2, () => {
+      router.push("/game/library");
+    });
   };
 
   const collectKeyWithAnimation = () => {
@@ -1207,10 +1210,6 @@ export function DynamicClassroomScene() {
                 feedback={feedback}
                 onClose={() => {
                   clearAutoReturn();
-                  setDoorAnimating(false);
-                  setDoorOpening(false);
-                  setDoorCameraThrough(false);
-                  doorCompletionStartedRef.current = false;
                   setHotspot(null);
                   setFeedback(null);
                 }}
@@ -1218,25 +1217,9 @@ export function DynamicClassroomScene() {
                 <div className="flex w-full max-w-md flex-col items-center gap-3">
                   <motion.div
                     className="relative flex items-center justify-center"
-                    initial={false}
-                    animate={doorCameraThrough
-                      ? { scale: 1.62, y: 18, opacity: 0.45 }
-                      : { scale: 1, y: 0, opacity: 1 }}
-                    transition={{
-                      duration: disableMotion ? 0 : 0.72,
-                      ease: [0.2, 0.75, 0.2, 1],
-                    }}
-                    onAnimationComplete={() => {
-                      if (!doorCameraThrough || doorCompletionStartedRef.current) return;
-                      doorCompletionStartedRef.current = true;
-                      complete();
-                    }}
                     style={{
                       aspectRatio: "2 / 3",
                       height: "min(50dvh, 72vw, 410px)",
-                      transformPerspective: 1000,
-                      perspective: 1000,
-                      transformStyle: "preserve-3d",
                     }}
                   >
                     <Image
@@ -1247,31 +1230,6 @@ export function DynamicClassroomScene() {
                       className="pointer-events-none select-none object-contain"
                     />
                     <motion.div
-                      animate={{ opacity: doorOpening ? 1 : 0.03 }}
-                      transition={{ duration: disableMotion ? 0 : 0.65 }}
-                      className="absolute left-[22%] top-[12%] z-0 h-[75%] w-[56%] bg-[radial-gradient(ellipse_at_center,rgba(255,218,126,0.96),rgba(255,177,69,0.32)_45%,transparent_76%)] blur-lg"
-                    />
-                    <motion.div
-                      aria-hidden="true"
-                      animate={{ opacity: doorOpening ? (doorCameraThrough ? 0.72 : 0.42) : 0 }}
-                      transition={{ duration: disableMotion ? 0 : 0.5, ease: "easeOut" }}
-                      className="pointer-events-none absolute left-[24%] top-[14%] z-10 h-[70%] w-[52%] bg-[radial-gradient(ellipse_at_center,rgba(255,239,174,0.85),rgba(255,187,74,0.28)_42%,transparent_76%)] mix-blend-screen"
-                    />
-                    <motion.div
-                      initial={false}
-                      animate={
-                        doorOpening
-                          ? { x: "78%", rotateY: -58, opacity: 0.95 }
-                          : { x: "0%", rotateY: 0, opacity: 1 }
-                      }
-                      transition={{ duration: disableMotion ? 0 : 0.92, ease: [0.4, 0, 0.2, 1] }}
-                      onAnimationComplete={() => {
-                        if (doorOpening && !doorCameraThrough) setDoorCameraThrough(true);
-                      }}
-                      style={{
-                        transformOrigin: "left center",
-                        transformStyle: "preserve-3d",
-                      }}
                       className="absolute left-[21%] top-[11%] z-20 h-[77%] w-[57%]"
                     >
                       <Image
@@ -1284,18 +1242,19 @@ export function DynamicClassroomScene() {
                     </motion.div>
                     {classroom.keyCollected && (
                       <motion.div
-                        initial={{ opacity: 0, x: 38, y: -22, rotate: -22 }}
-                        animate={doorAnimating ? { opacity: 1, x: 0, y: 0, rotate: 76 } : { opacity: 0, x: 38, y: -22, rotate: -22 }}
-                        transition={{ duration: disableMotion ? 0 : 0.38, ease: [0.2, 0.75, 0.2, 1] }}
-                        onAnimationComplete={() => {
-                          if (!doorAnimating || doorOpening) return;
-                          audioService.playSfx("unlock");
-                          setDoorOpening(true);
-                        }}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: disableMotion ? 0 : 0.4 }}
                         className="absolute left-[24%] top-[52%] z-30 h-[23%] w-[18%]"
                         aria-hidden="true"
                       >
-                        <Image src={asset("classroom-key.png")} alt="" fill sizes="80px" className="pointer-events-none object-contain drop-shadow-[0_0_12px_rgba(255,204,102,0.9)]" />
+                        <Image 
+                          src={asset("classroom-key.png")} 
+                          alt="" 
+                          fill 
+                          sizes="80px" 
+                          className="pointer-events-none object-contain drop-shadow-[0_0_12px_rgba(255,204,102,0.9)]" 
+                        />
                       </motion.div>
                     )}
                   </motion.div>
@@ -1317,7 +1276,7 @@ export function DynamicClassroomScene() {
                     <button
                       type="button"
                       data-testid="hotspot-door"
-                      disabled={!classroom.keyCollected || doorAnimating}
+                      disabled={!classroom.keyCollected}
                       onClick={() => {
                         if (!classroom.keyCollected) {
                           setFeedback({
@@ -1327,23 +1286,13 @@ export function DynamicClassroomScene() {
                           });
                           return;
                         }
-                        if (!doorAnimating) {
-                          doorCompletionStartedRef.current = false;
-                          setDoorCameraThrough(false);
-                          setDoorAnimating(true);
-                          audioService.playSfx("key");
-                        }
+                        // Trigger cinematic door transition
+                        complete();
                       }}
                       className="min-h-11 rounded-full border border-amber-200 bg-violet-900 px-7 text-sm font-semibold text-amber-100 shadow-lg hover:bg-violet-800 disabled:opacity-45"
                     >
                       <DoorOpen className="mr-2 inline" size={17} />
-                      {doorCameraThrough
-                        ? "Escaping..."
-                        : doorOpening
-                          ? "Door Opening..."
-                          : doorAnimating
-                            ? "Unlocking..."
-                            : "Unlock & Exit"}
+                      Unlock & Exit
                     </button>
                   </div>
                 </div>
