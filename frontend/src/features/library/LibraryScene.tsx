@@ -442,6 +442,7 @@ export function LibraryScene() {
         mainClassName="px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl justify-center"
       >
         <LevelCompletion
+          completedLevel={2}
           roomTitle="LIBRARY ESCAPED!"
           roomBadge="Room 2 of 4 Cleared"
           subtitle="You remembered all three forgotten glyph sequences for the Library Ghost, claimed the Library Pass, and unlocked the Forbidden Corridor."

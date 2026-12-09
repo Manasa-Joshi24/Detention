@@ -220,6 +220,7 @@ export function ClassroomScene() {
         mainClassName="px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl justify-center"
       >
         <LevelCompletion
+          completedLevel={1}
           roomTitle="CLASSROOM ESCAPED!"
           roomBadge="Room 1 of 4 Cleared"
           subtitle="You solved all three classroom riddles, unlocked the teacher's drawer, claimed the Classroom Key, and slipped out into Oakridge High's dark hallway."
