@@ -21,6 +21,8 @@ import {
 } from './library';
 import { createLibraryTrials, libraryTrialScore, LIBRARY_TRIALS_VERSION, replayLibraryTrials, type TrialEvent } from './libraryTrials';
 
+import { CORRIDOR_HUNT_VERSION, createHuntMaze, huntPenalties, huntScore, HUNT_TICK_MS, replayHunt, type HuntRun } from './corridorHunt';
+
 export type LevelEvaluator = (
   payload: unknown,
   trustedSeed?: string,
@@ -49,11 +51,7 @@ const DYNAMIC_EVALUATORS: Record<LevelId, LevelEvaluator> = {
   ),
 };
 
-const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
-  '1.0.0-mvp': MVP_EVALUATORS,
-  '1.1.0-secret': SECRET_EVALUATORS,
-  '1.2.0-classroom': DYNAMIC_EVALUATORS,
-  [LIBRARY_TRIALS_VERSION]: {
+const LIBRARY_EVALUATORS: Record<LevelId, LevelEvaluator> = {
     ...DYNAMIC_EVALUATORS,
     2: (payload, trustedSeed) => {
       const { events } = payload as { events: TrialEvent[] };
@@ -67,6 +65,29 @@ const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
         attempts: result.wrong + 1,
         penalties: (result.wrong + result.hints.length) * 5,
         metadata: { puzzleVersion: LIBRARY_TRIALS_VERSION, incorrectAttempts: result.wrong, hintsUsed: result.hints.length },
+      } };
+    },
+};
+
+const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
+  '1.0.0-mvp': MVP_EVALUATORS,
+  '1.1.0-secret': SECRET_EVALUATORS,
+  '1.2.0-classroom': DYNAMIC_EVALUATORS,
+  [LIBRARY_TRIALS_VERSION]: LIBRARY_EVALUATORS,
+  [CORRIDOR_HUNT_VERSION]: {
+    ...LIBRARY_EVALUATORS,
+    3: (payload, trustedSeed) => {
+      const { runs } = payload as { runs: HuntRun[] };
+      const maze = trustedSeed ? createHuntMaze(trustedSeed) : null;
+      const state = maze && Array.isArray(runs) ? replayHunt(maze, runs) : null;
+      if (!state?.escaped || !state.key) return { ok: false, message: 'The recorded hunt must reach the Laboratory exit with the Security Key.' };
+      return { ok: true, result: {
+        score: huntScore(state), attempts: 1 + state.captures, penalties: huntPenalties(state),
+        metadata: {
+          puzzleVersion: CORRIDOR_HUNT_VERSION, maze: maze!.id,
+          ticks: state.tick, durationSeconds: Math.floor(state.tick * HUNT_TICK_MS / 1000),
+          traps: state.traps, captures: state.captures, hints: Number(state.hintedBefore) + Number(state.hintedAfter),
+        },
       } };
     },
   },
