@@ -1,8 +1,12 @@
 import { create } from 'zustand';
 import {
   applyTrialEvent, createLibraryTrials, initialLibraryTrialState,
-  LIBRARY_TRIALS_VERSION, replayLibraryTrials,
+  replayLibraryTrials, usesLibraryTrials,
 } from '@/engine/libraryTrials';
+import {
+  appendHuntRun, CORRIDOR_HUNT_VERSION, corridorMazeFor, createHuntState,
+  emptyCorridorHunt, HUNT_TICK_MS, stepHunt,
+} from '@/engine/corridorHunt';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   appendLibrarySymbolInput,
@@ -136,6 +140,7 @@ function createInitialSessionState(): Omit<GameState, 'soundPreferences'> {
     library: createInitialLibraryState(),
     libraryTrials: initialLibraryTrialState,
     corridor: createInitialCorridorState(),
+    corridorHunt: emptyCorridorHunt,
     laboratory: createInitialLaboratoryState(),
   };
 }
@@ -318,7 +323,7 @@ export const useGameStore = create<GameStore>()(
       enterClassroom: () => {
         const session = get();
         const current = session.classroom;
-        const seed = (session.gameVersion === GAME_VERSION || session.gameVersion === LIBRARY_TRIALS_VERSION)
+        const seed = (session.gameVersion === GAME_VERSION || usesLibraryTrials(session.gameVersion))
           ? session.challengeSeeds?.sessionSeed ?? session.sessionId ?? current.puzzleSeed
           : current.puzzleSeed;
         const baseClassroom = session.gameVersion === '1.1.0-secret'
@@ -472,7 +477,7 @@ export const useGameStore = create<GameStore>()(
 
       updateLibraryTrialDraft: (draft) => {
         const state = get();
-        if (state.gameVersion !== LIBRARY_TRIALS_VERSION || !state.unlockedLevels.includes(2)
+        if (!usesLibraryTrials(state.gameVersion) || !state.unlockedLevels.includes(2)
           || state.completedLevels.includes(2) || state.libraryTrials.escapedAt !== null) return;
         set({ libraryTrials: { ...state.libraryTrials, ...draft } });
       },
@@ -480,7 +485,7 @@ export const useGameStore = create<GameStore>()(
       recordLibraryTrial: (event) => {
         const state = get();
         const seed = state.challengeSeeds?.library;
-        if (!seed || state.gameVersion !== LIBRARY_TRIALS_VERSION
+        if (!seed || !usesLibraryTrials(state.gameVersion)
           || !state.unlockedLevels.includes(2) || state.completedLevels.includes(2)) return null;
         const trials = createLibraryTrials(seed);
         const current = state.libraryTrials;
@@ -652,6 +657,25 @@ export const useGameStore = create<GameStore>()(
         });
 
         return result;
+      },
+
+      beginCorridorHunt: () => {
+        const state = get();
+        const seed = state.challengeSeeds?.sessionSeed;
+        if (!seed || state.gameVersion !== CORRIDOR_HUNT_VERSION || !state.unlockedLevels.includes(3)
+          || state.corridorHunt.snapshot || state.completedLevels.includes(3)) return;
+        set({ corridorHunt: { snapshot: createHuntState(corridorMazeFor(seed)), runs: [] } });
+      },
+
+      advanceCorridorHunt: (command) => {
+        const state = get();
+        const seed = state.challengeSeeds?.sessionSeed;
+        const current = state.corridorHunt.snapshot;
+        if (!seed || !current || current.escaped || state.gameVersion !== CORRIDOR_HUNT_VERSION
+          || !state.unlockedLevels.includes(3) || state.completedLevels.includes(3)) return null;
+        const snapshot = stepHunt(corridorMazeFor(seed), current, command);
+        set({ corridorHunt: { snapshot, runs: appendHuntRun(state.corridorHunt.runs, command) } });
+        return snapshot;
       },
 
       enterCorridorAction: () => {
@@ -1035,7 +1059,7 @@ export const useGameStore = create<GameStore>()(
                 Math.floor((c.completedAt - c.startedAt) / 1000),
               );
             }
-          } else if (levelId === 2 && state.gameVersion === LIBRARY_TRIALS_VERSION) {
+          } else if (levelId === 2 && usesLibraryTrials(state.gameVersion)) {
             const trial = state.libraryTrials;
             payload = { events: trial.events };
             if (trial.startedAt !== null && trial.escapedAt !== null) {
@@ -1063,6 +1087,10 @@ export const useGameStore = create<GameStore>()(
                 Math.floor((l.completedAt - l.startedAt) / 1000),
               );
             }
+          } else if (levelId === 3 && state.gameVersion === CORRIDOR_HUNT_VERSION) {
+            const hunt = state.corridorHunt;
+            payload = { runs: hunt.runs };
+            durationSeconds = Math.floor((hunt.snapshot?.tick ?? 0) * HUNT_TICK_MS / 1000);
           } else if (levelId === 3) {
             const cor = state.corridor;
             payload = {
@@ -1333,6 +1361,7 @@ export const useGameStore = create<GameStore>()(
         library: state.library,
         libraryTrials: state.libraryTrials,
         corridor: state.corridor,
+        corridorHunt: state.corridorHunt,
         laboratory: state.laboratory,
         soundPreferences: state.soundPreferences,
       }),
@@ -1393,11 +1422,14 @@ export const useGameStore = create<GameStore>()(
           challengeSeeds: saved.challengeSeeds ?? null,
           gameVersion: saved.gameVersion ?? GAME_VERSION,
           libraryTrials: saved.libraryTrials ?? initialLibraryTrialState,
+          corridorHunt: saved.corridorHunt ?? emptyCorridorHunt,
           levelSyncStatus: {
             ...createInitialSyncStatus(),
             ...(saved.levelSyncStatus ?? {}),
-            ...(saved.gameVersion === LIBRARY_TRIALS_VERSION && saved.levelSyncStatus?.[2] !== 'synced'
+            ...(saved.gameVersion && usesLibraryTrials(saved.gameVersion) && saved.levelSyncStatus?.[2] !== 'synced'
               ? { 2: 'idle' as const } : {}),
+            ...(saved.gameVersion === CORRIDOR_HUNT_VERSION && saved.levelSyncStatus?.[3] !== 'synced'
+              ? { 3: 'idle' as const } : {}),
           },
           levelSyncErrors: createInitialSyncErrors(),
           finalizationSyncStatus:
