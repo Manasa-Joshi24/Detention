@@ -1,236 +1,145 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "motion/react";
+import { useGameStore } from "@/stores";
 import { audioService } from "@/services";
+import type { AudioCue } from "@/services/audio";
+import { LabBackdrop } from "@/features/laboratory/LabBackdrop";
+import { layer, type DoorTransitionConfig } from "@/data/doorTransitions";
+import styles from "./DoorTransition.module.css";
 
-export interface DoorTransitionConfig {
-  levelFrom: number;
-  levelTo: number;
-  roomViewSrc: string;
-  doorSrc: string;
-  doorFrameSrc?: string;
-  keySrc?: string;
-  keyRequired: boolean;
-  doorType: "hinged-left" | "hinged-right" | "double" | "sliding";
-  keyholePosition: { x: number; y: number }; // Percentage coordinates
-  hingePosition?: "left" | "right";
-  destinationSrc: string;
-  ambience: string;
-}
-
+export type { DoorTransitionConfig };
 export interface DoorTransitionProps {
   config: DoorTransitionConfig;
   onComplete: () => void;
+  arriving?: boolean;
 }
 
-type TransitionPhase =
-  | "room-out" // Fade HUD, zoom to door
-  | "door-closeup" // Full-screen door view
-  | "key-insertion" // Animate key (if required)
-  | "key-turn" // Rotate key in lock
-  | "door-opening" // Door opens revealing destination
-  | "room-in" // Camera moves through doorway
-  | "complete";
+const cache = new Map<string, Promise<void>>();
+export function preloadPassage(config: DoorTransitionConfig) {
+  const sources = [config.room, config.destination, layer(config,"frame"), ...config.leaves.map((_,i)=>layer(config,i))];
+  if (config.key) sources.push(layer(config,"key"));
+  return Promise.all(sources.filter(src => src !== "laboratory").map(src => {
+    let ready = cache.get(src);
+    if (!ready) {
+      const image = new Image();
+      image.src = src;
+      ready = image.decode().catch(() => { cache.delete(src); });
+      cache.set(src, ready);
+    }
+    return ready;
+  }));
+}
 
-export function DoorTransition({ config, onComplete }: DoorTransitionProps) {
-  const osReducedMotion = useReducedMotion();
-  const [phase, setPhase] = useState<TransitionPhase>("room-out");
-  const [keyPosition, setKeyPosition] = useState({ x: 50, y: 120 });
-  const [keyRotation, setKeyRotation] = useState(0);
-  const [keyOpacity, setKeyOpacity] = useState(0);
-  const [doorAngle, setDoorAngle] = useState(0);
-  const [cameraZ, setCameraZ] = useState(0);
-  const timeoutRef = useRef<number | null>(null);
+function progress(time: number, start: number, end: number) {
+  const x = Math.max(0, Math.min(1,(time-start)/(end-start)));
+  return x*x*(3-2*x);
+}
+function Environment({ src }: { src: string }) {
+  return src === "laboratory" ? <LabBackdrop securityUnlocked={false} />
+    : <div className={styles.image} style={{backgroundImage: `url("${src}")`}} />;
+}
 
-  const disableMotion = Boolean(osReducedMotion);
-
-  useEffect(() => {
-    const delay = (ms: number) =>
-      new Promise<void>((resolve) => {
-        timeoutRef.current = window.setTimeout(resolve, ms);
-      });
-
-    // Start transition sequence
-    const sequence = async () => {
-      // Phase 1: Room-out (1.2s)
-      audioService.playSfx("step");
-      await delay(disableMotion ? 100 : 1200);
-      
-      setPhase("door-closeup");
-      await delay(disableMotion ? 100 : 400);
-
-      if (config.keyRequired) {
-        // Phase 2: Key insertion (1.5s)
-        setPhase("key-insertion");
-        setKeyOpacity(1);
-        audioService.playSfx("key");
-        await delay(disableMotion ? 100 : 600);
-
-        // Animate key moving to keyhole
-        setKeyPosition({
-          x: config.keyholePosition.x,
-          y: config.keyholePosition.y,
-        });
-        await delay(disableMotion ? 100 : 800);
-
-        audioService.playSfx("key");
-        await delay(disableMotion ? 50 : 100);
-
-        // Phase 3: Key turn (0.8s)
-        setPhase("key-turn");
-        setKeyRotation(90);
-        audioService.playSfx("unlock");
-        await delay(disableMotion ? 100 : 800);
+export function DoorTransition({config:c, onComplete, arriving}: DoorTransitionProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const paused = useRef(false);
+  const [pauseLabel,setPauseLabel] = useState(false);
+  const [ready,setReady] = useState(false);
+  const stored = useGameStore(s=>s.soundPreferences.reducedMotion);
+  const osReduced = useReducedMotion();
+  const reduced = stored || osReduced;
+  const done = useRef(false);
+  const skip = useRef(false);
+  useEffect(()=>{
+    let live = true;
+    void preloadPassage(c).then(()=>{if(live) setReady(true);});
+    return ()=>{live=false;};
+  },[c]);
+  useEffect(()=>{
+    const el=root.current;
+    if (!el || !ready || done.current) return;
+    let raf=0, elapsed=0, previous=0, nextCue=0;
+    const approach = c.key ? 1 : .68;
+    const release = c.key ? 3.15 : 1.65;
+    const opened = release+1.3;
+    const end = opened+1.45;
+    const cues: [number,AudioCue][] = [[.22,"step"],[.65,"step"]];
+    if (c.key) cues.push([1.62,"key"],[2.32,"stamp"],[2.83,"rotate"]);
+    cues.push([release,c.release],[release+.32,c.movement],[opened+.1,"step"],[opened+.68,"step"]);
+    if(c.name==="corridor") cues.push([end-.16,"stamp"]);
+    const set = (k:string,v:number|string)=>el.style.setProperty("--"+k,String(v));
+    function draw(now:number) {
+      if (!paused.current && !document.hidden && previous) elapsed+=Math.min(80,now-previous)/1000;
+      previous=now;
+      const t=skip.current ? end : reduced ? elapsed*end/.45 : elapsed;
+      const entry=progress(t,0,1.35), cut=progress(t,.73,1.58);
+      const inspect=progress(t,approach,1.9)*(1-progress(t,release-.05,release+.62));
+      const walk=progress(t,opened-.25,end);
+      set("veil",reduced ? progress(t,0,end*.4) : progress(t,0,.36));
+      set("source-scale",reduced ? 1 : 1+entry*1.4);
+      set("close",cut);
+      set("camera",reduced ? 1 : .98+cut*.02+inspect*1.25+walk*3.7);
+      set("look-x",50+(c.lock[0]/16-50)*inspect+"%");
+      set("look-y",50+(c.lock[1]/9-50)*inspect+"%");
+      set("front",1-progress(t,opened+.42,end-.06));
+      set("beyond-scale",reduced ? 1 : 1.12-walk*.12);
+      const keyIn=progress(t,1.48,2.32), seat=progress(t,2.32,2.62), turn=progress(t,2.65,3.12);
+      set("key-opacity",progress(t,1.43,1.72)*(1-progress(t,release+.45,opened)));
+      set("offset-x",(-1+keyIn)*110+seat*24+"%");
+      set("offset-y",(1-keyIn)*78+"%");
+      set("wrist",(1-keyIn)*-23+"deg");
+      set("turn",turn*67+"deg");
+      set("bolt",progress(t,release-.08,release+.24));
+      const swing=progress(t,release+.12,opened+.45);
+      set("swing",reduced ? 0 : swing);
+      set("leak",progress(t,release-.2,release+.34)*(1-walk));
+      set("mist",swing*(1-walk));
+      set("threat",c.name==="corridor" ? progress(t,.55,1.4)*(1-progress(t,release,opened)) : 0);
+      while(nextCue<cues.length && cues[nextCue][0]<=t) {
+        const cue=cues[nextCue++][1];
+        if(!reduced && !skip.current) audioService.playSfx(cue);
       }
-
-      // Phase 4: Door opening (2s)
-      setPhase("door-opening");
-      audioService.playSfx("drawer"); // Creaking sound
-      
-      if (config.doorType === "hinged-left" || config.doorType === "hinged-right") {
-        const maxAngle = config.doorType === "hinged-left" ? -95 : 95;
-        setDoorAngle(maxAngle);
-      }
-      
-      await delay(disableMotion ? 100 : 2000);
-
-      // Phase 5: Room-in (1.5s)
-      setPhase("room-in");
-      audioService.playSfx("step");
-      setCameraZ(100);
-      await delay(disableMotion ? 100 : 1500);
-
-      setPhase("complete");
-      audioService.playSfx("victory");
-      onComplete();
-    };
-
-    sequence();
-
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, [config, disableMotion, onComplete]);
-
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-surface">
-      {/* Room-out phase */}
-      {phase === "room-out" && (
-        <motion.div
-          className="absolute inset-0"
-          initial={{ scale: 1 }}
-          animate={{ scale: 1.2 }}
-          transition={{ duration: disableMotion ? 0.1 : 1.2, ease: "easeInOut" }}
-        >
-          <img
-            src={config.roomViewSrc}
-            alt="Current room"
-            className="w-full h-full object-cover"
-          />
-        </motion.div>
-      )}
-
-      {/* Door closeup and key phases */}
-      {(phase === "door-closeup" ||
-        phase === "key-insertion" ||
-        phase === "key-turn" ||
-        phase === "door-opening") && (
-        <div className="absolute inset-0 flex items-center justify-center bg-surface">
-          {/* Destination environment behind door */}
-          {phase === "door-opening" && (
-            <motion.div
-              className="absolute inset-0"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: disableMotion ? 0.1 : 2, ease: "easeOut" }}
-            >
-              <img
-                src={config.destinationSrc}
-                alt="Destination room"
-                className="w-full h-full object-cover"
-              />
-            </motion.div>
-          )}
-
-          {/* Door frame (static) */}
-          {config.doorFrameSrc && (
-            <div className="absolute inset-0 pointer-events-none">
-              <img
-                src={config.doorFrameSrc}
-                alt=""
-                className="w-full h-full object-contain"
-              />
-            </div>
-          )}
-
-          {/* Door panel (animated) */}
-          <motion.div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{
-              transformStyle: "preserve-3d",
-              perspective: "1200px",
-            }}
-          >
-            <motion.img
-              src={config.doorSrc}
-              alt="Door"
-              className="max-w-full max-h-full object-contain"
-              style={{
-                transformOrigin:
-                  config.doorType === "hinged-left"
-                    ? "left center"
-                    : config.doorType === "hinged-right"
-                      ? "right center"
-                      : "center center",
-              }}
-              animate={{
-                rotateY: doorAngle,
-              }}
-              transition={{
-                duration: disableMotion ? 0.1 : 2,
-                ease: [0.42, 0, 0.58, 1],
-              }}
-            />
-          </motion.div>
-
-          {/* Key (if required) */}
-          {config.keyRequired && config.keySrc && (
-            <motion.img
-              src={config.keySrc}
-              alt="Key"
-              className="absolute w-16 h-16 object-contain pointer-events-none"
-              style={{
-                left: `${keyPosition.x}%`,
-                top: `${keyPosition.y}%`,
-                transform: `translate(-50%, -50%) rotate(${keyRotation}deg)`,
-                opacity: keyOpacity,
-                filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.5))",
-              }}
-              transition={{
-                duration: disableMotion ? 0.1 : 0.8,
-                ease: "easeInOut",
-              }}
-            />
-          )}
+      if(t>=end) {
+        done.current=true;
+        onComplete();
+      } else raf=requestAnimationFrame(draw);
+    }
+    raf=requestAnimationFrame(draw);
+    return ()=>cancelAnimationFrame(raf);
+  },[c,onComplete,ready,reduced]);
+  const css = {"--light":c.light,"--focus":c.focus.join("% ")+"%"} as CSSProperties;
+  return <div ref={root} role="dialog" aria-modal="true" aria-label="Moving through the doorway"
+    className={styles.stage} data-passage={c.name} data-arriving={arriving} style={css}>
+    <div className={styles.film} aria-hidden="true">
+      <div className={styles.source}><Environment src={c.room}/><i className={styles.highlight}/></div>
+      <div className={styles.shot}>
+        <div className={styles.beyond}><Environment src={c.destination}/></div>
+        <div className={styles.surround} style={{backgroundImage:`url("${layer(c,"frame")}")`}} />
+        <div className={styles.camera}>
+          <div className={styles.frame} style={{backgroundImage:`url("${layer(c,"frame")}")`}} />
+          {c.leaves.map(([x,y,w,h,move],i)=><div key={i} data-move={move} className={styles.leaf}
+            style={{left:x/16+"%",top:y/9+"%",width:w/16+"%",height:h/9+"%",backgroundImage:`url("${layer(c,i)}")`}}>
+            {i===0 && <div className={styles.mechanism} style={{left:(c.lock[0]-x)/w*100+"%",top:(c.lock[1]-y)/h*100+"%"}}>
+              <i className={styles.bolt}/>
+              {c.key && <div className={styles.keyAxis} style={{width:`${c.key.width/16}cqw`,rotate:c.key.angle+"deg"}}>
+                <div className={styles.occlusion}>
+                  <div className={styles.key} style={{backgroundImage:`url("${layer(c,"key")}")`,
+                    aspectRatio:c.name==="library"?"277/150":c.name==="corridor"?"167/98":"334/160",
+                    top:"50%",translate:`0 -${c.key.shaftY}%`,transformOrigin:`right ${c.key.shaftY}%`}}/>
+                </div>
+              </div>}
+            </div>}
+          </div>)}
+          <div className={styles.fog}/>
         </div>
-      )}
-
-      {/* Room-in phase */}
-      {phase === "room-in" && (
-        <motion.div
-          className="absolute inset-0"
-          initial={{ scale: 1.2, z: 0 }}
-          animate={{ scale: 1, z: cameraZ }}
-          transition={{ duration: disableMotion ? 0.1 : 1.5, ease: "easeOut" }}
-        >
-          <img
-            src={config.destinationSrc}
-            alt="Destination room"
-            className="w-full h-full object-cover"
-          />
-        </motion.div>
-      )}
+        <div className={styles.shadow}/><div className={styles.reflection}/>
+      </div>
     </div>
-  );
+    {!arriving && <div className={styles.controls}>
+      <button type="button" autoFocus onClick={()=>{paused.current=!paused.current;setPauseLabel(paused.current);}}>{pauseLabel?"Resume":"Pause"}</button>
+      <button type="button" onClick={()=>{skip.current=true;}}>Skip animation</button>
+    </div>}
+  </div>;
 }
+

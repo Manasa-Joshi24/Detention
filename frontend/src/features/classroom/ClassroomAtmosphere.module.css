@@ -1,7 +1,9 @@
 .stage {
   width: 100%;
+  max-width: 100vw;
   height: 100dvh;
   min-height: 100dvh;
+  min-width: 0;
   overflow: hidden;
   background: #080612;
 }
@@ -11,8 +13,9 @@
   width: 100%;
   max-width: none;
   min-height: 0;
+  min-width: 0;
   height: 100%;
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   overflow: hidden;
   padding: 0;
 }
@@ -23,26 +26,18 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  flex: 1 1 auto;
+  min-width: 0;
+  flex: 1 1 0%;
   overflow: hidden;
+  container-type: size;
   perspective: 1500px;
   background: #080612;
 }
 
-.ambientBackdrop,
 .roomLighting {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.ambientBackdrop {
-  z-index: 0;
-  inset: -4%;
-  background: url("/images/classroom-bg-v2.png") center / cover no-repeat;
-  filter: blur(18px) brightness(.36) saturate(.78);
-  opacity: .8;
-  transform: scale(1.04);
 }
 
 .roomLighting {
@@ -61,21 +56,32 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: min(100vw, 177.6833dvh);
-  height: min(100dvh, 56.2799vw);
-  max-width: 100vw;
-  max-height: 100dvh;
+  /* Cover the viewport until the crop reaches the clock or the door frame. */
+  --art-width: min(max(100cqw, calc(100cqh * 1672 / 941)), calc(100cqw * 1672 / 1664), calc(100cqh * 1672 / 861));
+  --edge-x: max(8px, calc((100cqw - var(--art-width)) / 2 + 8px));
+  --edge-y: max(5px, calc((100cqh - var(--art-width) * 941 / 1672) / 2 + 5px));
+  width: var(--art-width);
   aspect-ratio: 1672 / 941;
   transform-style: preserve-3d;
   will-change: transform;
 }
 
+/* Extend only the outermost image pixels beyond the safe crop and parallax travel. */
+.sceneWorld::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--edge-y)) calc(-1 * var(--edge-x));
+  border: solid transparent;
+  border-width: var(--edge-y) var(--edge-x);
+  border-image: url("/images/classroom-bg-v2.png") 1 / 1 / 0 stretch;
+  pointer-events: none;
+}
+
 .sceneArtwork {
   z-index: 0;
-  object-fit: contain;
+  object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 16px 42px rgba(0, 0, 0, .58));
 }
 
 .boardEquation {
@@ -167,6 +173,8 @@
 
 .hotspotLabel {
   position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 4;
   display: inline-flex;
   min-height: 26px;
@@ -183,29 +191,18 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
   box-shadow: 0 5px 15px rgba(0, 0, 0, .5), 0 0 12px rgba(152, 98, 199, .18), inset 0 0 10px rgba(194, 151, 97, .08);
   backdrop-filter: blur(5px);
-  pointer-events: none;
+  pointer-events: auto;
   transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease, background .24s ease;
 }
 
 .hotspotLabel svg { width: 12px; height: 12px; flex: none; color: #e6c47d; }
-.hotspotLabel[data-position="above"] { left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%); }
-.hotspotLabel[data-position="below"] { left: 50%; top: calc(100% + 9px); transform: translateX(-50%); }
-.hotspotLabel[data-position="left"] { top: 50%; right: calc(100% + 9px); transform: translateY(-50%); }
-.hotspotLabel[data-position="right"] { top: 50%; left: calc(100% + 9px); transform: translateY(-50%); }
 .hotspot[data-hovered="true"] .hotspotLabel,
 .hotspot:hover .hotspotLabel {
   border-color: rgba(250, 215, 148, .98);
   background: rgba(34, 20, 46, .96);
   box-shadow: 0 8px 21px rgba(0, 0, 0, .58), 0 0 18px rgba(176, 114, 233, .42);
 }
-.hotspot[data-hovered="true"] .hotspotLabel[data-position="above"],
-.hotspot:hover .hotspotLabel[data-position="above"] { transform: translate(-50%, -2px); }
-.hotspot[data-hovered="true"] .hotspotLabel[data-position="below"],
-.hotspot:hover .hotspotLabel[data-position="below"] { transform: translate(-50%, 2px); }
-.hotspot[data-hovered="true"] .hotspotLabel[data-position="left"],
-.hotspot:hover .hotspotLabel[data-position="left"] { transform: translate(-2px, -50%); }
-.hotspot[data-hovered="true"] .hotspotLabel[data-position="right"],
-.hotspot:hover .hotspotLabel[data-position="right"] { transform: translate(2px, -50%); }
+.hotspot:is(:hover, [data-hovered="true"]) .hotspotLabel { transform: translate(-50%, calc(-50% - 2px)); }
 
 .completionMarker {
   position: absolute;

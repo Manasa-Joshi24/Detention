@@ -48,7 +48,7 @@ export function ClassroomPuzzleOverlay({
         transition: { duration: 0.32, ease: [0.2, 0.75, 0.2, 1] },
       }}
       exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.2 } }}
-      className={`absolute inset-0 z-30 flex flex-col justify-between overflow-hidden p-3 sm:p-5 ${styles.inspectionOverlay}`}
+      className={`absolute inset-0 z-30 flex flex-col justify-between overflow-x-hidden overflow-y-auto p-3 sm:p-5 lg:overflow-hidden ${styles.inspectionOverlay}`}
     >
       {/* Top Bar */}
       <div className="flex shrink-0 items-center justify-between gap-3">
@@ -76,7 +76,7 @@ export function ClassroomPuzzleOverlay({
       </div>
 
       {/* Centered Responsive Puzzle Stage */}
-      <div className="flex min-h-0 flex-1 items-center justify-center py-2">
+      <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center py-2">
         {children}
       </div>
 
