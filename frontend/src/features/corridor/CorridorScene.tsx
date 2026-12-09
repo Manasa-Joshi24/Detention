@@ -343,6 +343,7 @@ export function CorridorScene() {
         mainClassName="px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl justify-center"
       >
         <LevelCompletion
+          completedLevel={3}
           roomTitle="CORRIDOR ESCAPED!"
           roomBadge="Room 3 of 4 Cleared"
           subtitle="You recovered the Laboratory Security Key and slipped past the sleeping hall guardian into the Science Wing."

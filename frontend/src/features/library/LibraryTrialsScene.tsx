@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { preload } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -13,7 +13,8 @@ import { createLibraryTrials, initialTrialProgress, libraryTrialScore, replayLib
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import { getCompletionPercentage } from "@/utils";
-import { doorFrames, forbiddenFolio, Librarian, LibraryAtmosphere, LibraryDoor, riddleFolio, TrialSprite } from "./LibraryTrialArtwork";
+import { useDoorTransition } from "@/components/animations/DoorTransitionProvider";
+import { forbiddenFolio, Librarian, LibraryAtmosphere, LibraryDoor, riddleFolio, TrialSprite } from "./LibraryTrialArtwork";
 import { ForbiddenManuscript, GhostRiddles, WhisperingBooks } from "./LibraryTrialPanels";
 import { LibraryHud } from "./LibraryHud";
 import styles from "./LibraryTrials.module.css";
@@ -62,13 +63,14 @@ export function LibraryTrialsScene() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [introAt] = useState(() => Date.now());
-  const [doorFrame, setDoorFrame] = useState<number | null>(null);
+  const { playDoorTransition } = useDoorTransition();
+  const submitted = useRef(false);
   const [handoff, setHandoff] = useState(() => state.escapedAt !== null && !completed);
   const [journal, setJournal] = useState(false);
   const [illumination, setIllumination] = useState<{ at: number; step: number } | null>(null);
   const foyer = state.startedAt === null && !completed;
-  const exiting = doorFrame !== null;
-  const inDoor = inspection === "door" || (state.escapedAt !== null && (!completed || handoff));
+  const exiting = handoff;
+  const inDoor = inspection === "door" || (handoff && sync === "error");
   const hideHud = exiting || (state.escapedAt !== null && inDoor);
   const step = illumination && illumination.at === state.revealAt ? illumination.step : -1;
 
@@ -108,12 +110,6 @@ export function LibraryTrialsScene() {
   }, [foyer]);
 
   useEffect(() => {
-    if (progress.stage === "arrangement" || progress.stage === "key" || progress.stage === "exit") {
-      doorFrames.forEach((src) => preload(src, { as: "image" }));
-    }
-  }, [progress.stage]);
-
-  useEffect(() => {
     if (!foyer) return;
     const whisper = window.setTimeout(() => audioService.playLibraryRustle("whisper"), 780);
     return () => window.clearTimeout(whisper);
@@ -145,34 +141,16 @@ export function LibraryTrialsScene() {
   }, [hideHud, inspection, open, state.revealAt]);
 
   useEffect(() => {
-    if (!exiting) return;
-    const timeline = [1080, 1420, 1710, 2000, 2320, 2700].map((delay, index) => window.setTimeout(() => {
-      setDoorFrame(index + 1);
-      if (index === 0) audioService.playSfx("libraryChains");
-      if (index === 2) audioService.playSfx("libraryDoor");
-    }, delay));
-    timeline.push(window.setTimeout(() => {
-      record({ type: "exit" });
-      audioService.playSfx("victory");
-    }, 3800));
-    return () => timeline.forEach(window.clearTimeout);
-  }, [exiting, record]);
-
-  useEffect(() => {
-    if (!handoff || !completed || !unlockedLevels.includes(3)) return;
-    const timer = window.setTimeout(() => router.replace("/game/corridor"), reduced ? 350 : 1050);
-    return () => window.clearTimeout(timer);
-  }, [completed, handoff, reduced, router, unlockedLevels]);
+    if (handoff && completed && unlockedLevels.includes(3)) {
+      playDoorTransition(2, 3, () => router.replace("/game/corridor"));
+    }
+  }, [completed, handoff, playDoorTransition, router, unlockedLevels]);
 
   function turnKey() {
-    setHandoff(true);
-    audioService.playSfx("key");
-    if (reduced) {
-      record({ type: "exit" });
-      audioService.playSfx("victory");
-    } else {
-      setDoorFrame(0);
-    }
+    if (submitted.current || progress.stage !== "exit") return;
+    submitted.current = true;
+    if (record({ type: "exit" })) setHandoff(true);
+    else submitted.current = false;
   }
 
   function submit(event: TrialEvent) {
@@ -209,7 +187,7 @@ export function LibraryTrialsScene() {
         <LibraryAtmosphere point="room" reduced={reduced} />
         {hud}
         <div className={styles.reviewCard}>
-          <LevelCompletion roomTitle="Library Escaped!" roomBadge="Room 2 of 4 Cleared"
+          <LevelCompletion completedLevel={2} roomTitle="Library Escaped!" roomBadge="Room 2 of 4 Cleared"
             subtitle="You broke the three seals, claimed the enchanted Library key, and opened the passage."
             pointsEarned={score} wrongAnswersCount={progress.wrong} wrongAnswerDeduction={progress.wrong * 5}
             hintsUsedCount={progress.hints.length} hintDeduction={progress.hints.length * 5}
@@ -230,7 +208,7 @@ export function LibraryTrialsScene() {
         <LibraryAtmosphere point={inspection} reduced={reduced} />
         {hud}
         {inDoor ? (
-          <LibraryDoor activeFrame={doorFrame ?? (state.escapedAt !== null ? 6 : 0)}
+          <LibraryDoor activeFrame={0}
             opening={hideHud} reduced={reduced}
             status={hideHud ? (
               <div className={styles.doorCaption} aria-live="polite">
@@ -291,7 +269,7 @@ export function LibraryTrialsScene() {
                     {!foyer && hotspots.map(({ id, stage, name, icon: Icon }) => {
                       const available = progress.stage === stage || (progress.stage === "key" && id === "altar");
                       return <button key={id} type="button" className={styles.hotspot} data-point={id}
-                        data-available={available} disabled={!available} onClick={() => open(id)}>
+                        data-available={available} disabled={!available} onClick={() => id === "door" ? turnKey() : open(id)}>
                         {available ? <Icon size={18} /> : <Lock size={16} />}
                         <span>{name}</span>
                       </button>;

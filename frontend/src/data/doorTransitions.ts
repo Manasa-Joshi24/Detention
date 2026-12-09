@@ -1,93 +1,46 @@
-import type { DoorTransitionConfig } from "@/components/animations/DoorTransition";
+import type { AudioCue } from "@/services/audio";
 
-/**
- * Level-specific door transition configurations.
- * Each defines artwork, positions, mechanics, and audio for one room-to-room transition.
- */
+const layers = "/images/transitions/layers";
+const school = "/images/intro-01.jpeg";
+const classroom = "/images/classroom-bg-v2.png";
+const library = "/images/library/assets/library-background.png";
+const corridor = "/images/corridor/assets/corridor-background.png";
+export const gateCourt = `${layers}/gate-court.webp`;
 
-export const DOOR_TRANSITION_CLASSROOM_TO_LIBRARY: DoorTransitionConfig = {
-  levelFrom: 1,
-  levelTo: 2,
-  roomViewSrc: "/images/transitions/assets/classroom/room-view.png",
-  doorSrc: "/images/transitions/assets/classroom/door.png",
-  keySrc: "/images/transitions/assets/classroom/key.png",
-  keyRequired: true,
-  doorType: "hinged-right",
-  keyholePosition: { x: 85, y: 52 }, // Measured on classroom door artwork
-  hingePosition: "left",
-  destinationSrc: "/images/transitions/assets/library/room-view.png",
-  ambience: "library",
-};
-
-export const DOOR_TRANSITION_LIBRARY_TO_CORRIDOR: DoorTransitionConfig = {
-  levelFrom: 2,
-  levelTo: 3,
-  roomViewSrc: "/images/transitions/assets/library/room-view.png",
-  doorSrc: "/images/transitions/assets/library/door-closed.png",
-  doorFrameSrc: "/images/transitions/assets/library/door-frames/frame-01.png",
-  keySrc: "/images/classroom/assets/classroom-key.png", // Reuse existing
-  keyRequired: true,
-  doorType: "double",
-  keyholePosition: { x: 50, y: 55 },
-  destinationSrc: "/images/transitions/assets/corridor/room-view.png",
-  ambience: "corridor",
-};
-
-export const DOOR_TRANSITION_CORRIDOR_TO_LABORATORY: DoorTransitionConfig = {
-  levelFrom: 3,
-  levelTo: 4,
-  roomViewSrc: "/images/transitions/assets/corridor/room-view.png",
-  doorSrc: "/images/transitions/assets/corridor/laboratory-door-closed.png",
-  keySrc: "/images/transitions/assets/corridor/security-key.png",
-  keyRequired: true,
-  doorType: "sliding",
-  keyholePosition: { x: 90, y: 50 },
-  destinationSrc: "/images/laboratory-bg.png", // Reuse existing
-  ambience: "laboratory",
-};
-
-export const DOOR_TRANSITION_LABORATORY_TO_GATE: DoorTransitionConfig = {
-  levelFrom: 4,
-  levelTo: 5,
-  roomViewSrc: "/images/laboratory-bg.png",
-  doorSrc: "/images/lab-exit-door.png", // Placeholder - use actual asset
-  keySrc: "", // No physical key - puzzle-based
-  keyRequired: false,
-  doorType: "sliding",
-  keyholePosition: { x: 50, y: 50 },
-  destinationSrc: "/images/school-exterior.png", // Reuse existing
-  ambience: "exterior",
-};
-
-export const DOOR_TRANSITION_GATE_TO_ESCAPE: DoorTransitionConfig = {
-  levelFrom: 5,
-  levelTo: 6,
-  roomViewSrc: "/images/school-exterior.png",
-  doorSrc: "/images/main-gate-closed.png", // Placeholder
-  doorFrameSrc: "/images/gate-frame.png", // Placeholder
-  keySrc: "",
-  keyRequired: false,
-  doorType: "double",
-  keyholePosition: { x: 50, y: 50 },
-  destinationSrc: "/images/transitions/assets/final-gate/exterior-reveal-reference.png",
-  ambience: "peaceful-exterior",
-};
-
+type Point = readonly [number, number];
+type Leaf = readonly [x: number, y: number, width: number, height: number, movement: "left" | "right" | "slide"];
+export interface DoorTransitionConfig {
+  name: string;
+  room: string;
+  focus: Point; // Source artwork percentages.
+  destination: string;
+  route: string;
+  lock: Point; // All close-up coordinates use the same 1600 x 900 master shot.
+  leaves: readonly Leaf[];
+  key?: { width: number; shaftY: number; angle: number };
+  light: string;
+  release: AudioCue;
+  movement: AudioCue;
+}
 export const DOOR_TRANSITIONS: Record<string, DoorTransitionConfig> = {
-  "1-2": DOOR_TRANSITION_CLASSROOM_TO_LIBRARY,
-  "2-3": DOOR_TRANSITION_LIBRARY_TO_CORRIDOR,
-  "3-4": DOOR_TRANSITION_CORRIDOR_TO_LABORATORY,
-  "4-5": DOOR_TRANSITION_LABORATORY_TO_GATE,
-  "5-6": DOOR_TRANSITION_GATE_TO_ESCAPE,
+  "1-2": { name: "classroom", room: classroom, focus: [92, 50], destination: library, route: "/game/library",
+    lock: [677,518], leaves: [[652,133,304,722,"right"]], key: { width: 102, shaftY: 50, angle: 13 },
+    light: "#f8ca79", release: "unlock", movement: "drawer" },
+  "2-3": { name: "library", room: library, focus: [69,41], destination: corridor, route: "/game/corridor",
+    lock: [807,498], leaves: [[545,91,265,692,"left"],[810,90,265,693,"right"]], key: { width: 112, shaftY: 54, angle: 9 },
+    light: "#c591ff", release: "libraryChains", movement: "libraryDoor" },
+  "3-4": { name: "corridor", room: corridor, focus: [48,48], destination: "laboratory", route: "/game/laboratory",
+    lock: [805,468], leaves: [[535,64,550,710,"slide"]], key: { width: 108, shaftY: 44, angle: 6 },
+    light: "#d4b5ff", release: "unlock", movement: "libraryPlacement" },
+  "4-5": { name: "lab", room: "laboratory", focus: [50,40], destination: gateCourt, route: "/escape",
+    lock: [794,468], leaves: [[515,64,550,710,"slide"]], light: "#93f4d0", release: "illuminate", movement: "libraryPlacement" },
+  "5-6": { name: "gate", room: gateCourt, focus: [50,50], destination: school, route: "/results",
+    lock: [800,587], leaves: [[553,209,247,605,"left"],[800,207,250,607,"right"]],
+    light: "#ffdc94", release: "unlock", movement: "libraryDoor" },
 };
-
-/**
- * Get door transition config for a level transition.
- */
-export function getDoorTransitionConfig(
-  fromLevel: number,
-  toLevel: number,
-): DoorTransitionConfig | null {
-  const key = `${fromLevel}-${toLevel}`;
-  return DOOR_TRANSITIONS[key] ?? null;
+export function getDoorTransitionConfig(from: number, to: number) {
+  return DOOR_TRANSITIONS[`${from}-${to}`] ?? null;
+}
+export function layer(config: DoorTransitionConfig, part: string | number) {
+  return `${layers}/${config.name}-${part}.webp`;
 }

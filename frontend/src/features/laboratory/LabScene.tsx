@@ -249,6 +249,7 @@ export function LabScene() {
         mainClassName="px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl justify-center"
       >
         <LevelCompletion
+          completedLevel={4}
           roomTitle="SCIENCE LAB ESCAPED!"
           roomBadge="Room 4 of 4 Cleared • Security Deactivated"
           subtitle="You aligned the laboratory mirrors, powered the target sensor, and deactivated Oakridge High's main gate lockdown."
