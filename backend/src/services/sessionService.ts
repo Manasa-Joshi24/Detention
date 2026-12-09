@@ -1,3 +1,4 @@
+import { CORRIDOR_HUNT_VERSION } from '../engine/corridorHunt';
 import crypto from 'node:crypto';
 import { env } from '../config';
 import { evaluateLevelSubmission } from '../engine';
@@ -214,6 +215,9 @@ export async function completeLevel(
 
     const now = Date.now();
     const score = clampScore(evaluation.result.score, 100);
+    const durationSeconds = levelId === 3 && session.gameVersion === CORRIDOR_HUNT_VERSION
+      ? Number(evaluation.result.metadata?.durationSeconds)
+      : input.durationSeconds;
 
     if (gameSessionRepository.recordLevelCompletionAtomic) {
       const atomicSession =
@@ -223,7 +227,7 @@ export async function completeLevel(
           score,
           attempts: evaluation.result.attempts,
           penalties: evaluation.result.penalties,
-          durationSeconds: input.durationSeconds,
+          durationSeconds,
           metadata: evaluation.result.metadata,
         });
 
@@ -234,7 +238,7 @@ export async function completeLevel(
         completedAt: now,
         attempts: evaluation.result.attempts,
         penalties: evaluation.result.penalties,
-        durationSeconds: input.durationSeconds,
+        durationSeconds,
         metadata: evaluation.result.metadata,
       };
 
@@ -259,7 +263,7 @@ export async function completeLevel(
       completedAt: now,
       attempts: evaluation.result.attempts,
       penalties: evaluation.result.penalties,
-      durationSeconds: input.durationSeconds,
+      durationSeconds,
       metadata: evaluation.result.metadata,
     };
 

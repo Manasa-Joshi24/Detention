@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { generateClassroomPuzzles } from "../../backend/src/engine/classroomPuzzles";
-import { createLibraryTrials } from "../src/engine/libraryTrials";
+import { createLibraryTrials, usesLibraryTrials } from "../src/engine/libraryTrials";
 
 const storageKey = "detention_midnight_escape_session_v1";
 const cap = (value: string) => value[0].toUpperCase() + value.slice(1);
@@ -19,7 +19,7 @@ async function unlockLibrary(page: Page, label: string) {
   const created = await page.request.post(isolatedApi + "/api/sessions", { data: { playerId: player.id } });
   expect(created.status()).toBe(201);
   const { data: { session, sessionToken } } = await created.json();
-  expect(session.gameVersion).toBe("1.3.0-library");
+  expect(usesLibraryTrials(session.gameVersion)).toBe(true);
   await page.route("**/auth/v1/signup*", route => route.fulfill({ json: {
     access_token: browserToken, token_type: "bearer", refresh_token: "library-browser-fixture",
     expires_in: 3600, expires_at: expires,

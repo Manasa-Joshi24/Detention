@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { AVATAR_IDS } from '../types/player';
-import { LIBRARY_TRIALS_VERSION } from '../engine/libraryTrials';
+import { CORRIDOR_HUNT_VERSION } from '../engine/corridorHunt';
 
-export const DEFAULT_GAME_VERSION = LIBRARY_TRIALS_VERSION;
+export const DEFAULT_GAME_VERSION = CORRIDOR_HUNT_VERSION;
 export const MVP_GAME_VERSION = '1.0.0-mvp';
 export const CLASSROOM_SECRET_GAME_VERSION = '1.1.0-secret';
 export const CLASSROOM_DYNAMIC_GAME_VERSION = '1.2.0-classroom';
