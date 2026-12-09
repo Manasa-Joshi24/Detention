@@ -273,7 +273,80 @@
   min-height: 44px;
 }
 .unrevealed { visibility: hidden; }
-.reveal { position: absolute; inset: 0; width: 100%; cursor: pointer; }
+.narratedSentence {
+  color: #fff4d7;
+  text-shadow: 0 0 11px #f6d59a69;
+  transition: color .35s ease, text-shadow .35s ease;
+}
+
+.audioControls { margin-top: 6px; }
+.audioControlRow { display: flex; min-height: 30px; align-items: center; gap: 7px; }
+.narratorLabel {
+  color: #e8c77f;
+  font-size: .57rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  white-space: nowrap;
+}
+.waveform { display: flex; height: 20px; min-width: 28px; align-items: center; justify-content: center; gap: 2px; }
+.waveform i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: #d8b0ee;
+  box-shadow: 0 0 5px #ad6ad7a3;
+}
+.waveform[data-playing="true"] i { animation: narratorWave .52s ease-in-out infinite alternate; }
+.waveform[data-playing="true"] i:nth-child(2) { animation-delay: -.21s; }
+.waveform[data-playing="true"] i:nth-child(3) { animation-delay: -.38s; }
+.waveform[data-playing="true"] i:nth-child(4) { animation-delay: -.13s; }
+.waveform[data-playing="true"] i:nth-child(5) { animation-delay: -.3s; }
+@keyframes narratorWave {
+  from { height: 3px; opacity: .58; }
+  to { height: 15px; opacity: 1; }
+}
+.audioButton {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #caa36565;
+  border-radius: 7px;
+  background: #1b1426bd;
+  color: #f4dfb4;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.audioButton:hover { border-color: #f5d998; background: #392849; color: #fff3d2; }
+.audioButton:focus-visible, .playNarration:focus-visible { outline: 2px solid #f6d59a; outline-offset: 2px; }
+.playNarration {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #e0ba7b9c;
+  border-radius: 7px;
+  background: #2c1d36;
+  padding: 0 8px;
+  color: #ffe5b1;
+  font-size: .66rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.playNarration:hover { background: #46304f; }
+.audioProgress { height: 2px; margin-top: 2px; overflow: hidden; border-radius: 99px; background: #a9846240; }
+.audioProgress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #a855f7, #f4ce86);
+  box-shadow: 0 0 7px #e8bf7580;
+  transition: transform .12s linear;
+}
 
 .actions { display: flex; align-items: center; gap: 8px; padding-top: 10px; }
 .control.control {
@@ -325,6 +398,7 @@
 }
 
 .stage[data-simple="true"] :is(.lighting, .parchmentLight, .control) { animation: none; }
+.stage[data-simple="true"] .waveform[data-playing="true"] i { animation: none; }
 .stage[data-simple="true"] .panel { backdrop-filter: none; }
 .stage[data-reduced="true"] .control,
 .stage[data-reduced="true"] .control * { animation: none !important; transition: none !important; transform: none !important; }
@@ -371,6 +445,8 @@
   .skipShort { display: inline; }
   .skipLong { display: none; }
   .panel { padding-inline: 14px; }
+  .audioControlRow { gap: 5px; }
+  .narratorLabel { letter-spacing: .12em; }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
