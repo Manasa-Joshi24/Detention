@@ -339,10 +339,15 @@ export const useGameStore = create<GameStore>()(
         set((state) => {
           const shouldCloseBook = state.classroom.selectedBook !== null &&
             (hotspot === null || hotspot === 'bookshelf');
-          const classroom = shouldCloseBook
+          const baseClassroom = shouldCloseBook
             ? selectClassroomBook(state.classroom, 0, Date.now()).state
-            : { ...state.classroom, activeHotspot: hotspot };
-          return { classroom };
+            : state.classroom;
+          return {
+            classroom: {
+              ...baseClassroom,
+              activeHotspot: hotspot,
+            },
+          };
         });
       },
 
