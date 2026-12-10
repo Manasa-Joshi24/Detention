@@ -31,4 +31,8 @@
 .stage[data-passage=gate] .beyond { filter:sepia(.29) brightness(1.26); }
 .controls { position:absolute; bottom:max(12px,env(safe-area-inset-bottom)); right:14px; display:flex; gap:8px; }
 .controls button { min-height:44px; padding:0 14px; border:1px solid #c4a77a8a; border-radius:7px; background:#130d1ed9; color:#f3e7ce; font-size:.78rem; }
+.zoomPassage { background:#080611; }
+.zoomSource,.zoomArtwork { position:absolute; inset:0; background-position:center; background-repeat:no-repeat; background-size:cover; }
+.zoomSource { transform:translate3d(var(--zoom-x,0%),var(--zoom-y,0%),0); will-change:transform; }
+.zoomArtwork { transform-origin:var(--focus,50% 50%); transform:scale(var(--source-scale,1)); will-change:transform; }
 @media(prefers-reduced-motion:reduce){.stage{transition-duration:.12s}}

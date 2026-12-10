@@ -8,6 +8,7 @@ import {
   Clock,
   Home,
   RotateCcw,
+  Sparkles,
   Trophy,
   UserPlus,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import {
 } from "@/components/game";
 import { StageContainer } from "@/components/layout";
 import { Badge, Button, Card, ProgressIndicator } from "@/components/ui";
+import { LAB_EXPERIMENT_VERSION } from "@/engine/laboratoryExperiment";
 import { useHydrated, useReturnToHome } from "@/hooks";
 import { apiClient, audioService, leaderboardService } from "@/services";
 import { useGameStore } from "@/stores";
@@ -306,10 +308,12 @@ function ResultsContent() {
                   <span className="font-mono text-mono-md text-gold tabular-nums">
                     {finalResult.levelScores[4]} / 100
                   </span>
-                  <span className="font-body text-body-sm text-on-surface-variant">
-                    Rotations: {laboratory.winningRotations ?? laboratory.rotationsUsed}{" "}
-                    • Fails: {laboratory.failedAttempts}
-                  </span>
+                  {finalResult.gameVersion !== LAB_EXPERIMENT_VERSION && (
+                    <span className="font-body text-body-sm text-on-surface-variant">
+                      Rotations: {laboratory.winningRotations ?? laboratory.rotationsUsed}{" "}
+                      • Fails: {laboratory.failedAttempts}
+                    </span>
+                  )}
                 </div>
               </div>
             </section>
@@ -361,6 +365,20 @@ function ResultsContent() {
                 <UserPlus size={15} aria-hidden="true" />
                 <span>Switch / Register New Student Profile</span>
               </button>
+
+              <Button
+                type="button"
+                variant="gold"
+                size="md"
+                className="self-center"
+                onClick={() => {
+                  audioService.playSfx("click");
+                  router.push("/dream");
+                }}
+                leftIcon={<Sparkles size={17} aria-hidden="true" />}
+              >
+                Enter the Dream
+              </Button>
             </footer>
           </Card>
         </FadeIn>

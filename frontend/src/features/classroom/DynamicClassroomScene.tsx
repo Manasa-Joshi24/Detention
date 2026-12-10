@@ -117,6 +117,7 @@ export function DynamicClassroomScene() {
 
   const autoReturnTimerRef = useRef<number | null>(null);
   const bookPullTimerRef = useRef<number | null>(null);
+  const doorExitTimerRef = useRef<number | null>(null);
   const keySpriteRef = useRef<HTMLDivElement | null>(null);
   const keyInventoryRef = useRef<HTMLDivElement | null>(null);
   const keyCollectionCompletedRef = useRef(false);
@@ -153,6 +154,7 @@ export function DynamicClassroomScene() {
   useEffect(() => {
     return () => {
       if (bookPullTimerRef.current !== null) window.clearTimeout(bookPullTimerRef.current);
+      if (doorExitTimerRef.current !== null) window.clearTimeout(doorExitTimerRef.current);
     };
   }, []);
 
@@ -256,7 +258,16 @@ export function DynamicClassroomScene() {
       setEscapedReview(false);
       return;
     }
-    if (id === "door" && classroom.keyCollected && !classroom.completed) { complete(); return; }
+    if (id === "door" && classroom.keyCollected && !classroom.completed) {
+      // Mount the door inspection first; the exit animation lives inside that view.
+      inspectObject(id);
+      if (doorExitTimerRef.current !== null) window.clearTimeout(doorExitTimerRef.current);
+      doorExitTimerRef.current = window.setTimeout(() => {
+        doorExitTimerRef.current = null;
+        complete();
+      }, disableMotion ? 0 : 420);
+      return;
+    }
     if (id === "drawer" && classroom.drawerUnlocked) {
       inspectObject(id);
       if (!classroom.drawerOpened) {
@@ -1220,6 +1231,12 @@ export function DynamicClassroomScene() {
                 solved={classroom.doorUnlocked}
                 feedback={feedback}
                 onClose={() => {
+                  if (exitDoorOpening) return;
+                  if (doorExitTimerRef.current !== null) {
+                    window.clearTimeout(doorExitTimerRef.current);
+                    doorExitTimerRef.current = null;
+                    leaving.current = false;
+                  }
                   clearAutoReturn();
                   setHotspot(null);
                   setFeedback(null);

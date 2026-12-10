@@ -35,14 +35,12 @@ export function LabPassageOverlay({ kind, reduced, onFinish }: {
   const finish = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     finish.current?.focus({ preventScroll: true });
-    if (kind === "main-gate") audioService.setLaboratorySoundscape("dawn");
-    audioService.playSfx("labShutdown");
-    const opening = window.setTimeout(() => audioService.playSfx("labDoor"), reduced ? 120 : 875);
+    audioService.playSfx("unlock");
+    const opening = window.setTimeout(() => audioService.playSfx("libraryDoor"), reduced ? 120 : 875);
     const timer = window.setTimeout(onFinish, duration);
     return () => {
       window.clearTimeout(opening);
       window.clearTimeout(timer);
-      if (kind === "main-gate") audioService.setLaboratorySoundscape(null);
     };
   }, [duration, kind, onFinish, reduced]);
 

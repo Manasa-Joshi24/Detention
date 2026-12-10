@@ -233,6 +233,11 @@ for (const mobile of [false, true]) {
     expect(recorded.levelResult.score).toBe(90);
     expect(recorded.unlockedLevels).toEqual([1, 2, 3]);
     expect(recorded.inventory).toContain("library_pass");
+    await expect(page.getByRole("heading", { name: "Library Escaped!" })).toBeVisible();
+    await expect(page.getByTestId("completion-points-earned")).toHaveText("90");
+    await expect(page.getByRole("button", { name: "Continue Adventure" })).toBeEnabled();
+    await screenshot("escape-results");
+    await page.getByRole("button", { name: "Continue Adventure" }).click();
     await expect(page).toHaveURL(/\/game\/corridor$/);
     const audio = await page.evaluate(() => (window as unknown as {
       libraryAudio: { tones: number; rustles: number; running: boolean };
@@ -240,11 +245,6 @@ for (const mobile of [false, true]) {
     expect(audio.running).toBe(true);
     expect(audio.tones).toBeGreaterThan(10);
     expect(audio.rustles).toBeGreaterThan(0);
-    await page.goto("/game/library");
-    await expect(page.getByRole("heading", { name: "Library Escaped!" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Continue Adventure" })).toBeEnabled();
-    await screenshot("escape-results");
-
     const duplicate = await page.request.post(`${url}/levels/2/complete`, {
       headers, data: { payload: response.request().postDataJSON().payload },
     });
