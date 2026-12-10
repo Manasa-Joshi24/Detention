@@ -1,4 +1,4 @@
-import { getSupabaseAdminClient, getSupabasePublicClient } from '../config';
+import { getSupabaseAdminClient } from '../config';
 import type {
   AvatarId,
   ChallengeSeeds,
@@ -6,11 +6,11 @@ import type {
   GameStatus,
   InventoryItemId,
   LeaderboardEntry,
+  LeaderboardSnapshot,
   LevelId,
   LevelResultRecord,
   LevelScores,
   PlayerRecord,
-  RankedLeaderboardEntry,
   StoredGameSessionRecord,
 } from '../types';
 import { internalError } from '../utils';
@@ -23,6 +23,7 @@ import type {
   PlayerRepository,
 } from './interfaces';
 import { AvatarNotSupportedError } from './errors';
+import { rankCompletedEscapes, type LeaderboardIdentity } from './leaderboardRanking';
 
 interface DbPlayerRow {
   id: string;
@@ -72,18 +73,6 @@ interface DbLevelResultRow {
   duration_seconds: number | null;
   metadata: Record<string, unknown> | null;
   completed_at: string | null;
-}
-
-interface DbPublicLeaderboardRow {
-  rank: number;
-  player_name: string;
-  avatar_id: AvatarId;
-  level_scores: Record<string, number>;
-  total_score: number;
-  duration_seconds: number;
-  completed_at: string;
-  achievement_title: string;
-  game_version: string;
 }
 
 function mapPlayerRow(row: DbPlayerRow): PlayerRecord {
@@ -537,73 +526,44 @@ export class SupabaseLeaderboardRepository implements LeaderboardRepository {
     return entry;
   }
 
-  async getTopEntries(limit = 50): Promise<RankedLeaderboardEntry[]> {
-    const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
-    const supabase = getSupabasePublicClient();
-    const { data, error } = await supabase.rpc('get_public_leaderboard', {
-      p_limit: safeLimit,
-    });
-
-    if (error) {
-      throw internalError('Failed to load public leaderboard from Supabase', 'DATABASE_ERROR');
-    }
-
-    const rows = (Array.isArray(data) ? data : []) as DbPublicLeaderboardRow[];
-    return rows.map((row) => ({
-      rank: Number(row.rank),
-      sessionId: '',
-      playerId: '',
-      playerName: row.player_name,
-      avatarId: row.avatar_id,
-      levelScores: mapLevelScores(row.level_scores),
-      totalScore: row.total_score,
-      durationSeconds: row.duration_seconds,
-      completedAt: Date.parse(row.completed_at),
-      achievementTitle: row.achievement_title,
-      gameVersion: row.game_version,
-    }));
-  }
-
-  async getPlayerBest(playerId: string): Promise<RankedLeaderboardEntry | null> {
+  async getPage(limit: number, offset: number, identity?: LeaderboardIdentity): Promise<LeaderboardSnapshot> {
     const supabase = getSupabaseAdminClient();
-    const { data, error } = await supabase
-      .from('game_sessions')
-      .select('*')
-      .eq('player_id', playerId)
-      .eq('status', 'completed')
-      .order('total_score', { ascending: false })
-      .order('duration_seconds', { ascending: true })
-      .order('completed_at', { ascending: true })
-      .order('id', { ascending: true })
-      .limit(1)
-      .maybeSingle<DbGameSessionRow>();
+    const entries: LeaderboardEntry[] = [];
+    const batchSize = 500;
+    let after: string | undefined;
 
-    if (error) {
-      throw internalError('Failed to query player best score', 'DATABASE_ERROR');
+    // Rank the canonical finalized sessions. The deployed public RPC groups by
+    // player ID alone and cannot distinguish historical nickname changes.
+    for (;;) {
+      const query = supabase.from('game_sessions')
+        .select('id,player_id,player_name,avatar_id,level_scores,total_score,duration_seconds,completed_at,achievement_title,game_version')
+        .eq('status', 'completed')
+        .not('completed_at', 'is', null)
+        .not('duration_seconds', 'is', null)
+        .not('final_result', 'is', null)
+        .order('id')
+        .limit(batchSize);
+      const { data, error } = await (after ? query.gt('id', after) : query);
+      if (error) throw internalError('Failed to load completed escapes from Supabase', 'DATABASE_ERROR');
+
+      for (const row of data) {
+        entries.push({
+          sessionId: row.id,
+          playerId: row.player_id,
+          playerName: row.player_name,
+          avatarId: row.avatar_id,
+          levelScores: mapLevelScores(row.level_scores),
+          totalScore: row.total_score,
+          durationSeconds: row.duration_seconds,
+          completedAt: Date.parse(row.completed_at),
+          achievementTitle: row.achievement_title ?? 'Lucky Survivor',
+          gameVersion: row.game_version,
+        });
+      }
+      if (data.length < batchSize) break;
+      after = data.at(-1)?.id;
     }
-    if (!data || !data.completed_at || data.duration_seconds === null) {
-      return null;
-    }
 
-    return {
-      rank: 0,
-      sessionId: data.id,
-      playerId: data.player_id,
-      playerName: data.player_name,
-      avatarId: data.avatar_id,
-      levelScores: mapLevelScores(data.level_scores),
-      totalScore: data.total_score,
-      durationSeconds: data.duration_seconds,
-      completedAt: Date.parse(data.completed_at),
-      achievementTitle: data.achievement_title ?? 'Lucky Survivor',
-      gameVersion: data.game_version,
-    };
-  }
-
-  async getPlayerRank(
-    _playerId: string,
-    _sessionId?: string,
-  ): Promise<number | null> {
-    return null;
+    return rankCompletedEscapes(entries, limit, offset, identity);
   }
 }
