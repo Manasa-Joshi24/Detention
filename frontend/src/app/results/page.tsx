@@ -8,6 +8,7 @@ import {
   Clock,
   Home,
   RotateCcw,
+  Sparkles,
   Trophy,
   UserPlus,
 } from "lucide-react";
@@ -364,6 +365,20 @@ function ResultsContent() {
                 <UserPlus size={15} aria-hidden="true" />
                 <span>Switch / Register New Student Profile</span>
               </button>
+
+              <Button
+                type="button"
+                variant="gold"
+                size="md"
+                className="self-center"
+                onClick={() => {
+                  audioService.playSfx("click");
+                  router.push("/dream");
+                }}
+                leftIcon={<Sparkles size={17} aria-hidden="true" />}
+              >
+                Enter the Dream
+              </Button>
             </footer>
           </Card>
         </FadeIn>

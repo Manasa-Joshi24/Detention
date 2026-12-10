@@ -18,8 +18,10 @@ export interface DoorTransitionProps {
 
 const cache = new Map<string, Promise<void>>();
 export function preloadPassage(config: DoorTransitionConfig) {
-  const sources = [config.room, config.destination, layer(config,"frame"), ...config.leaves.map((_,i)=>layer(config,i))];
-  if (config.key) sources.push(layer(config,"key"));
+  const sources = config.zoomOnly
+    ? [config.room, config.destination]
+    : [config.room, config.destination, layer(config,"frame"), ...config.leaves.map((_,i)=>layer(config,i))];
+  if (config.key && !config.zoomOnly) sources.push(layer(config,"key"));
   return Promise.all(sources.filter(src => src !== "laboratory").map(src => {
     let ready = cache.get(src);
     if (!ready) {
@@ -60,18 +62,34 @@ export function DoorTransition({config:c, onComplete, arriving}: DoorTransitionP
     const el=root.current;
     if (!el || !ready || done.current) return;
     let raf=0, elapsed=0, previous=0, nextCue=0;
-    const approach = c.key ? 1 : .68;
-    const release = c.key ? 3.15 : 1.65;
-    const opened = release+1.3;
-    const end = opened+1.45;
-    const cues: [number,AudioCue][] = [[.22,"step"],[.65,"step"]];
-    if (c.key) cues.push([1.62,"key"],[2.32,"stamp"],[2.83,"rotate"]);
-    cues.push([release,c.release],[release+.32,c.movement],[opened+.1,"step"],[opened+.68,"step"]);
-    if(c.name==="corridor") cues.push([end-.16,"stamp"]);
     const set = (k:string,v:number|string)=>el.style.setProperty("--"+k,String(v));
     function draw(now:number) {
       if (!paused.current && !document.hidden && previous) elapsed+=Math.min(80,now-previous)/1000;
       previous=now;
+      if (c.zoomOnly) {
+        const end = 2;
+        const t = skip.current ? end : reduced ? elapsed*end/.45 : elapsed;
+        const zoom = reduced ? 0 : progress(t,0,1.24);
+        set("source-scale",reduced ? 1 : 1+zoom*1.4);
+        const desiredPan = (50-c.focus[0])*zoom;
+        const minPan = -1.4*(100-c.focus[0])*zoom;
+        const maxPan = 1.4*c.focus[0]*zoom;
+        set("zoom-x",Math.min(maxPan,Math.max(minPan,desiredPan))+"%");
+        set("zoom-y",(50-c.focus[1])*zoom+"%");
+        if (t>=end) {
+          done.current=true;
+          onComplete();
+        } else raf=requestAnimationFrame(draw);
+        return;
+      }
+      const approach = c.key ? 1 : .68;
+      const release = c.key ? 3.15 : 1.65;
+      const opened = release+1.3;
+      const end = opened+1.45;
+      const cues: [number,AudioCue][] = [[.22,"step"],[.65,"step"]];
+      if (c.key) cues.push([1.62,"key"],[2.32,"stamp"],[2.83,"rotate"]);
+      cues.push([release,c.release],[release+.32,c.movement],[opened+.1,"step"],[opened+.68,"step"]);
+      if(c.name==="corridor") cues.push([end-.16,"stamp"]);
       const t=skip.current ? end : reduced ? elapsed*end/.45 : elapsed;
       const entry=progress(t,0,1.35), cut=progress(t,.73,1.58);
       const inspect=progress(t,approach,1.9)*(1-progress(t,release-.05,release+.62));
@@ -108,7 +126,17 @@ export function DoorTransition({config:c, onComplete, arriving}: DoorTransitionP
     raf=requestAnimationFrame(draw);
     return ()=>cancelAnimationFrame(raf);
   },[c,onComplete,ready,reduced]);
-  const css = {"--light":c.light,"--focus":c.focus.join("% ")+"%"} as CSSProperties;
+  const css = {"--light":c.light,"--focus":c.focus.join("% ")+"%","--focus-x":c.focus[0]+"%","--focus-y":c.focus[1]+"%"} as CSSProperties;
+  if (c.zoomOnly) return <div ref={root} role="dialog" aria-modal="true" aria-label={`Moving toward ${c.destinationLabel ?? "the next room"}`}
+    className={`${styles.stage} ${styles.zoomPassage}`} data-passage={c.name} data-arriving={arriving} style={css}>
+    <div className={styles.zoomSource}>
+      <div className={styles.zoomArtwork} style={{backgroundImage:`url("${c.room}")`}} />
+    </div>
+    {!arriving && <div className={styles.controls}>
+      <button type="button" autoFocus onClick={()=>{paused.current=!paused.current;setPauseLabel(paused.current);}}>{pauseLabel?"Resume":"Pause"}</button>
+      <button type="button" onClick={()=>{skip.current=true;}}>Skip animation</button>
+    </div>}
+  </div>;
   return <div ref={root} role="dialog" aria-modal="true" aria-label="Moving through the doorway"
     className={styles.stage} data-passage={c.name} data-arriving={arriving} style={css}>
     <div className={styles.film} aria-hidden="true">
