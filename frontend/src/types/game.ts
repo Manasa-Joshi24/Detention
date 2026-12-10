@@ -1,6 +1,7 @@
 import type { CorridorHuntSave, HuntCommand, HuntState } from '@/engine/corridorHunt';
 import type { LibraryTrialState, LibraryTrialDraft } from '@/engine/libraryTrials';
 import type { TrialEvent, TrialProgress } from '@/engine/libraryTrials';
+import type { ExperimentAction, LabExperimentSave } from '@/engine/laboratoryExperiment';
 import type {
   ClassroomActionResult,
   ClassroomHintId,
@@ -140,6 +141,7 @@ export interface GameState {
   corridor: CorridorState;
   corridorHunt: CorridorHuntSave;
   laboratory: LaboratoryState;
+  labExperiment: LabExperimentSave | null;
   soundPreferences: SoundPreferences;
 }
 
@@ -200,6 +202,8 @@ export interface GameActions {
   pauseCorridorChallengeAction: () => void;
   resumeCorridorChallengeAction: () => void;
   enterLaboratoryAction: () => void;
+  enterLabExperiment: () => void;
+  dispatchLabExperiment: (action: ExperimentAction) => boolean;
   beginLaboratoryChallengeAction: () => void;
   rotateLabMirrorAction: (row: number, col: number) => LabActionResult;
   retryLaboratoryAttemptAction: (options?: {

@@ -7,15 +7,11 @@ import { createLibraryTrials, type TrialEvent } from '../src/engine/libraryTrial
 
 import { appendHuntRun, createHuntMaze, createHuntState, huntScore, stepHunt } from '../src/engine/corridorHunt';
 import { planHunt } from './helpers/corridorHuntPlan';
+import { LAB_EXPERIMENT_VERSION } from '../src/engine/laboratoryExperiment';
+import { winningLabEvents } from './helpers/laboratorySolutions';
 
 const app = createApp();
 let finalizedScore = 0;
-const OPTIMAL_LAB_ROTATIONS = [
-  { row: 2, col: 2 },
-  { row: 0, col: 2 },
-  { row: 0, col: 4 },
-];
-
 function buildLibraryPayload(seed: string, withPenalties = false) {
   const trials = createLibraryTrials(seed);
   const events: TrialEvent[] = [{ type: 'observe' }];
@@ -105,6 +101,7 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
   it('creates a session with server seeds, unlocks only level 1, and protects session endpoints with token auth', async () => {
     const { sessionId, sessionToken, session } = await registerAndStartSession('Leo');
 
+    expect(session.gameVersion).toBe(LAB_EXPERIMENT_VERSION);
     expect(session.unlockedLevels).toEqual([1]);
     expect(session.completedLevels).toEqual([]);
     expect(session.status).toBe('in_progress');
@@ -216,7 +213,7 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
     const l4 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/4/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({ payload: { rotations: OPTIMAL_LAB_ROTATIONS, failedAttempts: 0 } });
+      .send({ payload: { events: winningLabEvents(session.challengeSeeds.sessionSeed) } });
     expect(l4.status).toBe(200);
     expect(l4.body.data.levelResult.score).toBe(100);
     expect(l4.body.data.totalScore).toBe(300 + corridorScore);
@@ -291,33 +288,18 @@ describe('Phase 3.2 — Game Session, Score Validation & Leaderboard APIs', () =
       .set('Authorization', `Bearer ${sessionToken}`).send({ payload: { runs } });
     expect(duplicateCorridor.body.data.levelResult).toEqual(l3.body.data.levelResult);
 
-    // Invalid lab (no rotations, beam misses target) -> 400
+    const labEvents = winningLabEvents(session.challengeSeeds.sessionSeed);
     const badLab = await request(app)
       .post(`/api/sessions/${sessionId}/levels/4/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({
-        payload: {
-          mirrorStates: { '2,2': '\\', '0,2': '\\', '0,4': '/' },
-        },
-      });
+      .send({ payload: { events: labEvents.slice(0, 2) } });
     expect(badLab.status).toBe(400);
     expect(badLab.body.error.code).toBe('INVALID_GAMEPLAY_SUBMISSION');
 
-    // Valid lab with 5 rotations (2 excess -> -10) => 90
     const l4 = await request(app)
       .post(`/api/sessions/${sessionId}/levels/4/complete`)
       .set('Authorization', `Bearer ${sessionToken}`)
-      .send({
-        payload: {
-          rotations: [
-            { row: 2, col: 2 },
-            { row: 2, col: 2 },
-            { row: 2, col: 2 },
-            { row: 0, col: 2 },
-            { row: 0, col: 4 },
-          ],
-        },
-      });
+      .send({ payload: { events: [{ type: 'hint' }, ...labEvents.slice(0, 1), { type: 'hint' }, ...labEvents.slice(1)] } });
     expect(l4.status).toBe(200);
     expect(l4.body.data.levelResult.score).toBe(90);
     expect(l4.body.data.totalScore).toBe(270 + corridorScore);

@@ -172,7 +172,7 @@ for (const mobile of [false, true]) {
     await page.waitForTimeout(3300);
     await photo("opening-gate");
     await expect(page).toHaveURL(/\/results$/);
-    await expect(page.getByRole("heading", { name: "YOU ESCAPED THE MIDNIGHT!" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "YOU ESCAPED!" })).toBeVisible();
     await expect(page.getByTestId("results-total-score")).toContainText(String(previousScore + 80));
     await expect(page.getByTestId("results-local-rank")).toContainText(/#?\d/);
     await noOverflow();
@@ -187,7 +187,7 @@ for (const mobile of [false, true]) {
     const { data } = await leaders.json();
     expect(data.currentPlayerEntry.totalScore).toBe(previousScore + 80);
     await expect(page.getByRole("button", { name: "Play Again" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Return to Main Menu" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Return to Home" })).toBeVisible();
     await press(page.getByRole("button", { name: "View Leaderboard" }));
     await expect(page.getByRole("heading", { name: "THE MIDNIGHT HALL OF FAME" })).toBeVisible();
     await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
@@ -195,3 +195,17 @@ for (const mobile of [false, true]) {
     await context.close();
   });
 }
+
+test("keeps the original Laboratory accessible on a saved pre-experiment session", async ({ page }) => {
+  await page.addInitScript(key => {
+    localStorage.setItem(key, JSON.stringify({ version: 1, state: {
+      sessionId: "legacy-laboratory-save", sessionSource: "legacy_local",
+      playerName: "Returning Owl", gameVersion: "1.4.0-corridor",
+      gameStatus: "in_progress", introCompleted: true, currentLevel: 4,
+      completedLevels: [1, 2, 3], unlockedLevels: [1, 2, 3, 4],
+    } }));
+  }, storageKey);
+  await page.goto(new URL("/game/laboratory", web).href);
+  await expect(page.getByRole("heading", { name: "Laser Security System" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Electrical Control/ })).toHaveCount(0);
+});
