@@ -301,6 +301,11 @@ for (const mobile of [false, true]) {
     expect(recorded.levelResult.score).toBe(huntScore(plan.state));
     expect(recorded.inventory).toContain("security_key");
     expect(recorded.unlockedLevels).toEqual([1, 2, 3, 4]);
+    await expect(page.getByRole("heading", { name: "Corridor Escaped!" })).toBeVisible();
+    await expect(page.getByTestId("completion-points-earned")).toHaveText(String(huntScore(plan.state)));
+    await expect(page.getByRole("button", { name: "Continue Adventure" })).toBeEnabled();
+    await page.screenshot({ timeout: 30_000, path: testInfo.outputPath("corridor-results.png"), animations: "allow" });
+    await page.getByRole("button", { name: "Continue Adventure" }).click();
     await expect(page).toHaveURL(/\/game\/laboratory$/);
     const replay = await page.request.post(`${url}/levels/3/complete`, { headers, data: {
       payload: response.request().postDataJSON().payload,

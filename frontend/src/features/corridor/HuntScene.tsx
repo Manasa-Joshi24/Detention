@@ -8,14 +8,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUp, Footprints, KeyRound, Shield } from "lucide-react";
 import { LevelCompletion } from "@/components/game";
 import { formatElapsedTime } from "@/engine";
-import { corridorMazeFor, directions, huntCol, huntDistance, huntPath, HUNT_TICK_MS,
+import { corridorMazeFor, directions, huntCol, huntDistance, huntPath, huntScore, HUNT_TICK_MS,
   type HuntCommand, type HuntDirection, type HuntMode, type HuntState } from "@/engine/corridorHunt";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import { getCompletionPercentage } from "@/utils";
 import { corridorArt, corridorLayer, hintDirection, HuntBoard, HuntMiniMap } from "./HuntBoard";
 import { HuntControls, HuntHud } from "./HuntControls";
-import { useDoorTransition } from "@/components/animations/DoorTransitionProvider";
+import { HuntExit } from "./HuntExit";
 import styles from "./HuntScene.module.css";
 
 const WARNING = "It cannot see everything. But it hears everything. Stay in the shadows, find the key, and whatever you do... don't let it catch you.";
@@ -55,7 +55,6 @@ export function HuntScene() {
   const settingsReduced = useGameStore(s => s.soundPreferences.reducedMotion);
   const reduced = Boolean(useReducedMotion() || settingsReduced);
   const completeLevels = useGameStore(s => s.completedLevels);
-  const unlocks = useGameStore(s => s.unlockedLevels);
   const recordedScore = useGameStore(s => s.levelScores[3]);
   const totalScore = useGameStore(s => s.totalScore);
   const sync = useGameStore(s => s.levelSyncStatus[3]);
@@ -66,7 +65,7 @@ export function HuntScene() {
   const [paused, setPaused] = useState(false);
   const [mode, setMode] = useState<HuntMode>("walk");
   const [handoff, setHandoff] = useState(() => Boolean(state?.escaped && !completed));
-  const { playDoorTransition } = useDoorTransition();
+  const handoffStartedAt = useRef<number | null>(null);
   const [message, setMessage] = useState("");
   const [hint, setHint] = useState<{ cell: number; phase: HuntState["phase"]; key: boolean; direction?: HuntDirection } | null>(null);
   const [keyFlash, setKeyFlash] = useState(false);
@@ -123,6 +122,12 @@ export function HuntScene() {
     audioService.startCorridorAudio();
     return () => audioService.stopCorridorAudio();
   }, [completed, handoff]);
+
+  useEffect(() => {
+    if (state?.escaped && handoffStartedAt.current === null) {
+      handoffStartedAt.current = Date.now();
+    }
+  }, [state?.escaped]);
 
   useEffect(() => {
     function visibility() {
@@ -202,6 +207,7 @@ export function HuntScene() {
       }
       if (current.escaped) {
         clearInput();
+        handoffStartedAt.current = Date.now();
         setHandoff(true);
       }
     }, HUNT_TICK_MS);
@@ -212,27 +218,33 @@ export function HuntScene() {
     if (escaped && !completed && sync === "idle") void submit(3);
   }, [completed, escaped, submit, sync]);
 
+  // Preserve the corridor exit cinematic, then pause on its score before continuing.
   useEffect(() => {
-    if (handoff && completed && unlocks.includes(4)) {
-      playDoorTransition(3, 4, () => router.replace("/game/laboratory"));
-    }
-  }, [completed, handoff, playDoorTransition, router, unlocks]);
+    if (!handoff || !escaped) return;
+    const elapsed = handoffStartedAt.current === null ? 3420 : Date.now() - handoffStartedAt.current;
+    const remaining = reduced ? 0 : Math.max(0, 3420 - elapsed);
+    const timer = window.setTimeout(() => setHandoff(false), remaining);
+    return () => window.clearTimeout(timer);
+  }, [completed, escaped, handoff, reduced]);
 
   const elapsed = formatElapsedTime(0, (state?.tick ?? 0) * HUNT_TICK_MS);
-  if (completed && !handoff) return (
+  const localScore = state ? huntScore(state) : 0;
+  if ((completed || escaped) && !handoff) return (
     <main className={styles.stage} data-reduced={reduced}>
       <Image className={styles.background} src={`${corridorArt}/corridor-background.png`} fill alt="" />
       <div className={styles.summary}>
         <LevelCompletion completedLevel={3} roomTitle="Corridor Escaped!" roomBadge="Room 3 of 4 Cleared"
           subtitle="You outlasted the hunter and unlocked the Laboratory."
-          pointsEarned={recordedScore} primaryPenaltyLabel="Cursed tiles and captures"
+          pointsEarned={completed ? recordedScore : localScore} primaryPenaltyLabel="Cursed tiles and captures"
           wrongAnswersCount={(state?.traps ?? 0) + (state?.captures ?? 0)}
           wrongAnswerDeduction={(state?.traps ?? 0) * 5 + (state?.captures ?? 0) * 10}
           hintsUsedCount={Number(Boolean(state?.hintedBefore)) + Number(Boolean(state?.hintedAfter))}
           hintDeduction={(Number(Boolean(state?.hintedBefore)) + Number(Boolean(state?.hintedAfter))) * 5}
-          completionTimeFormatted={elapsed} totalScore={totalScore} progressPercent={getCompletionPercentage(completeLevels)}
+          completionTimeFormatted={elapsed} totalScore={completed ? totalScore : totalScore + localScore}
+          progressPercent={getCompletionPercentage(completed ? completeLevels : [...completeLevels, 3])}
           nextRoomUnlockedLabel="The Science Laboratory is unlocked." rewardBadgeText="Security Key added to your inventory."
-          isReviewMode syncStatus="synced" onContinueAdventure={() => router.push("/game/laboratory")} onReturnToMap={() => router.push("/map")} />
+          isReviewMode={completed} syncStatus={sync} syncError={syncError} onRetrySync={() => void submit(3)}
+          onContinueAdventure={() => router.push("/game/laboratory")} onReturnToMap={() => router.push("/map")} />
       </div>
     </main>
   );
@@ -248,6 +260,9 @@ export function HuntScene() {
     <main className={styles.stage} data-reduced={reduced} data-danger={state?.mood === "chase"}>
       <Image className={styles.background} src={`${corridorArt}/corridor-background.png`} fill sizes="100vw" alt="" preload />
       <div className={styles.air} aria-hidden="true" />
+      {escaped && <HuntExit reduced={reduced} status={sync === "error"
+        ? <><p>{syncError}</p><button type="button" onClick={() => void submit(3)}>Retry confirmation</button></>
+        : <p>{completed ? `Corridor cleared · ${recordedScore} / 100` : "The laboratory door is opening…"}</p>} />}
       {!started && (
         <motion.section className={styles.intro} initial={reduced ? false : { opacity: .45 }} animate={{ opacity: 1 }}>
           <h1>The Monster&apos;s Hunt</h1>
@@ -288,9 +303,6 @@ export function HuntScene() {
           {keyFlash && <div className={styles.keyFlash} aria-hidden="true" onAnimationEnd={() => setKeyFlash(false)}><KeyRound size={70} /></div>}
         </>
       )}
-      {escaped && sync === "error" && <div className={styles.notice} role="alert">
-        <p>{syncError}</p><button type="button" onClick={() => void submit(3)}>Retry confirmation</button>
-      </div>}
     </main>
   );
 }
