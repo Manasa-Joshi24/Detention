@@ -1,0 +1,206 @@
+/*
+ * Monumental score shield. Layers sit at different depths inside one
+ * preserve-3d group (banners behind, body, sheen, raised face), so the small
+ * pointer tilt reveals real parallax. Only transform/opacity animate.
+ */
+.shieldArea {
+  --shield-w: var(--shield-size, calc(var(--u) * 22));
+  position: relative;
+  width: calc(var(--shield-w) * 1.5);
+  max-width: 100%;
+  margin-inline: auto;
+  display: grid;
+  justify-items: center;
+}
+
+.float {
+  width: var(--shield-w);
+  container-type: inline-size;
+  perspective: calc(var(--shield-w) * 3.2);
+  perspective-origin: 50% 40%;
+}
+
+.tilt {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400 / 430;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -5deg));
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+
+.glow {
+  position: absolute;
+  inset: -12% -16%;
+  transform: translateZ(-70px);
+  background:
+    radial-gradient(ellipse 50% 46% at 50% 46%, rgba(255, 196, 92, .34), rgba(255, 160, 60, .12) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+.banners {
+  position: absolute;
+  left: -25%;
+  top: -8%;
+  width: 150%;
+  height: auto;
+  transform: translateZ(-40px);
+  overflow: visible;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .55));
+}
+
+.cloth { filter: drop-shadow(0 0 1px rgba(255, 210, 140, .25)); }
+
+.body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 1.5px rgba(255, 232, 170, .65))
+    drop-shadow(0 0 22px rgba(251, 191, 36, .32))
+    drop-shadow(0 26px 30px rgba(0, 0, 0, .7));
+}
+
+.sheenClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateZ(1px);
+  pointer-events: none;
+}
+.sheen {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 210, .2) 45%, rgba(255, 255, 240, .34) 50%, rgba(255, 244, 210, .2) 55%, transparent);
+  transform: translateX(-120%) skewX(-12deg);
+  opacity: 0;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 21cqi;
+  text-align: center;
+  pointer-events: none;
+}
+
+.label {
+  margin: 0;
+  font: 600 max(11px, 4.4cqi)/1.2 var(--font-space-grotesk), system-ui, sans-serif;
+  letter-spacing: .34em;
+  text-indent: .34em;
+  text-transform: uppercase;
+  color: #efdcb4;
+  text-shadow: 0 1px 2px #000;
+}
+
+.value {
+  margin: 1.5cqi 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.number {
+  display: block;
+  min-width: 2.4ch;
+  font: 700 29cqi/1 var(--font-cinzel-decorative), Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.01em;
+  background: linear-gradient(180deg, #fffbe6 4%, #ffe08a 28%, #f0b444 50%, #a3651a 58%, #e9b250 76%, #fff0b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 1px 0 #6e430c)
+    drop-shadow(0 3px 2px rgba(0, 0, 0, .65))
+    drop-shadow(0 0 12px rgba(255, 186, 72, .38));
+}
+
+.divider {
+  position: relative;
+  display: block;
+  width: 46cqi;
+  height: 1px;
+  margin: 4cqi 0 3.4cqi;
+  background: linear-gradient(90deg, transparent, #e7bd6d 22%, #fbe3a4 50%, #e7bd6d 78%, transparent);
+}
+.divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.4cqi;
+  height: 2.4cqi;
+  background: #fbe3a4;
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 6px rgba(251, 191, 36, .8);
+}
+
+.max {
+  font: 700 max(15px, 7.6cqi)/1 var(--font-cinzel-decorative), Georgia, serif;
+  letter-spacing: .12em;
+  color: #dcc9a3;
+  text-shadow: 0 2px 3px #000;
+}
+
+.laurelLeft, .laurelRight {
+  position: absolute;
+  top: 31%;
+  width: 15cqi;
+  height: auto;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .7));
+}
+.laurelLeft { left: 13%; }
+.laurelRight { right: 13%; }
+
+.floorShadow {
+  width: calc(var(--shield-w) * .78);
+  height: calc(var(--shield-w) * .07);
+  margin-top: calc(var(--shield-w) * -.02);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .62), rgba(0, 0, 0, .2) 60%, transparent);
+  box-shadow: 0 0 30px rgba(255, 180, 70, .08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-reduced="false"]) .float {
+    animation: shield-float 7s ease-in-out 1.4s infinite alternate;
+  }
+  :global([data-reduced="false"]) .floorShadow {
+    animation: shadow-breathe 7s ease-in-out 1.4s infinite alternate;
+  }
+  :global([data-reduced="false"]) .sheen {
+    animation: shield-sheen 9s ease-in-out 1.6s infinite;
+  }
+}
+
+@keyframes shield-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--shield-w) * -.025)); }
+}
+@keyframes shadow-breathe {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(.9); opacity: .75; }
+}
+@keyframes shield-sheen {
+  0% { transform: translateX(-120%) skewX(-12deg); opacity: 0; }
+  4% { opacity: 1; }
+  16% { transform: translateX(330%) skewX(-12deg); opacity: 1; }
+  17%, 100% { transform: translateX(330%) skewX(-12deg); opacity: 0; }
+}
+
+/* Touch devices get the shield without the pointer tilt. */
+@media (hover: none), (pointer: coarse) {
+  .tilt { transform: none; transition: none; }
+}
