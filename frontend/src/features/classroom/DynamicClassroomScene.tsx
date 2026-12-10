@@ -107,6 +107,7 @@ export function DynamicClassroomScene() {
   const [feedback, setFeedback] = useState<{ message: string; kind: ClassroomFeedbackKind } | null>(null);
   const [hover, setHover] = useState<ClassroomHotspotId | null>(null);
   const [escapedReview, setEscapedReview] = useState(false);
+  const [exitDoorOpening, setExitDoorOpening] = useState(false);
   const [notebookOpened, setNotebookOpened] = useState(false);
   const [bookPulling, setBookPulling] = useState<number | null>(null);
   const [bookOpening, setBookOpening] = useState(false);
@@ -229,11 +230,9 @@ export function DynamicClassroomScene() {
 
 
   const complete = () => {
-    if (leaving.current) return;
+    if (leaving.current || exitDoorOpening) return;
     leaving.current = true;
-    const result = escape();
-    if (!result.ok) leaving.current = false;
-    setFeedback({ message: result.message, kind: result.feedbackKind });
+    setExitDoorOpening(true);
   };
 
   const collectKeyWithAnimation = () => {
@@ -1243,6 +1242,16 @@ export function DynamicClassroomScene() {
                     />
                     <motion.div
                       className="absolute left-[21%] top-[11%] z-20 h-[77%] w-[57%]"
+                      style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
+                      animate={exitDoorOpening ? { rotateY: -72 } : { rotateY: 0 }}
+                      transition={{ duration: disableMotion ? 0 : 1.15, ease: [0.4, 0, 0.2, 1] }}
+                      onAnimationComplete={() => {
+                        if (!exitDoorOpening) return;
+                        const result = escape();
+                        setExitDoorOpening(false);
+                        if (!result.ok) leaving.current = false;
+                        setFeedback({ message: result.message, kind: result.feedbackKind });
+                      }}
                     >
                       <Image
                         src={asset("exit-door-panel.png")}
