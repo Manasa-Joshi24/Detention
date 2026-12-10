@@ -34,7 +34,6 @@ import {
 import { StageContainer } from "@/components/layout";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
-import { useDoorTransition } from "@/components/animations";
 import type {
   ClassroomFeedbackKind,
   ClassroomHotspotId,
@@ -79,7 +78,6 @@ const OBJECTS: readonly HotspotConfig[] = [
 export function DynamicClassroomScene() {
   const router = useRouter();
   const osReducedMotion = useReducedMotion();
-  const { playDoorTransition } = useDoorTransition();
 
   const classroom = useGameStore((state) => state.classroom);
   const completedLevels = useGameStore((state) => state.completedLevels);
@@ -228,12 +226,7 @@ export function DynamicClassroomScene() {
   };
 
   const leaving = useRef(false);
-  const unlocked = useGameStore(state => state.unlockedLevels);
-  useEffect(() => {
-    if (leaving.current && completedLevels.includes(1) && unlocked.includes(2)) {
-      playDoorTransition(1, 2, () => router.push("/game/library"));
-    }
-  }, [completedLevels, unlocked, playDoorTransition, router]);
+
 
   const complete = () => {
     if (leaving.current) return;
@@ -260,6 +253,10 @@ export function DynamicClassroomScene() {
 
   const closeup = classroom.activeHotspot;
   const onObjectClick = (id: ClassroomHotspotId) => {
+    if (id === "door" && escapedReview) {
+      setEscapedReview(false);
+      return;
+    }
     if (id === "door" && classroom.keyCollected && !classroom.completed) { complete(); return; }
     if (id === "drawer" && classroom.drawerUnlocked) {
       inspectObject(id);
@@ -286,7 +283,7 @@ export function DynamicClassroomScene() {
     rawParallaxY.set(0);
   };
 
-  if (classroom.completed && !escapedReview && (!leaving.current || syncStatus === "error")) {
+  if (classroom.completed && !escapedReview) {
     return (
       <StageContainer
         scrimVariant="solid"
@@ -331,7 +328,12 @@ export function DynamicClassroomScene() {
           onRetrySync={() => void retrySync(1)}
           onContinueAdventure={() => router.push("/game/library")}
           onReturnToMap={() => router.push("/map")}
-          onInspectReadOnly={() => setEscapedReview(true)}
+          onInspectReadOnly={() => {
+            clearAutoReturn();
+            setHotspot(null);
+            setFeedback(null);
+            setEscapedReview(true);
+          }}
         />
       </StageContainer>
     );
