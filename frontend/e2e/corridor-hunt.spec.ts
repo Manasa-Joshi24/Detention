@@ -4,7 +4,7 @@ import { createLibraryTrials, type TrialEvent } from "../../backend/src/engine/l
 import { planHunt } from "../../backend/tests/helpers/corridorHuntPlan";
 import {
   appendHuntRun, createHuntMaze, directions, huntCommands, huntDistance, huntNeighbor, huntPath, huntScore, HUNT_TICK_MS,
-  stepHunt, type HuntDirection, type HuntMaze, type HuntMode, type HuntRun, type HuntState,
+  stepHunt, usesCorridorHunt, type HuntDirection, type HuntMaze, type HuntMode, type HuntRun, type HuntState,
 } from "../src/engine/corridorHunt";
 
 const storageKey = "detention_midnight_escape_session_v1";
@@ -19,7 +19,7 @@ async function eligibleSession(page: Page, mobile: boolean) {
   const created = await page.request.post(`${api}/api/sessions`, { data: { playerId: player.id } });
   expect(created.status()).toBe(201);
   const { data: { session, sessionToken } } = await created.json();
-  expect(session.gameVersion).toBe("1.4.0-corridor");
+  expect(usesCorridorHunt(session.gameVersion)).toBe(true);
   const headers = { authorization: `Bearer ${sessionToken}` };
   const url = `${api}/api/sessions/${session.sessionId}`;
 

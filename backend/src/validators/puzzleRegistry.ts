@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { LevelId } from '../types';
 import { CORRIDOR_HUNT_VERSION, huntCommands, HUNT_MAX_RUNS, HUNT_MAX_TICKS } from '../engine/corridorHunt';
 import { artefactIds, bookIds, LIBRARY_TRIALS_VERSION } from '../engine/libraryTrials';
+import { LAB_EVENT_LIMIT, LAB_EXPERIMENT_VERSION } from '../engine/laboratoryExperiment';
 import {
   CLASSROOM_SECRET_GAME_VERSION,
   CLASSROOM_DYNAMIC_GAME_VERSION,
@@ -189,6 +190,15 @@ const huntPayloadSchema = z.object({
   ])).min(1).max(HUNT_MAX_RUNS),
 });
 
+const laboratoryExperimentSchema = z.object({
+  events: z.array(z.discriminatedUnion('type', [
+    z.object({ type: z.literal('hint') }),
+    z.object({ type: z.literal('circuit'), angles: z.array(z.number().int().min(0).max(3)).length(36) }),
+    z.object({ type: z.literal('chemistry'), quantities: z.array(z.number().int().nonnegative()).length(4) }),
+    z.object({ type: z.literal('optics'), angles: z.array(z.number().int().min(0).max(1)).max(64) }),
+  ])).min(1).max(LAB_EVENT_LIMIT),
+});
+
 const libraryValidatorSet: PuzzleValidatorSet = {
   ...dynamicValidatorSet,
   version: LIBRARY_TRIALS_VERSION,
@@ -196,16 +206,24 @@ const libraryValidatorSet: PuzzleValidatorSet = {
   byLevel: { ...dynamicValidatorSet.byLevel, 2: libraryTrialsSchema },
 };
 
+const corridorValidatorSet: PuzzleValidatorSet = {
+  ...libraryValidatorSet,
+  version: CORRIDOR_HUNT_VERSION,
+  corridor: huntPayloadSchema,
+  byLevel: { ...libraryValidatorSet.byLevel, 3: huntPayloadSchema },
+};
+
 export const PUZZLE_VALIDATOR_REGISTRY: Record<string, PuzzleValidatorSet> = {
   [MVP_GAME_VERSION]: mvpValidatorSet,
   [CLASSROOM_SECRET_GAME_VERSION]: secretValidatorSet,
   [CLASSROOM_DYNAMIC_GAME_VERSION]: dynamicValidatorSet,
   [LIBRARY_TRIALS_VERSION]: libraryValidatorSet,
-  [CORRIDOR_HUNT_VERSION]: {
-    ...libraryValidatorSet,
-    version: CORRIDOR_HUNT_VERSION,
-    corridor: huntPayloadSchema,
-    byLevel: { ...libraryValidatorSet.byLevel, 3: huntPayloadSchema },
+  [CORRIDOR_HUNT_VERSION]: corridorValidatorSet,
+  [LAB_EXPERIMENT_VERSION]: {
+    ...corridorValidatorSet,
+    version: LAB_EXPERIMENT_VERSION,
+    laboratory: laboratoryExperimentSchema,
+    byLevel: { ...corridorValidatorSet.byLevel, 4: laboratoryExperimentSchema },
   },
 };
 

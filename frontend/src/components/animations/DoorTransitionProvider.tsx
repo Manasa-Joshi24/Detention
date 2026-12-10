@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DoorTransition, preloadPassage } from "./DoorTransition";
 import { getDoorTransitionConfig, type DoorTransitionConfig } from "@/data/doorTransitions";
@@ -24,16 +24,22 @@ function authorized(from:number) {
   return from===4 ? s.mainGateUnlocked : s.unlockedLevels.includes((from+1) as LevelId);
 }
 interface Passage { config:DoorTransitionConfig; origin:string; from:number; session:string|null; navigate:()=>void; crossed:boolean }
+function DoorPathObserver({ onPath }: { onPath: (path: string) => void }) {
+  const path = usePathname();
+  useEffect(() => { onPath(path); }, [path, onPath]);
+  return null;
+}
+
 export interface DoorTransitionProviderProps {children:ReactNode}
 export function DoorTransitionProvider({children}:DoorTransitionProviderProps) {
-  const path=usePathname();
+  const [path, setPath] = useState<string | null>(null);
   const router=useRouter();
   const current=useRef<Passage|null>(null);
   const [passage,setPassage]=useState<Passage|null>(null);
   const clear=useCallback(()=>{current.current=null;setPassage(null);},[]);
   const playDoorTransition=useCallback((from:number,to:number,navigate:()=>void)=>{
     const config=getDoorTransitionConfig(from,to);
-    if(current.current || !config || !authorized(from)) return false;
+    if(!path || current.current || !config || !authorized(from)) return false;
     const s=useGameStore.getState();
     // The original Library memory challenge awards a pass. Only the trials award a key.
     const usePass=from===2 && s.libraryTrials.escapedAt===null;
@@ -50,11 +56,12 @@ export function DoorTransitionProvider({children}:DoorTransitionProviderProps) {
     p.navigate();
   },[clear]);
   useEffect(()=>{
-    if(!passage || path===passage.origin) return;
+    if(!path || !passage || path===passage.origin) return;
     const timer=setTimeout(clear,path===passage.config.route?460:0);
     return ()=>clearTimeout(timer);
   },[path,passage,clear]);
   useEffect(()=>{
+    if (!path) return;
     const from=["","/game/classroom","/game/library","/game/corridor","/game/laboratory","/escape"].indexOf(path);
     const c=getDoorTransitionConfig(from,from+1);
     if(!c)return;
@@ -62,6 +69,7 @@ export function DoorTransitionProvider({children}:DoorTransitionProviderProps) {
     return ()=>clearTimeout(timer);
   },[path]);
   return <Context.Provider value={{isTransitioning:!!passage,playDoorTransition}}>
+    <Suspense fallback={null}><DoorPathObserver onPath={setPath} /></Suspense>
     <div style={{display:"contents"}} inert={!!passage}>{children}</div>
     {passage && <DoorTransition config={passage.config} onComplete={cross} arriving={path!==passage.origin}/>}
   </Context.Provider>;

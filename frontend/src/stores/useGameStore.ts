@@ -4,9 +4,12 @@ import {
   replayLibraryTrials, usesLibraryTrials,
 } from '@/engine/libraryTrials';
 import {
-  appendHuntRun, CORRIDOR_HUNT_VERSION, corridorMazeFor, createHuntState,
+  appendHuntRun, corridorMazeFor, createHuntState, usesCorridorHunt,
   emptyCorridorHunt, HUNT_TICK_MS, stepHunt,
 } from '@/engine/corridorHunt';
+import {
+  applyExperimentAction, createLabExperimentSave, LAB_EXPERIMENT_VERSION,
+} from '@/engine/laboratoryExperiment';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   appendLibrarySymbolInput,
@@ -142,6 +145,7 @@ function createInitialSessionState(): Omit<GameState, 'soundPreferences'> {
     corridor: createInitialCorridorState(),
     corridorHunt: emptyCorridorHunt,
     laboratory: createInitialLaboratoryState(),
+    labExperiment: null,
   };
 }
 
@@ -662,7 +666,7 @@ export const useGameStore = create<GameStore>()(
       beginCorridorHunt: () => {
         const state = get();
         const seed = state.challengeSeeds?.sessionSeed;
-        if (!seed || state.gameVersion !== CORRIDOR_HUNT_VERSION || !state.unlockedLevels.includes(3)
+        if (!seed || !usesCorridorHunt(state.gameVersion) || !state.unlockedLevels.includes(3)
           || state.corridorHunt.snapshot || state.completedLevels.includes(3)) return;
         set({ corridorHunt: { snapshot: createHuntState(corridorMazeFor(seed)), runs: [] } });
       },
@@ -671,7 +675,7 @@ export const useGameStore = create<GameStore>()(
         const state = get();
         const seed = state.challengeSeeds?.sessionSeed;
         const current = state.corridorHunt.snapshot;
-        if (!seed || !current || current.escaped || state.gameVersion !== CORRIDOR_HUNT_VERSION
+        if (!seed || !current || current.escaped || !usesCorridorHunt(state.gameVersion)
           || !state.unlockedLevels.includes(3) || state.completedLevels.includes(3)) return null;
         const snapshot = stepHunt(corridorMazeFor(seed), current, command);
         set({ corridorHunt: { snapshot, runs: appendHuntRun(state.corridorHunt.runs, command) } });
@@ -778,6 +782,25 @@ export const useGameStore = create<GameStore>()(
         if (nextCorridor !== current) {
           set({ corridor: nextCorridor });
         }
+      },
+
+      enterLabExperiment: () => {
+        const state = get();
+        const seed = state.challengeSeeds?.sessionSeed;
+        if (!seed || state.gameVersion !== LAB_EXPERIMENT_VERSION || !state.unlockedLevels.includes(4)
+          || state.completedLevels.includes(4) || state.labExperiment?.seed === seed) return;
+        set({ labExperiment: createLabExperimentSave(seed, Date.now()) });
+      },
+
+      dispatchLabExperiment: (action) => {
+        const state = get();
+        if (state.gameVersion !== LAB_EXPERIMENT_VERSION || !state.labExperiment
+          || state.labExperiment.seed !== state.challengeSeeds?.sessionSeed
+          || !state.unlockedLevels.includes(4) || state.completedLevels.includes(4)) return false;
+        const result = applyExperimentAction(state.labExperiment, action, Date.now());
+        if (!result) return false;
+        set({ labExperiment: result.save });
+        return action.type === 'test' ? result.solved : true;
       },
 
       enterLaboratoryAction: () => {
@@ -1087,7 +1110,7 @@ export const useGameStore = create<GameStore>()(
                 Math.floor((l.completedAt - l.startedAt) / 1000),
               );
             }
-          } else if (levelId === 3 && state.gameVersion === CORRIDOR_HUNT_VERSION) {
+          } else if (levelId === 3 && usesCorridorHunt(state.gameVersion)) {
             const hunt = state.corridorHunt;
             payload = { runs: hunt.runs };
             durationSeconds = Math.floor((hunt.snapshot?.tick ?? 0) * HUNT_TICK_MS / 1000);
@@ -1104,6 +1127,13 @@ export const useGameStore = create<GameStore>()(
                 Math.floor((cor.completedAt - cor.startedAt) / 1000),
               );
             }
+          } else if (state.gameVersion === LAB_EXPERIMENT_VERSION) {
+            const experiment = state.labExperiment;
+            if (!experiment || experiment.completedAt === null) {
+              throw new Error('Complete all three Laboratory experiments before opening the exit.');
+            }
+            payload = { events: experiment.events };
+            durationSeconds = Math.min(86400, Math.max(0, Math.floor((experiment.completedAt - experiment.startedAt) / 1000)));
           } else {
             const lab = state.laboratory;
             payload = {
@@ -1363,6 +1393,7 @@ export const useGameStore = create<GameStore>()(
         corridor: state.corridor,
         corridorHunt: state.corridorHunt,
         laboratory: state.laboratory,
+        labExperiment: state.labExperiment,
         soundPreferences: state.soundPreferences,
       }),
       merge: (persistedState, currentState): GameStore => {
@@ -1423,13 +1454,18 @@ export const useGameStore = create<GameStore>()(
           gameVersion: saved.gameVersion ?? GAME_VERSION,
           libraryTrials: saved.libraryTrials ?? initialLibraryTrialState,
           corridorHunt: saved.corridorHunt ?? emptyCorridorHunt,
+          labExperiment: saved.gameVersion === LAB_EXPERIMENT_VERSION
+            && saved.labExperiment?.seed === saved.challengeSeeds?.sessionSeed
+            ? saved.labExperiment ?? null : null,
           levelSyncStatus: {
             ...createInitialSyncStatus(),
             ...(saved.levelSyncStatus ?? {}),
             ...(saved.gameVersion && usesLibraryTrials(saved.gameVersion) && saved.levelSyncStatus?.[2] !== 'synced'
               ? { 2: 'idle' as const } : {}),
-            ...(saved.gameVersion === CORRIDOR_HUNT_VERSION && saved.levelSyncStatus?.[3] !== 'synced'
+            ...(usesCorridorHunt(saved.gameVersion ?? GAME_VERSION) && saved.levelSyncStatus?.[3] !== 'synced'
               ? { 3: 'idle' as const } : {}),
+            ...(saved.gameVersion === LAB_EXPERIMENT_VERSION && saved.levelSyncStatus?.[4] !== 'synced'
+              ? { 4: 'idle' as const } : {}),
           },
           levelSyncErrors: createInitialSyncErrors(),
           finalizationSyncStatus:
