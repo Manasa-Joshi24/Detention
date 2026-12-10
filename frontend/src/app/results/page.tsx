@@ -1,4 +1,5 @@
 "use client";
+import victoryStyles from "@/components/game/Victory.module.css";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -156,8 +157,8 @@ function ResultsContent() {
   };
 
   return (
-    <StageContainer
-      scrimVariant="solid"
+    <StageContainer className={victoryStyles.finalScene}
+      backgroundImage="/images/victory/victory-final-complete.png" scrimVariant="subtle"
       showFog={false}
       header={
         <GameHud
@@ -168,13 +169,13 @@ function ResultsContent() {
       }
       mainClassName="items-center justify-center px-gutter-md sm:px-gutter-xl py-gutter-xl"
     >
-      <div className="w-full max-w-3xl mx-auto">
+      <div className={victoryStyles.finalSummary}>
         <FadeIn>
           <Card
             variant="elevated"
             padding="lg"
             data-testid="final-results-card"
-            className="border-gold/55 shadow-[0_0_56px_rgba(251,191,36,0.22)]"
+            className="bg-surface-container/60 backdrop-blur-md border-gold/55 shadow-[0_0_56px_rgba(251,191,36,0.22)]"
           >
             {/* Header */}
             <header className="flex flex-col items-center text-center gap-gutter-sm">
@@ -375,3 +376,4 @@ export default function ResultsPage() {
     </RouteGuard>
   );
 }
+
