@@ -131,14 +131,14 @@ export function ChemistryBench({ recipe, quantities, measure, reaction }: {
   function choose(index: number) {
     setSelected(index);
     setDraft(null);
-    audioService.playSfx("labGlass");
+    audioService.playSfx("select");
   }
   function adjust(value: number) {
     const amount = Math.min(recipe.total, Math.max(0, value));
     if (!Number.isInteger(amount) || amount === quantity) return;
     measure(selected, amount);
     setPour(turn => turn + 1);
-    audioService.playSfx("labPour");
+    audioService.playSfx("libraryPlacement");
   }
 
   return (

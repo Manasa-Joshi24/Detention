@@ -20,6 +20,7 @@ import {
   evaluateLibraryMvp,
 } from './library';
 import { createLibraryTrials, libraryTrialScore, LIBRARY_TRIALS_VERSION, replayLibraryTrials, type TrialEvent } from './libraryTrials';
+import { createLabExperiment, LAB_EXPERIMENT_VERSION, labPenalties, labScore, labStages, replayLabExperiment, type LabEvent } from './laboratoryExperiment';
 
 import { CORRIDOR_HUNT_VERSION, createHuntMaze, huntPenalties, huntScore, HUNT_TICK_MS, replayHunt, type HuntRun } from './corridorHunt';
 
@@ -69,12 +70,7 @@ const LIBRARY_EVALUATORS: Record<LevelId, LevelEvaluator> = {
     },
 };
 
-const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
-  '1.0.0-mvp': MVP_EVALUATORS,
-  '1.1.0-secret': SECRET_EVALUATORS,
-  '1.2.0-classroom': DYNAMIC_EVALUATORS,
-  [LIBRARY_TRIALS_VERSION]: LIBRARY_EVALUATORS,
-  [CORRIDOR_HUNT_VERSION]: {
+const CORRIDOR_EVALUATORS: Record<LevelId, LevelEvaluator> = {
     ...LIBRARY_EVALUATORS,
     3: (payload, trustedSeed) => {
       const { runs } = payload as { runs: HuntRun[] };
@@ -88,6 +84,30 @@ const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
           ticks: state.tick, durationSeconds: Math.floor(state.tick * HUNT_TICK_MS / 1000),
           traps: state.traps, captures: state.captures, hints: Number(state.hintedBefore) + Number(state.hintedAfter),
         },
+      } };
+    },
+};
+
+const ENGINE_REGISTRY: Record<string, Record<LevelId, LevelEvaluator>> = {
+  '1.0.0-mvp': MVP_EVALUATORS,
+  '1.1.0-secret': SECRET_EVALUATORS,
+  '1.2.0-classroom': DYNAMIC_EVALUATORS,
+  [LIBRARY_TRIALS_VERSION]: LIBRARY_EVALUATORS,
+  [CORRIDOR_HUNT_VERSION]: CORRIDOR_EVALUATORS,
+  [LAB_EXPERIMENT_VERSION]: {
+    ...CORRIDOR_EVALUATORS,
+    4: (payload, trustedSeed) => {
+      const { events } = payload as { events: LabEvent[] };
+      const progress = trustedSeed && Array.isArray(events)
+        ? replayLabExperiment(createLabExperiment(trustedSeed), events) : null;
+      if (!progress || progress.stage !== labStages.length) {
+        return { ok: false, message: 'Complete all three Laboratory experiments in order.' };
+      }
+      return { ok: true, result: {
+        score: labScore(progress),
+        attempts: 1 + progress.mistakes,
+        penalties: labPenalties(progress),
+        metadata: { puzzleVersion: LAB_EXPERIMENT_VERSION, mistakes: progress.mistakes, hints: progress.hints },
       } };
     },
   },

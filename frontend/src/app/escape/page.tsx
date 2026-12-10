@@ -8,6 +8,8 @@ import { Button } from "@/components/ui";
 import { useDoorTransition } from "@/components/animations/DoorTransitionProvider";
 import { gateCourt } from "@/data/doorTransitions";
 import { useGameStore } from "@/stores";
+import { LAB_EXPERIMENT_VERSION } from "@/engine/laboratoryExperiment";
+import { FinalGateScene } from "@/features/laboratory/FinalGateScene";
 
 function EscapeGate() {
   const router = useRouter();
@@ -38,5 +40,10 @@ function EscapeGate() {
   </main>;
 }
 export default function FinalEscapePage() {
-  return <RouteGuard requireRegistration requireIntro requireAllLevelsCompleted><EscapeGate/></RouteGuard>;
+  const version = useGameStore(state => state.gameVersion);
+  return (
+    <RouteGuard requireRegistration requireIntro requireAllLevelsCompleted>
+      {version === LAB_EXPERIMENT_VERSION ? <FinalGateScene /> : <EscapeGate />}
+    </RouteGuard>
+  );
 }
