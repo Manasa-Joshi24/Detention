@@ -125,6 +125,8 @@ async function apiRequest<T>(
     method?: 'GET' | 'POST';
     body?: unknown;
     requireAuth?: boolean;
+    cache?: RequestCache;
+    signal?: AbortSignal;
   } = {},
 ): Promise<T> {
   const { method = 'GET', body, requireAuth = false } = options;
@@ -142,6 +144,8 @@ async function apiRequest<T>(
       return await fetch(url, {
         method,
         headers,
+        cache: options.cache,
+        signal: options.signal,
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch (err) {
@@ -280,15 +284,19 @@ export const apiClient = {
     limit = 50,
     playerId?: string | null,
     sessionId?: string | null,
+    options: { offset?: number; signal?: AbortSignal } = {},
   ): Promise<BackendLeaderboardResponse> {
     const params = new URLSearchParams({
       limit: String(Math.max(1, Math.min(50, limit))),
+      offset: String(options.offset ?? 0),
     });
     if (playerId) params.set('playerId', playerId);
     if (sessionId) params.set('sessionId', sessionId);
     return apiRequest(`/api/leaderboard?${params.toString()}`, {
       method: 'GET',
-      requireAuth: false,
+      requireAuth: Boolean(playerId && sessionId),
+      cache: 'no-store',
+      signal: options.signal,
     });
   },
 };

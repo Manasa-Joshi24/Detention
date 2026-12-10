@@ -12,9 +12,11 @@ export async function listLeaderboard(
     const query = req.query as unknown as LeaderboardQueryInput;
     const result = await getLeaderboard({
       limit: query.limit,
+      offset: query.offset,
       playerId: query.playerId,
       sessionId: query.sessionId,
-    });
+    }, req.authUser?.id);
+    res.set('Cache-Control', 'no-store');
     sendSuccess(res, result, 200);
   } catch (error) {
     next(error);

@@ -27,6 +27,7 @@ export interface LeaderboardSnapshot {
 
 export interface LeaderboardQuery {
   limit?: number;
+  offset?: number;
   playerId?: string;
   sessionId?: string;
 }

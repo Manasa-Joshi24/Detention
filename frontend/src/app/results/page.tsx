@@ -56,8 +56,8 @@ function ResultsContent() {
   );
 
   const [animatedScore, setAnimatedScore] = useState<number>(0);
-  const [serverSnapshot, setServerSnapshot] =
-    useState<LeaderboardSnapshot | null>(null);
+  const [serverRanking, setServerRanking] =
+    useState<{ sessionId: string; snapshot: LeaderboardSnapshot } | null>(null);
   const [replaying, setReplaying] = useState(false);
 
   const localSnapshot = useMemo(() => {
@@ -65,7 +65,9 @@ function ResultsContent() {
     return leaderboardService.getLeaderboard(finalResult.playerId, 50);
   }, [hydrated, finalResult, sessionSource]);
 
-  const snapshot = sessionSource === "server" ? serverSnapshot : localSnapshot;
+  const snapshot = sessionSource === "server"
+    ? serverRanking?.sessionId === finalResult?.sessionId ? serverRanking?.snapshot : null
+    : localSnapshot;
 
   const targetScore = finalResult?.totalScore ?? 0;
 
@@ -100,12 +102,12 @@ function ResultsContent() {
       .getLeaderboard(50, finalResult.playerId, finalResult.sessionId)
       .then((res) => {
         if (!cancelled) {
-          setServerSnapshot(res);
+          setServerRanking({ sessionId: finalResult.sessionId, snapshot: res });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setServerSnapshot(null);
+          setServerRanking(null);
         }
       });
 
@@ -119,20 +121,13 @@ function ResultsContent() {
   }
 
   const achievement = getAchievementForScore(finalResult.totalScore);
-  const matchedEntry = snapshot?.topEntries.find(
-    (e) =>
-      (e.playerId && e.playerId === finalResult.playerId) ||
-      (e.playerName === finalResult.playerName &&
-        e.totalScore === finalResult.totalScore &&
-        e.durationSeconds === finalResult.durationSeconds),
-  );
-  const resolvedRank = snapshot?.currentPlayerRank ?? matchedEntry?.rank ?? null;
+  const resolvedRank = snapshot?.currentPlayerRank ?? null;
   const rankDisplay =
     resolvedRank !== null && snapshot
       ? `Rank #${resolvedRank} of ${snapshot.totalPlayers}`
       : sessionSource === "server"
-        ? "Global Ranking Recorded"
-        : "Ranked Locally";
+        ? "Global rank unavailable"
+        : "Local result";
 
   const handlePlayAgain = async () => {
     if (replaying) return;
@@ -234,7 +229,7 @@ function ResultsContent() {
               <div className="rounded-lg bg-surface-container-low border border-primary/45 p-gutter-md flex flex-col items-center text-center gap-1">
                 <span className="font-label text-label-sm text-on-surface-variant uppercase flex items-center gap-1">
                   <Trophy size={14} className="text-gold" aria-hidden="true" />{" "}
-                  Local Ranking
+                  {sessionSource === "server" ? "Best Global Rank" : "Local Ranking"}
                 </span>
                 <span
                   data-testid="results-local-rank"

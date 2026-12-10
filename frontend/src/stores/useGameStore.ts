@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { startNewAnonymousProfile } from '@/services/supabaseClient';
 import {
   applyTrialEvent, createLibraryTrials, initialLibraryTrialState,
   replayLibraryTrials, usesLibraryTrials,
@@ -991,7 +992,7 @@ export const useGameStore = create<GameStore>()(
               .catch(() => undefined);
           }
 
-          const auth = await ensureAnonymousSession();
+          const auth = await startNewAnonymousProfile();
           const { player, avatarFallback } = await apiClient.registerPlayer({
             playerName: normalizedName,
             avatarId,

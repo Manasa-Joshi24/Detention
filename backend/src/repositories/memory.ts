@@ -1,10 +1,11 @@
+import { rankCompletedEscapes, type LeaderboardIdentity } from './leaderboardRanking';
 import type {
   FinalGameResult,
   LeaderboardEntry,
+  LeaderboardSnapshot,
   LevelId,
   LevelResultRecord,
   PlayerRecord,
-  RankedLeaderboardEntry,
   StoredGameSessionRecord,
 } from '../types';
 import type {
@@ -21,22 +22,6 @@ function cloneRecord<T>(value: T): T {
 
 function normalizeNickname(nickname: string): string {
   return nickname.trim().toLowerCase();
-}
-
-function compareLeaderboardEntries(
-  a: LeaderboardEntry,
-  b: LeaderboardEntry
-): number {
-  if (b.totalScore !== a.totalScore) {
-    return b.totalScore - a.totalScore;
-  }
-  if (a.durationSeconds !== b.durationSeconds) {
-    return a.durationSeconds - b.durationSeconds;
-  }
-  if (a.completedAt !== b.completedAt) {
-    return a.completedAt - b.completedAt;
-  }
-  return a.sessionId.localeCompare(b.sessionId);
 }
 
 export class InMemoryPlayerRepository implements PlayerRepository {
@@ -200,63 +185,13 @@ export class InMemoryLevelResultRepository implements LevelResultRepository {
 export class InMemoryLeaderboardRepository implements LeaderboardRepository {
   private readonly entriesBySession = new Map<string, LeaderboardEntry>();
 
-  private getRankedEntries(): RankedLeaderboardEntry[] {
-    const bestByPlayer = new Map<string, LeaderboardEntry>();
-
-    for (const entry of this.entriesBySession.values()) {
-      const existing = bestByPlayer.get(entry.playerId);
-      if (!existing || compareLeaderboardEntries(entry, existing) < 0) {
-        bestByPlayer.set(entry.playerId, entry);
-      }
-    }
-
-    return Array.from(bestByPlayer.values())
-      .sort(compareLeaderboardEntries)
-      .map((entry, index) => ({
-        ...cloneRecord(entry),
-        rank: index + 1,
-      }));
-  }
-
   async saveCompletedEntry(entry: LeaderboardEntry): Promise<LeaderboardEntry> {
     const record = cloneRecord(entry);
     this.entriesBySession.set(record.sessionId, record);
     return cloneRecord(record);
   }
 
-  async getTopEntries(limit = 10): Promise<RankedLeaderboardEntry[]> {
-    const ranked = this.getRankedEntries();
-    return ranked.slice(0, Math.max(0, limit));
-  }
-
-  async getPlayerBest(
-    playerId: string
-  ): Promise<RankedLeaderboardEntry | null> {
-    const ranked = this.getRankedEntries();
-    return ranked.find((entry) => entry.playerId === playerId) ?? null;
-  }
-
-  async getPlayerRank(
-    playerId: string,
-    sessionId?: string
-  ): Promise<number | null> {
-    if (sessionId) {
-      const allRanked = Array.from(this.entriesBySession.values())
-        .sort(compareLeaderboardEntries)
-        .map((entry, index) => ({
-          ...entry,
-          rank: index + 1,
-        }));
-      const match = allRanked.find(
-        (entry) =>
-          entry.playerId === playerId && entry.sessionId === sessionId
-      );
-      if (match) {
-        return match.rank;
-      }
-    }
-
-    const best = await this.getPlayerBest(playerId);
-    return best ? best.rank : null;
+  async getPage(limit: number, offset: number, identity?: LeaderboardIdentity): Promise<LeaderboardSnapshot> {
+    return rankCompletedEscapes(Array.from(this.entriesBySession.values()), limit, offset, identity);
   }
 }

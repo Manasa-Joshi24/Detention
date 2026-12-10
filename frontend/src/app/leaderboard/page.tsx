@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Award,
@@ -15,7 +15,7 @@ import { AvatarPortrait, ConfirmationModal } from "@/components/game";
 import { StageContainer } from "@/components/layout";
 import { Badge, Button, Card } from "@/components/ui";
 import { useHydrated, useReturnToHome } from "@/hooks";
-import { apiClient, ApiClientError, audioService } from "@/services";
+import { apiClient, audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type { LeaderboardSnapshot, RankedLeaderboardEntry } from "@/types";
 import {
@@ -46,56 +46,33 @@ export default function LeaderboardPage() {
   );
 
   const [confirmNewGameOpen, setConfirmNewGameOpen] = useState(false);
-  const [snapshot, setSnapshot] = useState<LeaderboardSnapshot | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+  const [response, setResponse] = useState<{ key: string; data?: LeaderboardSnapshot; error?: string }>();
+  const requestKey = JSON.stringify([sessionSource, playerId, sessionId, finalResult?.completedAt, retry]);
+  const currentResponse = response?.key === requestKey ? response : undefined;
+  const snapshot = currentResponse?.data;
+  const loadError = currentResponse?.error;
+  const loading = !currentResponse;
   const [replaying, setReplaying] = useState(false);
 
-  const fetchLeaderboard = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const data = await apiClient.getLeaderboard(50, playerId, sessionId);
-      setSnapshot(data);
-    } catch (err) {
-      const msg =
-        err instanceof ApiClientError || err instanceof Error
-          ? err.message
-          : "Unable to load Global Leaderboard.";
-      setLoadError(msg);
-      setSnapshot(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [playerId, sessionId]);
+  const fetchLeaderboard = () => setRetry((value) => value + 1);
 
   useEffect(() => {
     if (!hydrated) return;
-    let cancelled = false;
+    const controller = new AbortController();
+    const server = sessionSource === "server";
     apiClient
-      .getLeaderboard(50, playerId, sessionId)
+      .getLeaderboard(50, server ? playerId : null, server ? sessionId : null, { signal: controller.signal })
       .then((data) => {
-        if (!cancelled) {
-          setSnapshot(data);
-          setLoadError(null);
-          setLoading(false);
-        }
+        if (!controller.signal.aborted) setResponse({ key: requestKey, data });
       })
-      .catch((err) => {
-        if (!cancelled) {
-          const msg =
-            err instanceof ApiClientError || err instanceof Error
-              ? err.message
-              : "Unable to load Global Leaderboard.";
-          setLoadError(msg);
-          setSnapshot(null);
-          setLoading(false);
-        }
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        const message = error instanceof Error ? error.message : "Unable to load Global Leaderboard.";
+        setResponse({ key: requestKey, error: message });
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [hydrated, playerId, sessionId]);
+    return () => controller.abort();
+  }, [hydrated, playerId, sessionId, sessionSource, requestKey]);
 
   const hasUnfinished =
     hydrated &&
@@ -132,14 +109,7 @@ export default function LeaderboardPage() {
   const second = topEntries[1] ?? null;
   const third = topEntries[2] ?? null;
 
-  const isCurrentPlayer = (entry: RankedLeaderboardEntry) =>
-    Boolean(
-      (playerId && entry.playerId && entry.playerId === playerId) ||
-        (finalResult &&
-          entry.playerName === finalResult.playerName &&
-          entry.totalScore === finalResult.totalScore &&
-          entry.durationSeconds === finalResult.durationSeconds),
-    );
+  const isCurrentPlayer = (entry: RankedLeaderboardEntry) => entry.rank === snapshot?.currentPlayerRank;
 
   return (
     <StageContainer

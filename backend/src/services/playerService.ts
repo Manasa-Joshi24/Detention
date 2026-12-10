@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { conflict } from '../utils';
 import {
   AvatarNotSupportedError,
   playerRepository as defaultPlayerRepository,
@@ -31,8 +32,10 @@ export async function registerPlayer(
   if (input.authUserId) {
     const existing = await repository.findByAuthUserId(input.authUserId);
     if (existing) {
-      // A returning anonymous user may submit a new nickname or avatar.
-      // Update the existing profile so the refreshed header/session reflects it.
+      if (existing.normalizedName !== normalizedName) {
+        throw conflict('This sign-in is already linked to another student.', 'PROFILE_NAME_MISMATCH');
+      }
+      // Re-registration of the same profile may update its display case and avatar.
       try {
         const updated = await repository.update({
           ...existing,

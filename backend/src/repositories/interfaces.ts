@@ -1,10 +1,11 @@
+import type { LeaderboardIdentity } from './leaderboardRanking';
 import type {
   FinalGameResult,
   LeaderboardEntry,
   LevelId,
   LevelResultRecord,
   PlayerRecord,
-  RankedLeaderboardEntry,
+  LeaderboardSnapshot,
   StoredGameSessionRecord,
 } from '../types';
 
@@ -62,7 +63,5 @@ export interface LevelResultRepository {
 
 export interface LeaderboardRepository {
   saveCompletedEntry(entry: LeaderboardEntry): Promise<LeaderboardEntry>;
-  getTopEntries(limit?: number): Promise<RankedLeaderboardEntry[]>;
-  getPlayerBest(playerId: string): Promise<RankedLeaderboardEntry | null>;
-  getPlayerRank(playerId: string, sessionId?: string): Promise<number | null>;
+  getPage(limit: number, offset: number, identity?: LeaderboardIdentity): Promise<LeaderboardSnapshot>;
 }

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { listLeaderboard } from '../controllers';
-import { validateRequest } from '../middleware';
+import { requireSupabaseAuth, validateRequest } from '../middleware';
 import { leaderboardQuerySchema } from '../validators';
 
 const leaderboardRouter = Router();
@@ -8,6 +8,7 @@ const leaderboardRouter = Router();
 leaderboardRouter.get(
   '/',
   validateRequest({ query: leaderboardQuerySchema }),
+  (req, res, next) => req.header('authorization') ? requireSupabaseAuth(req, res, next) : next(),
   listLeaderboard,
 );
 

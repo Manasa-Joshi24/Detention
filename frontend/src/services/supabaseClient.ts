@@ -107,3 +107,19 @@ export async function refreshSupabaseAccessToken(): Promise<string> {
   const fresh = await ensureAnonymousSession();
   return fresh.accessToken;
 }
+
+export async function startNewAnonymousProfile(): Promise<{ userId: string; accessToken: string }> {
+  const client = getSupabaseBrowserClient();
+  const { data: current, error: currentError } = await client.auth.getSession();
+  if (currentError) throw currentError;
+  if (current.session && !current.session.user.is_anonymous) {
+    return { userId: current.session.user.id, accessToken: current.session.access_token };
+  }
+
+  const { data, error } = await client.auth.signInAnonymously();
+  if (error || !data.session || !data.user) {
+    throw error ?? new Error('Unable to sign in for the new student.');
+  }
+
+  return { userId: data.user.id, accessToken: data.session.access_token };
+}
