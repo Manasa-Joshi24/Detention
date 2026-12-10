@@ -13,7 +13,6 @@ import { createLibraryTrials, initialTrialProgress, libraryTrialScore, replayLib
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import { getCompletionPercentage } from "@/utils";
-import { useDoorTransition } from "@/components/animations/DoorTransitionProvider";
 import { forbiddenFolio, Librarian, LibraryAtmosphere, LibraryDoor, riddleFolio, TrialSprite } from "./LibraryTrialArtwork";
 import { ForbiddenManuscript, GhostRiddles, WhisperingBooks } from "./LibraryTrialPanels";
 import { LibraryHud } from "./LibraryHud";
@@ -58,12 +57,12 @@ export function LibraryTrialsScene() {
   const events = state.events;
   const progress = useMemo(() => (trials && replayLibraryTrials(trials, events)) ?? initialTrialProgress, [trials, events]);
   const completed = completedLevels.includes(2);
+  const escaped = state.escapedAt !== null;
   const partial = libraryTrialScore(progress);
   const [inspection, setInspection] = useState<Inspection>("room");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [introAt] = useState(() => Date.now());
-  const { playDoorTransition } = useDoorTransition();
   const submitted = useRef(false);
   const [handoff, setHandoff] = useState(() => state.escapedAt !== null && !completed);
   const [journal, setJournal] = useState(false);
@@ -119,6 +118,15 @@ export function LibraryTrialsScene() {
     if (state.escapedAt !== null && !completed && sync === "idle") void syncLevel(2);
   }, [completed, state.escapedAt, sync, syncLevel]);
 
+  // Let the existing key-turn and doorway shot finish before revealing the score card.
+  useEffect(() => {
+    if (!handoff || !escaped) return;
+    const elapsed = state.escapedAt === null ? 0 : Date.now() - state.escapedAt;
+    const remaining = reduced ? 0 : Math.max(0, 1400 - elapsed);
+    const timer = window.setTimeout(() => setHandoff(false), remaining);
+    return () => window.clearTimeout(timer);
+  }, [escaped, handoff, reduced, state.escapedAt]);
+
   const focusHeading = useCallback((node: HTMLHeadingElement | null) => {
     node?.focus({ preventScroll: true });
   }, []);
@@ -139,12 +147,6 @@ export function LibraryTrialsScene() {
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
   }, [hideHud, inspection, open, state.revealAt]);
-
-  useEffect(() => {
-    if (handoff && completed && unlockedLevels.includes(3)) {
-      playDoorTransition(2, 3, () => router.replace("/game/corridor"));
-    }
-  }, [completed, handoff, playDoorTransition, router, unlockedLevels]);
 
   function turnKey() {
     if (submitted.current || progress.stage !== "exit") return;
@@ -181,25 +183,19 @@ export function LibraryTrialsScene() {
   const hud = <LibraryHud score={completed ? score : partial} elapsed={elapsed} cleared={completed ? 3 : cleared}
     hasKey={!completed && (progress.stage === "exit" || progress.stage === "escaped")} hidden={hideHud} />;
 
-  if (completed && !handoff) return (
-    <StageContainer hideScrim showFog={false} className={styles.stage}>
-      <div className={`${styles.library} ${styles.review}`} data-reduced={reduced}>
-        <LibraryAtmosphere point="room" reduced={reduced} />
-        {hud}
-        <div className={styles.reviewCard}>
-          <LevelCompletion completedLevel={2} roomTitle="Library Escaped!" roomBadge="Room 2 of 4 Cleared"
-            subtitle="You broke the three seals, claimed the enchanted Library key, and opened the passage."
-            pointsEarned={score} wrongAnswersCount={progress.wrong} wrongAnswerDeduction={progress.wrong * 5}
-            hintsUsedCount={progress.hints.length} hintDeduction={progress.hints.length * 5}
-            primaryPenaltyLabel="Incorrect Submissions" summaryStatLabel="Trials Cleared" summaryStatValue="3 / 3"
-            completionTimeFormatted={elapsed} totalScore={totalScore} progressPercent={getCompletionPercentage(completedLevels)}
-            nextRoomUnlockedLabel="The Forbidden Corridor is unlocked."
-            rewardBadgeText="Library Pass added to your inventory." isReviewMode syncStatus="synced"
-            onContinueAdventure={() => { if (unlockedLevels.includes(3)) router.push("/game/corridor"); }}
-            onReturnToMap={() => router.push("/map")} />
-        </div>
-      </div>
-    </StageContainer>
+  if ((completed || escaped) && !handoff) return (
+    <LevelCompletion completedLevel={2} roomTitle="Library Escaped!" roomBadge="Room 2 of 4 Cleared"
+      subtitle="You broke the three seals, claimed the enchanted Library key, and opened the passage."
+      pointsEarned={completed ? score : partial} wrongAnswersCount={progress.wrong} wrongAnswerDeduction={progress.wrong * 5}
+      hintsUsedCount={progress.hints.length} hintDeduction={progress.hints.length * 5}
+      primaryPenaltyLabel="Incorrect Submissions" summaryStatLabel="Trials Cleared" summaryStatValue="3 / 3"
+      completionTimeFormatted={elapsed} totalScore={completed ? totalScore : totalScore + partial}
+      progressPercent={getCompletionPercentage(completed ? completedLevels : [...completedLevels, 2])}
+      nextRoomUnlockedLabel="The Forbidden Corridor is unlocked."
+      rewardBadgeText="Library Pass added to your inventory." isReviewMode={completed} syncStatus={sync}
+      syncError={syncError} onRetrySync={() => void syncLevel(2)}
+      onContinueAdventure={() => { if (unlockedLevels.includes(3)) router.push("/game/corridor"); }}
+      onReturnToMap={() => router.push("/map")} />
   );
 
   return (

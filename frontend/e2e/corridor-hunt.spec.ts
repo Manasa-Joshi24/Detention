@@ -4,7 +4,7 @@ import { createLibraryTrials, type TrialEvent } from "../../backend/src/engine/l
 import { planHunt } from "../../backend/tests/helpers/corridorHuntPlan";
 import {
   appendHuntRun, createHuntMaze, directions, huntCommands, huntDistance, huntNeighbor, huntPath, huntScore, HUNT_TICK_MS,
-  stepHunt, type HuntDirection, type HuntMaze, type HuntMode, type HuntRun, type HuntState,
+  stepHunt, usesCorridorHunt, type HuntDirection, type HuntMaze, type HuntMode, type HuntRun, type HuntState,
 } from "../src/engine/corridorHunt";
 
 const storageKey = "detention_midnight_escape_session_v1";
@@ -19,7 +19,7 @@ async function eligibleSession(page: Page, mobile: boolean) {
   const created = await page.request.post(`${api}/api/sessions`, { data: { playerId: player.id } });
   expect(created.status()).toBe(201);
   const { data: { session, sessionToken } } = await created.json();
-  expect(session.gameVersion).toBe("1.4.0-corridor");
+  expect(usesCorridorHunt(session.gameVersion)).toBe(true);
   const headers = { authorization: `Bearer ${sessionToken}` };
   const url = `${api}/api/sessions/${session.sessionId}`;
 
@@ -301,6 +301,11 @@ for (const mobile of [false, true]) {
     expect(recorded.levelResult.score).toBe(huntScore(plan.state));
     expect(recorded.inventory).toContain("security_key");
     expect(recorded.unlockedLevels).toEqual([1, 2, 3, 4]);
+    await expect(page.getByRole("heading", { name: "Corridor Escaped!" })).toBeVisible();
+    await expect(page.getByTestId("completion-points-earned")).toHaveText(String(huntScore(plan.state)));
+    await expect(page.getByRole("button", { name: "Continue Adventure" })).toBeEnabled();
+    await page.screenshot({ timeout: 30_000, path: testInfo.outputPath("corridor-results.png"), animations: "allow" });
+    await page.getByRole("button", { name: "Continue Adventure" }).click();
     await expect(page).toHaveURL(/\/game\/laboratory$/);
     const replay = await page.request.post(`${url}/levels/3/complete`, { headers, data: {
       payload: response.request().postDataJSON().payload,

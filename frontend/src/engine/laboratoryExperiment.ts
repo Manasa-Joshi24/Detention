@@ -1,5 +1,8 @@
 ﻿export * from '../../../backend/src/engine/laboratoryExperiment';
-import { createLabExperiment, type LabEvent, type LabExperiment } from '../../../backend/src/engine/laboratoryExperiment';
+import {
+  createLabExperiment, LAB_EVENT_LIMIT, labStages, replayLabExperiment,
+  type LabEvent, type LabExperiment,
+} from '../../../backend/src/engine/laboratoryExperiment';
 
 export interface LabExperimentSave {
   seed: string;
@@ -9,7 +12,6 @@ export interface LabExperimentSave {
   quantities: number[];
   optics: number[];
   events: LabEvent[];
-  extraMistakes: number;
 }
 
 export type ExperimentAction =
@@ -22,4 +24,59 @@ let cached: { seed: string; puzzle: LabExperiment } | undefined;
 export function experimentFor(seed: string) {
   if (cached?.seed !== seed) cached = { seed, puzzle: createLabExperiment(seed) };
   return cached.puzzle;
+}
+
+export function createLabExperimentSave(seed: string, now: number): LabExperimentSave {
+  const puzzle = experimentFor(seed);
+  return {
+    seed, startedAt: now, completedAt: null, events: [],
+    circuit: [...puzzle.circuit.angles], quantities: [0, 0, 0, 0], optics: [...puzzle.optics.angles],
+  };
+}
+
+export function applyExperimentAction(save: LabExperimentSave, action: ExperimentAction, now: number) {
+  const puzzle = experimentFor(save.seed);
+  const progress = replayLabExperiment(puzzle, save.events);
+  if (!progress) return null;
+  const stage = labStages[progress.stage];
+  if (!stage) return null;
+
+  switch (action.type) {
+    case 'rotate-circuit': {
+      const tile = puzzle.circuit.tiles[action.index];
+      if (stage !== 'circuit' || !tile || tile.fixed) return null;
+      const circuit = [...save.circuit];
+      circuit[action.index] = (circuit[action.index] + 1) % 4;
+      return { save: { ...save, circuit }, solved: false };
+    }
+    case 'measure': {
+      if (stage !== 'chemistry' || !Number.isInteger(action.index) || action.index < 0 || action.index >= 4
+        || !Number.isInteger(action.quantity) || action.quantity < 0 || action.quantity > puzzle.chemistry.total) return null;
+      const quantities = [...save.quantities];
+      quantities[action.index] = action.quantity;
+      return { save: { ...save, quantities }, solved: false };
+    }
+    case 'rotate-mirror': {
+      const mirror = puzzle.optics.mirrors[action.index];
+      if (stage !== 'optics' || !mirror || mirror.fixed) return null;
+      const optics = [...save.optics];
+      optics[action.index] = 1 - optics[action.index];
+      return { save: { ...save, optics }, solved: false };
+    }
+  }
+
+  const submissions: Record<typeof labStages[number], LabEvent> = {
+    circuit: { type: 'circuit', angles: save.circuit },
+    chemistry: { type: 'chemistry', quantities: save.quantities },
+    optics: { type: 'optics', angles: save.optics },
+  };
+  const event: LabEvent = action.type === 'hint' ? { type: 'hint' } : submissions[stage];
+  const events = [...save.events, event];
+  const next = replayLabExperiment(puzzle, events);
+  // Reserve enough log entries to finish every remaining experiment.
+  if (!next || events.length + labStages.length - next.stage > LAB_EVENT_LIMIT) return null;
+  return {
+    save: { ...save, events, completedAt: next.stage === labStages.length ? now : null },
+    solved: next.stage > progress.stage,
+  };
 }
