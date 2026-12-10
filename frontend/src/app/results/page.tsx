@@ -19,6 +19,7 @@ import {
 } from "@/components/game";
 import { StageContainer } from "@/components/layout";
 import { Badge, Button, Card, ProgressIndicator } from "@/components/ui";
+import { LAB_EXPERIMENT_VERSION } from "@/engine/laboratoryExperiment";
 import { useHydrated, useReturnToHome } from "@/hooks";
 import { apiClient, audioService, leaderboardService } from "@/services";
 import { useGameStore } from "@/stores";
@@ -306,10 +307,12 @@ function ResultsContent() {
                   <span className="font-mono text-mono-md text-gold tabular-nums">
                     {finalResult.levelScores[4]} / 100
                   </span>
-                  <span className="font-body text-body-sm text-on-surface-variant">
-                    Rotations: {laboratory.winningRotations ?? laboratory.rotationsUsed}{" "}
-                    • Fails: {laboratory.failedAttempts}
-                  </span>
+                  {finalResult.gameVersion !== LAB_EXPERIMENT_VERSION && (
+                    <span className="font-body text-body-sm text-on-surface-variant">
+                      Rotations: {laboratory.winningRotations ?? laboratory.rotationsUsed}{" "}
+                      • Fails: {laboratory.failedAttempts}
+                    </span>
+                  )}
                 </div>
               </div>
             </section>
