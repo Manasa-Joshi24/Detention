@@ -8,9 +8,6 @@
 /** Gate cinematic length. Lab finalization stays on this boundary (unchanged scoring timing). */
 export const FINAL_ESCAPE_DURATION_MS = 5000;
 export const FINAL_ESCAPE_REDUCED_DURATION_MS = 850;
-/** Dream-to-reality narrative, played only after the escape is confirmed. */
-export const DREAM_REVEAL_DURATION_MS = 3500;
-export const DREAM_REVEAL_REDUCED_DURATION_MS = 1400;
 /** Never hold the player on a black screen waiting for artwork. */
 export const FINAL_ESCAPE_PRELOAD_TIMEOUT_MS = 1200;
 
@@ -27,16 +24,7 @@ export const FINAL_ESCAPE_TIMELINE = {
   exposure: [3400, 5000],
 } as const satisfies Record<string, readonly [number, number]>;
 
-/** Dream shots, relative to the moment the escape is confirmed (or the gate ends, if later). */
-export const DREAM_REVEAL_TIMELINE = {
-  dissolve: [0, 500],
-  wakeUp: [500, 1400],
-  calmReveal: [1400, 3000],
-  toResults: [3000, 3500],
-} as const satisfies Record<string, readonly [number, number]>;
-
 export type FinalEscapeShot = keyof typeof FINAL_ESCAPE_TIMELINE;
-export type DreamRevealShot = keyof typeof DREAM_REVEAL_TIMELINE;
 
 /** Timed sound cues, relative to the start of gate playback. */
 export const FINAL_ESCAPE_CUES = [
@@ -44,16 +32,26 @@ export const FINAL_ESCAPE_CUES = [
   { at: FINAL_ESCAPE_TIMELINE.open[0], cue: "libraryDoor" },
 ] as const;
 
-/** Every image the ending may show. No school, homepage or old victory art. */
+const ANIME = "/images/final-escape/anime-ending";
+
+/**
+ * Every image the ending may show. No school, homepage or old victory art, and
+ * only the three approved anime plates (never the window-suspense plate).
+ * Masks are luminance motion weights for localized breathing and curtains.
+ */
 export const FINAL_ESCAPE_ASSETS = {
   plate: "/images/final-escape/gate-clean.webp",
-  dreamTransition: "/images/final-escape/dream-ending/dream-transition.webp",
-  wakeUp: "/images/final-escape/dream-ending/bedroom-wakeup.webp",
-  bedroom: "/images/final-escape/dream-ending/bedroom-reveal.webp",
-  resultsBackground: "/images/final-escape/dream-ending/results-background.webp",
+  dreamTransition: `${ANIME}/01-dream-transition.webp`,
+  wakeUp: `${ANIME}/02-bedroom-wakeup.webp`,
+  bedroom: `${ANIME}/03-bedroom-calm.webp`,
+  wakeBreathMask: `${ANIME}/masks/wakeup-breathing.png`,
+  calmBreathMask: `${ANIME}/masks/calm-breathing.png`,
+  curtainLeftMask: `${ANIME}/masks/calm-curtain-left.png`,
+  curtainRightMask: `${ANIME}/masks/calm-curtain-right.png`,
 } as const;
 
-export const RESULTS_BACKGROUND = FINAL_ESCAPE_ASSETS.resultsBackground;
+/** The scoreboard's own background (owned by the results page, not preloaded here). */
+export const RESULTS_BACKGROUND = "/images/final-escape/dream-ending/results-background.webp";
 
 export type FinalEscapeAssetKey = keyof typeof FINAL_ESCAPE_ASSETS;
 /** ready = decoded; slow = still loading after the timeout (keep using it); missing = failed to load. */
@@ -64,10 +62,6 @@ export function getFinalEscapeDuration(reduced: boolean): number {
   return reduced ? FINAL_ESCAPE_REDUCED_DURATION_MS : FINAL_ESCAPE_DURATION_MS;
 }
 
-export function getDreamRevealDuration(reduced: boolean): number {
-  return reduced ? DREAM_REVEAL_REDUCED_DURATION_MS : DREAM_REVEAL_DURATION_MS;
-}
-
 function shotIn<T extends Record<string, readonly [number, number]>>(timeline: T, ms: number): keyof T | "done" {
   for (const [shot, [, end]] of Object.entries(timeline)) {
     if (ms < end) return shot as keyof T;
@@ -76,7 +70,6 @@ function shotIn<T extends Record<string, readonly [number, number]>>(timeline: T
 }
 
 export const shotAt = (elapsedMs: number) => shotIn(FINAL_ESCAPE_TIMELINE, elapsedMs);
-export const dreamShotAt = (elapsedMs: number) => shotIn(DREAM_REVEAL_TIMELINE, elapsedMs);
 
 /* ------------------------------------------------------------------ */
 /* Camera & gate motion curves (t in seconds, continuous & C1-smooth). */

@@ -74,8 +74,12 @@ export default function LeaderboardPage() {
   const [response, setResponse] = useState<{ key: string; snapshot?: LeaderboardSnapshot; error?: string }>();
   const requestKey = JSON.stringify([playerId, sessionId, finalResult?.completedAt, offset, refresh]);
   const currentResponse = response?.key === requestKey ? response : undefined;
-  const snapshot = currentResponse?.snapshot;
   const loading = !hydrated || !currentResponse;
+  // While another page (or a refresh) loads, keep the last rankings on screen,
+  // dimmed, instead of blanking the table; "Loading" shows only on first load.
+  const shownResponse = currentResponse ?? (response?.snapshot ? response : undefined);
+  const stale = loading && shownResponse !== undefined;
+  const snapshot = shownResponse?.snapshot;
 
   useEffect(() => {
     if (!hydrated) return;
@@ -188,12 +192,12 @@ export default function LeaderboardPage() {
           </div>
         )}
 
-        {loading ? <p className={styles.empty} role="status">Loading rankings...</p>
-          : currentResponse.error ? <p className={styles.empty} role="alert">{currentResponse.error}</p>
+        {!hydrated || !shownResponse ? <p className={styles.empty} role="status">Loading rankings...</p>
+          : shownResponse.error ? <p className={styles.empty} role="alert">{shownResponse.error}</p>
           : !entries.length ? <p className={styles.empty}>
               {snapshot?.totalPlayers ? "No additional ranked students on this page." : "No escapes recorded yet."}
             </p>
-          : <table className={styles.rankTable}>
+          : <table className={styles.rankTable} data-stale={stale}>
               <thead><tr><th scope="col">Rank</th><th scope="col">Student</th>
                 <th scope="col"><Trophy aria-hidden="true" /> Score</th>
                 <th scope="col"><Clock aria-hidden="true" /> Time</th>

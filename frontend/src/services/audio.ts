@@ -3,6 +3,8 @@ import type { SoundPreferences } from '@/types';
 import { DEFAULT_SOUND_PREFERENCES } from './storage';
 import { synthesizeStoryScene, type StorySceneAudioController, type StorySceneMixOptions } from './storyAudio';
 import { createMapAudio, readMapVolumes, type MapCue } from './mapAudio';
+import { loadDreamVoice, playDreamEndingAudio, type DreamEndingAudioController } from './dreamEndingAudio';
+import { DREAM_VOICE_LINES, type DreamTimeline, type DreamVoiceId } from '@/features/ending/dreamEndingScript';
 
 export type CinematicDirection = 'forward' | 'reverse';
 
@@ -433,6 +435,36 @@ class AudioService {
       }
     } catch {
       // Audio playback must never break UI interactions.
+    }
+  }
+
+  /**
+   * Decode the boy's recorded dream-ending lines (only those with a `src`).
+   * Resolves within `timeoutMs` so a slow or missing file never holds the ending.
+   */
+  async prepareDreamVoices(timeoutMs = 2500): Promise<Partial<Record<DreamVoiceId, AudioBuffer>>> {
+    const recorded = DREAM_VOICE_LINES.filter(line => line.src);
+    const context = recorded.length ? this.getAudioContext() : null;
+    if (!context) return {};
+    const loaded = Promise.all(recorded.map(async line => [line.id, await loadDreamVoice(context, line.src!)] as const));
+    const timeout = new Promise<null>(resolve => window.setTimeout(() => resolve(null), timeoutMs));
+    const result = await Promise.race([loaded, timeout]);
+    if (!result) return {};
+    return Object.fromEntries(result.filter(([, buffer]) => buffer)) as Partial<Record<DreamVoiceId, AudioBuffer>>;
+  }
+
+  /** Voice, breaths, ambience and bell of the dream ending, on one clock. */
+  playDreamEnding(
+    timeline: DreamTimeline,
+    voices: Partial<Record<DreamVoiceId, AudioBuffer>>,
+  ): DreamEndingAudioController | undefined {
+    if (!this.preferences.musicEnabled && !this.preferences.sfxEnabled) return undefined;
+    const context = this.getAudioContext();
+    if (!context) return undefined;
+    try {
+      return playDreamEndingAudio(context, timeline, voices, this.preferences, readMapVolumes());
+    } catch {
+      return undefined;
     }
   }
 

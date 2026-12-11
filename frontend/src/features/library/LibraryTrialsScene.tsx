@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { preload } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, BookOpen, CheckCircle2, DoorClosed, KeyRound, Lock, ScrollText } from "lucide-react";
@@ -123,8 +122,13 @@ export function LibraryTrialsScene() {
 
   useEffect(() => {
     if (!foyer) {
-      preload(riddleFolio, { as: "image" });
-      preload(forbiddenFolio, { as: "image" });
+      // Warm the cache without <link rel=preload>: these folios appear only in later
+      // trials, so a preload link would trigger Chrome's "preloaded but not used" warning.
+      for (const src of [riddleFolio, forbiddenFolio]) {
+        const image = new window.Image();
+        image.src = src;
+        void image.decode().catch(() => undefined);
+      }
     }
   }, [foyer]);
 
