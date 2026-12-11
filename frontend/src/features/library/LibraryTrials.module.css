@@ -95,6 +95,89 @@
 .hotspot[data-available="true"] { border-color: #ffe0a3; box-shadow: 0 0 0 4px #582698ab, 0 0 28px 8px #ae58df9c; }
 .hotspot[data-available="true"]:hover { background: #4d2c70; border-color: #fff0be; }
 .hotspot:disabled { color: #d0bdd7; border-color: #b39ab66b; background: #100b1dea; box-shadow: 0 0 17px #7957ad47; }
+/* --- Progression states (derived from the replayed trial stage) --- */
+.hotspot[data-state] { isolation: isolate; overflow: visible; transition: background .3s, border-color .3s, box-shadow .3s, color .3s, transform .3s; }
+.hotspot::before, .hotspot::after { content: ""; position: absolute; pointer-events: none; }
+
+/* Locked: muted, still visible, no motion. */
+.hotspot[data-state="locked"] { color: #a594ad; border-color: #8a759055; background: #0e0919e6; box-shadow: 0 0 0 3px #1d123566; }
+
+/* Completed: emerald border, soft green glow, check icon, readable text. */
+.hotspot[data-state="completed"],
+.hotspot[data-state="completed"]:disabled {
+  color: #e8f7ea; border-color: #34d399; background: #0f1f1cee;
+  box-shadow: 0 0 0 3px #0b3b2e99, 0 0 16px 2px #22c55e55;
+}
+.hotspotCheck { color: #4ade80; filter: drop-shadow(0 0 4px #22c55e99); flex: none; }
+
+/* Active: bright gold border, purple glow, breathing, gold sweep, lifted. */
+.hotspot[data-state="active"] {
+  color: #fff8e6; border-color: #ffd98a; background: linear-gradient(160deg, #3a2154f2, #1c0f2ef2);
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px #f6c45a55, 0 0 0 5px #5b2a9a99, 0 0 26px 8px #a855f770, 0 8px 18px #05020c99;
+  animation: hotspotBreathe 2.6s ease-in-out infinite;
+}
+.hotspot[data-state="active"]:hover { background: linear-gradient(160deg, #4d2c70, #24123a); border-color: #fff0be; }
+.hotspot[data-state="active"]::before {
+  inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, #ffe3a033 45%, #fff2c855 50%, #ffe3a033 55%, transparent 70%);
+  background-size: 260% 100%; background-position: 130% 0;
+  animation: hotspotSweep 3.8s ease-in-out 1s infinite;
+}
+@keyframes hotspotBreathe {
+  0%, 100% { box-shadow: 0 0 0 2px #f6c45a55, 0 0 0 5px #5b2a9a99, 0 0 22px 6px #a855f760, 0 8px 18px #05020c99; }
+  50% { box-shadow: 0 0 0 2px #f6c45a99, 0 0 0 6px #6d33b8aa, 0 0 34px 12px #b46cff80, 0 10px 22px #05020c99; }
+}
+@keyframes hotspotSweep { 0%, 60% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+
+/* Localized highlight around the actionable object (a soft ring of light
+   behind the label; the hotspot is its own stacking context, so the centre
+   stays transparent to keep the label readable). */
+.hotspot[data-state="active"]::after {
+  inset: -30px -40px; z-index: -2; border-radius: 50%;
+  background: radial-gradient(ellipse at center, transparent 38%, #a855f72e 52%, #fbbf2414 62%, transparent 72%);
+  animation: haloBreathe 2.6s ease-in-out infinite;
+}
+@keyframes haloBreathe { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.04); } }
+
+/* One-off transitions when the lobby is revisited after progress. */
+.hotspot[data-transition="completed"] { animation: hotspotCompleted .7s ease-out 1; }
+@keyframes hotspotCompleted {
+  0% { transform: scale(1); box-shadow: 0 0 0 3px #0b3b2e99, 0 0 0 0 #22c55e00; }
+  40% { transform: scale(1.06); box-shadow: 0 0 0 4px #10b98199, 0 0 30px 10px #22c55e88; }
+  100% { transform: scale(1); box-shadow: 0 0 0 3px #0b3b2e99, 0 0 16px 2px #22c55e55; }
+}
+.hotspot[data-state="active"][data-transition="unlocked"] {
+  animation: hotspotUnlock .75s cubic-bezier(.2,.7,.2,1) .55s 1 backwards, hotspotBreathe 2.6s ease-in-out 1.3s infinite;
+}
+@keyframes hotspotUnlock {
+  0% { transform: translateY(0) scale(.96); filter: brightness(.6) saturate(.5); box-shadow: 0 0 0 3px #1d123566; }
+  55% { transform: translateY(-3px) scale(1.05); filter: brightness(1.25); box-shadow: 0 0 0 3px #f6c45aaa, 0 0 0 7px #7a3cc9aa, 0 0 40px 14px #c084fc88; }
+  100% { transform: translateY(-2px) scale(1); filter: none; }
+}
+
+/* Library Exit: once unlocked it is the primary, golden interaction. */
+.hotspot[data-point="door"][data-state="active"] {
+  border-color: #ffe3a1;
+  background: linear-gradient(160deg, #4a3215f2, #1f1209f2);
+  animation-name: exitBreathe;
+}
+.hotspot[data-point="door"][data-state="active"][data-transition="unlocked"] {
+  animation: hotspotUnlock .75s cubic-bezier(.2,.7,.2,1) .55s 1 backwards, exitBreathe 2.4s ease-in-out 1.3s infinite;
+}
+@keyframes exitBreathe {
+  0%, 100% { box-shadow: 0 0 0 2px #fbbf2466, 0 0 0 5px #7a4a1199, 0 0 26px 8px #fbbf2466, 0 8px 18px #05020c99; }
+  50% { box-shadow: 0 0 0 2px #fbbf24cc, 0 0 0 6px #9a5d14aa, 0 0 42px 14px #fbbf2499, 0 10px 22px #05020c99; }
+}
+
+/* Reduced motion: keep the static states, drop every continuous effect. */
+.library[data-reduced="true"] .hotspot[data-state],
+.library[data-reduced="true"] .hotspot[data-state]::before,
+.library[data-reduced="true"] .hotspot[data-state]::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hotspot[data-state], .hotspot[data-state]::before, .hotspot[data-state]::after { animation: none !important; }
+}
+
 .journalButton { white-space: nowrap; }
 .journal { position: absolute; z-index: 5; top: 143px; right: 0; max-width: min(100%, 420px);
   padding: 16px; background: #190f28fa; border: 1px solid #bc9c68; border-radius: 8px; color: #f2e3cf; }

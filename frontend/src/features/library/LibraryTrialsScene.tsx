@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { preload } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, BookOpen, DoorClosed, KeyRound, Lock, ScrollText } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, DoorClosed, KeyRound, Lock, ScrollText } from "lucide-react";
 import { LevelCompletion } from "@/components/game";
 import { StageContainer } from "@/components/layout";
 import { formatElapsedTime } from "@/engine";
@@ -20,13 +20,26 @@ import styles from "./LibraryTrials.module.css";
 
 const INTRO = "Many have entered seeking knowledge. Few have possessed the wisdom to leave. Prove yourself worthy, and I shall reveal the way.";
 const narrative = {
-  memory: "Six books remember what their readers forgot. Watch the order in which they awaken.",
-  riddles: "Memory has opened the first seal. Now show me what you can reason out.",
-  arrangement: "A final inscription lies beneath the chains. Read it before you touch the relics.",
-  key: "The chains are broken. Take the enchanted key, and let this place rest.",
-  exit: "The key is yours. Bring it to the door.",
+  memory: "Six books remember what their readers forgot. Begin with the Whispering Books, and watch the order in which they awaken.",
+  riddles: "Memory has opened the first seal. Now face the Ghost’s Riddles, and show me what you can reason out.",
+  arrangement: "Two seals are broken. The last lies in the Forbidden Manuscript, beneath the chains. Read it before you touch the relics.",
+  key: "The chains are broken. Take the enchanted key from the Forbidden Manuscript, and let this place rest.",
+  exit: "The key is yours. Bring it to the Library Exit.",
   escaped: "The passage is open.",
 };
+
+/** Progression order of the authoritative trial stages. */
+const STAGE_ORDER = ["memory", "riddles", "arrangement", "key", "exit", "escaped"] as const;
+type HotspotState = "completed" | "active" | "locked";
+/** Visual state of a lobby hotspot, derived only from the replayed trial stage. */
+function hotspotState(id: typeof hotspots[number]["id"], stage: typeof STAGE_ORDER[number]): HotspotState {
+  const at = STAGE_ORDER.indexOf(stage);
+  // [first stage where the hotspot is actionable, last such stage]
+  const span = { books: [0, 0], riddles: [1, 1], altar: [2, 3], door: [4, 4] }[id];
+  if (at > span[1]) return "completed";
+  if (at >= span[0]) return "active";
+  return "locked";
+}
 
 const hotspots = [
   { id: "books", stage: "memory", name: "The Whispering Books", icon: BookOpen },
@@ -72,6 +85,13 @@ export function LibraryTrialsScene() {
   const inDoor = inspection === "door" || (handoff && sync === "error");
   const hideHud = exiting || (state.escapedAt !== null && inDoor);
   const step = illumination && illumination.at === state.revealAt ? illumination.step : -1;
+  // Last stage the lobby has displayed: lets the lobby play a one-off
+  // completed → next-unlocked transition when the player returns.
+  // Starts once the seeded trials exist, so a refresh never replays a transition.
+  const [shownStage, setShownStage] = useState<typeof progress.stage | null>(trials ? progress.stage : null);
+  if (trials && shownStage === null) setShownStage(progress.stage);
+  // True once the lobby has finished appearing, so the transition plays on screen.
+  const [roomSettled, setRoomSettled] = useState(true);
 
   useEffect(() => {
     if (completed || state.escapedAt !== null) return;
@@ -127,12 +147,19 @@ export function LibraryTrialsScene() {
     return () => window.clearTimeout(timer);
   }, [escaped, handoff, reduced, state.escapedAt]);
 
+  useEffect(() => {
+    if (inspection !== "room" || !roomSettled || shownStage === null || shownStage === progress.stage) return;
+    const timer = window.setTimeout(() => setShownStage(progress.stage), reduced ? 0 : 1600);
+    return () => window.clearTimeout(timer);
+  }, [inspection, progress.stage, reduced, roomSettled, shownStage]);
+
   const focusHeading = useCallback((node: HTMLHeadingElement | null) => {
     node?.focus({ preventScroll: true });
   }, []);
 
   const open = useCallback((target: Inspection) => {
     setFeedback(null);
+    setRoomSettled(false);
     setInspection(target);
     audioService.playSfx(target === "door" ? "libraryDoor" : "libraryBook");
     if (target === "riddles" || target === "altar") audioService.playLibraryRustle("page");
@@ -237,7 +264,8 @@ export function LibraryTrialsScene() {
                 {inspection === "room" ? (
                   <motion.section key="room" className={styles.room}
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: reduced ? 1 : 0 }}
-                    transition={{ duration: reduced ? 0 : 0.25 }}>
+                    transition={{ duration: reduced ? 0 : 0.25 }}
+                    onAnimationComplete={() => setRoomSettled(true)}>
                     <header className={styles.roomHeading}>
                       <h1 ref={focusHeading} tabIndex={-1}>Library of Forgotten Souls</h1>
                       <button type="button" className={styles.journalButton} aria-expanded={journal} onClick={() => setJournal(!journal)}>
@@ -264,9 +292,15 @@ export function LibraryTrialsScene() {
                     )}
                     {!foyer && hotspots.map(({ id, stage, name, icon: Icon }) => {
                       const available = progress.stage === stage || (progress.stage === "key" && id === "altar");
+                      const visual = hotspotState(id, progress.stage);
+                      const before = hotspotState(id, shownStage ?? progress.stage);
+                      const transition = visual === before ? undefined
+                        : visual === "completed" ? "completed" : visual === "active" ? "unlocked" : undefined;
                       return <button key={id} type="button" className={styles.hotspot} data-point={id}
-                        data-available={available} disabled={!available} onClick={() => id === "door" ? turnKey() : open(id)}>
-                        {available ? <Icon size={18} /> : <Lock size={16} />}
+                        data-available={available} data-state={visual} data-transition={transition}
+                        disabled={!available} onClick={() => id === "door" ? turnKey() : open(id)}>
+                        {visual === "completed" ? <CheckCircle2 size={18} className={styles.hotspotCheck} aria-hidden="true" />
+                          : available ? <Icon size={18} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
                         <span>{name}</span>
                       </button>;
                     })}
