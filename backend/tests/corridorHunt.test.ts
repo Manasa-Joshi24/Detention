@@ -84,13 +84,30 @@ describe('seeded Corridor Hunt', () => {
     expect(patrol.monster).not.toBe(start.monster);
     const noisy = { ...start, tick: 20, noise: 8, soundCell: start.player, monster: cell(4, 3) };
     expect(stepHunt(fixture, noisy, 'idle').mood).toBe('suspicious');
-    const linedUp = { ...start, tick: 20, monster: cell(5, 3) };
+    const linedUp = { ...start, tick: 20, monster: cell(5, 3), monsterAt: 22 };
     const chase = stepHunt(fixture, linedUp, 'idle');
-    expect(chase.mood).toBe('chase');
-    expect(huntDistance(chase.monster, linedUp.monster)).toBeLessThanOrEqual(1);
+    expect(chase).toMatchObject({ mood: 'chase', captures: 0, monster: linedUp.monster });
+    const contact = stepHunt(fixture, chase, 'idle');
+    expect(huntDistance(contact.monster, contact.player)).toBe(1);
+    expect(contact).toMatchObject({ signal: 'capture', captures: 1 });
+    expect(after(contact, 10).captures).toBe(1);
     const search = stepHunt(fixture, { ...chase, monster: cell(2, 2), noise: 0, attentionUntil: 22 }, 'idle');
     expect(search.mood).toBe('search');
     expect(stepHunt(fixture, { ...search, tick: search.attentionUntil, target: cell(2, 2) }, 'idle').mood).toBe('patrol');
+  });
+
+  it('captures only on walkable orthogonal contact and respects checkpoint protection', () => {
+    const start = { ...createHuntState(fixture), tick: 25, monsterAt: 99 };
+    for (const monster of [cell(4, 5), cell(5, 6), cell(6, 5), cell(5, 4)]) {
+      expect(stepHunt(fixture, { ...start, monster }, 'idle').captures).toBe(1);
+    }
+    for (const monster of [cell(4, 4), cell(5, 2)]) {
+      expect(stepHunt(fixture, { ...start, monster }, 'idle').captures).toBe(0);
+    }
+    const wall = cell(5, 6);
+    const blocked = { ...fixture, floor: fixture.floor.filter(pos => pos !== wall), shifts: [fixture.shifts[0], wall] as const };
+    expect(stepHunt(blocked, { ...start, monster: wall }, 'idle').captures).toBe(0);
+    expect(stepHunt(fixture, { ...start, monster: start.player, guardUntil: 40 }, 'idle').captures).toBe(0);
   });
 
   it('hides safely unless witnessed and respawns with the key and penalties intact', () => {
@@ -99,9 +116,10 @@ describe('seeded Corridor Hunt', () => {
     const hidden = stepHunt(fixture, nearby, 'interact');
     expect(hidden).toMatchObject({ hidden: true, witnessed: false });
     expect(after(hidden, 9).energy).toBeGreaterThan(hidden.energy);
-    const witnessed = stepHunt(fixture, { ...nearby, monster: cell(5, 5) }, 'interact');
-    expect(witnessed.witnessed).toBe(true);
-    expect(witnessed.captures).toBe(1);
+    const witnessed = stepHunt(fixture, { ...nearby, monster: cell(5, 5), monsterAt: 27 }, 'interact');
+    expect(witnessed).toMatchObject({ witnessed: true, hidden: true, captures: 0 });
+    expect(stepHunt(fixture, witnessed, 'idle')).toMatchObject({ monster: witnessed.player, captures: 1 });
+    expect(stepHunt(fixture, { ...hidden, monster: hidden.player }, 'idle').captures).toBe(0);
     const trapped = stepHunt(fixture, { ...nearby, monster: nearby.player, key: true, traps: 2 }, 'idle');
     const recovered = after(trapped, 7);
     expect(recovered).toMatchObject({ player: fixture.start, key: true, captures: 1, traps: 2 });

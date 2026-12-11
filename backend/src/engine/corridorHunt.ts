@@ -343,8 +343,12 @@ function updateMonster(maze: HuntMaze, state: HuntState) {
   }
 }
 
-function caught(state: HuntState) {
-  if (state.tick < state.guardUntil || state.monster !== state.player || (state.hidden && !state.witnessed)) return false;
+function caught(maze: HuntMaze, state: HuntState) {
+  if (state.captureAt || state.tick < state.guardUntil) return false;
+  const distance = huntDistance(state.monster, state.player);
+  if (distance > 1 || !huntWalkable(maze, state.phase, state.monster)
+    || !huntWalkable(maze, state.phase, state.player)) return false;
+  if (state.hidden && (distance !== 0 || !state.witnessed)) return false;
   state.captures++;
   state.captureAt = state.tick + 7;
   state.flashlight = false;
@@ -390,9 +394,9 @@ export function stepHunt(maze: HuntMaze, previous: HuntState, command: HuntComma
     }
     if (state.rested > 5 && !state.hidden) state.mode = 'walk';
   }
-  if (!caught(state)) {
+  if (!caught(maze, state)) {
     updateMonster(maze, state);
-    caught(state);
+    caught(maze, state);
   }
 
   const visible = huntVisible(maze, state.phase, state.player, huntVisibilityRadius(state));
@@ -416,15 +420,17 @@ export function appendHuntRun(runs: readonly HuntRun[], command: HuntCommand): H
     : [...runs, [1, code]];
 }
 
-export function replayHunt(maze: HuntMaze, runs: readonly HuntRun[]): HuntState | null {
+export function replayHunt(maze: HuntMaze, runs: readonly HuntRun[], { stopAtExit = false } = {}): HuntState | null {
   if (runs.length > HUNT_MAX_RUNS) return null;
   let state = createHuntState(maze);
-  for (const [ticks, code] of runs) {
+  for (const run of runs) {
+    if (!Array.isArray(run) || run.length !== 2) return null;
+    const [ticks, code] = run;
     const command = huntCommands[code];
     if (!command || !Number.isInteger(ticks) || ticks < 1 || state.tick + ticks > HUNT_MAX_TICKS
       || (ticks > 1 && interactions.some(action => action === command))) return null;
     for (let i = 0; i < ticks; i++) {
-      if (state.escaped) return null;
+      if (state.escaped) return stopAtExit ? state : null;
       state = stepHunt(maze, state, command);
     }
   }

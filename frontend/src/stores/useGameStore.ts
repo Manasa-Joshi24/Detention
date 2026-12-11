@@ -5,7 +5,7 @@ import {
   replayLibraryTrials, usesLibraryTrials,
 } from '@/engine/libraryTrials';
 import {
-  appendHuntRun, corridorMazeFor, createHuntState, usesCorridorHunt,
+  appendHuntRun, corridorMazeFor, createHuntState, huntRulesVersion, restoreCorridorHunt, usesCorridorHunt,
   emptyCorridorHunt, HUNT_TICK_MS, stepHunt,
 } from '@/engine/corridorHunt';
 import {
@@ -669,7 +669,7 @@ export const useGameStore = create<GameStore>()(
         const seed = state.challengeSeeds?.sessionSeed;
         if (!seed || !usesCorridorHunt(state.gameVersion) || !state.unlockedLevels.includes(3)
           || state.corridorHunt.snapshot || state.completedLevels.includes(3)) return;
-        set({ corridorHunt: { snapshot: createHuntState(corridorMazeFor(seed)), runs: [] } });
+        set({ corridorHunt: { snapshot: createHuntState(corridorMazeFor(seed)), runs: [], rulesVersion: huntRulesVersion } });
       },
 
       advanceCorridorHunt: (command) => {
@@ -679,7 +679,7 @@ export const useGameStore = create<GameStore>()(
         if (!seed || !current || current.escaped || !usesCorridorHunt(state.gameVersion)
           || !state.unlockedLevels.includes(3) || state.completedLevels.includes(3)) return null;
         const snapshot = stepHunt(corridorMazeFor(seed), current, command);
-        set({ corridorHunt: { snapshot, runs: appendHuntRun(state.corridorHunt.runs, command) } });
+        set({ corridorHunt: { snapshot, runs: appendHuntRun(state.corridorHunt.runs, command), rulesVersion: huntRulesVersion } });
         return snapshot;
       },
 
@@ -1454,7 +1454,9 @@ export const useGameStore = create<GameStore>()(
           challengeSeeds: saved.challengeSeeds ?? null,
           gameVersion: saved.gameVersion ?? GAME_VERSION,
           libraryTrials: saved.libraryTrials ?? initialLibraryTrialState,
-          corridorHunt: saved.corridorHunt ?? emptyCorridorHunt,
+          corridorHunt: completedLevels.includes(3)
+            ? saved.corridorHunt ?? emptyCorridorHunt
+            : restoreCorridorHunt(saved.corridorHunt, saved.challengeSeeds?.sessionSeed),
           labExperiment: saved.gameVersion === LAB_EXPERIMENT_VERSION
             && saved.labExperiment?.seed === saved.challengeSeeds?.sessionSeed
             ? saved.labExperiment ?? null : null,
