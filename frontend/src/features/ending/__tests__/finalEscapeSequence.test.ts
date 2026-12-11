@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  DREAM_REVEAL_DURATION_MS,
-  DREAM_REVEAL_REDUCED_DURATION_MS,
-  DREAM_REVEAL_TIMELINE,
   FINAL_ESCAPE_ASSETS,
   FINAL_ESCAPE_DURATION_MS,
   FINAL_ESCAPE_REDUCED_DURATION_MS,
@@ -11,9 +8,7 @@ import {
   RESULTS_BACKGROUND,
   cameraDolly,
   createEscapeFlow,
-  dreamShotAt,
   gateLeafAngle,
-  getDreamRevealDuration,
   getFinalEscapeDuration,
   preloadFinalEscapeAssets,
   shotAt,
@@ -53,12 +48,6 @@ describe('final escape timeline', () => {
     expect(FINAL_ESCAPE_REDUCED_DURATION_MS).toBeLessThan(1000);
   });
 
-  it('runs gate + dream in about 8.5 seconds', () => {
-    expect(FINAL_ESCAPE_DURATION_MS + DREAM_REVEAL_DURATION_MS).toBe(8500);
-    expect(getDreamRevealDuration(true)).toBe(DREAM_REVEAL_REDUCED_DURATION_MS);
-    expect(DREAM_REVEAL_REDUCED_DURATION_MS).toBeLessThan(DREAM_REVEAL_DURATION_MS);
-  });
-
   it('has contiguous gate shots ending in an exposure hold, with no look-back', () => {
     const shots = Object.values(FINAL_ESCAPE_TIMELINE);
     expect(shots[0][0]).toBe(0);
@@ -71,20 +60,14 @@ describe('final escape timeline', () => {
     expect('cameraYaw' in sequence).toBe(false);
   });
 
-  it('has contiguous dream shots: dissolve, wake up, calm reveal, results', () => {
-    const shots = Object.values(DREAM_REVEAL_TIMELINE);
-    expect(shots[0][0]).toBe(0);
-    for (let i = 1; i < shots.length; i += 1) expect(shots[i][0]).toBe(shots[i - 1][1]);
-    expect(shots.at(-1)![1]).toBe(DREAM_REVEAL_DURATION_MS);
-    expect(dreamShotAt(100)).toBe('dissolve');
-    expect(dreamShotAt(900)).toBe('wakeUp');
-    expect(dreamShotAt(2000)).toBe('calmReveal');
-    expect(dreamShotAt(3200)).toBe('toResults');
-  });
-
   it('never references school, homepage or old victory art', () => {
     const paths = Object.values(FINAL_ESCAPE_ASSETS).join(' ');
     expect(paths).not.toMatch(/intro-0|victory|school|welcome/);
+    // Only the three approved anime plates: never the window-suspense (ghost) plate.
+    expect(paths).not.toMatch(/04-window-suspense|suspense-/);
+    expect(paths).toContain('01-dream-transition.webp');
+    expect(paths).toContain('02-bedroom-wakeup.webp');
+    expect(paths).toContain('03-bedroom-calm.webp');
     expect(RESULTS_BACKGROUND).toBe('/images/final-escape/dream-ending/results-background.webp');
   });
 

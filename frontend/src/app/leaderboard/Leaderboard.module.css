@@ -480,6 +480,13 @@
   text-align: left;
   font-size: 14px;
 }
+/* Previous rankings stay readable while the next page or a refresh loads. */
+.rankTable {
+  transition: opacity .2s ease;
+}
+.rankTable[data-stale="true"] {
+  opacity: .55;
+}
 
 .rankTable thead th {
   padding: 9px 12px;

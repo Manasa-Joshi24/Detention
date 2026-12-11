@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "motion/react";
-import { Crown, Home, RotateCcw, Sparkles, UserPlus } from "lucide-react";
+import { Crown, Home, RotateCcw, UserPlus } from "lucide-react";
 import { RouteGuard } from "@/components/game";
 import { LEVEL_METADATA_LIST, MAX_TOTAL_SCORE } from "@/data";
 import { LAB_EXPERIMENT_VERSION } from "@/engine/laboratoryExperiment";
@@ -186,17 +186,6 @@ function ResultsContent() {
             <button type="button" className={styles.switchProfile} onClick={() => void handleChangeProfile()}>
               <UserPlus size={15} aria-hidden="true" />
               <span>Switch / Register New Student Profile</span>
-            </button>
-            <button
-              type="button"
-              className={styles.switchProfile}
-              onClick={() => {
-                audioService.playSfx("click");
-                router.push("/dream");
-              }}
-            >
-              <Sparkles size={15} aria-hidden="true" />
-              <span>Enter the Dream</span>
             </button>
           </div>
         </nav>
