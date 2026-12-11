@@ -168,9 +168,9 @@ export function ExperimentScene() {
   }
 
   function edit(action: ExperimentAction) {
-    if (!puzzle || !save || reaction === "mixing" || reaction === "solved") return;
+    if (!puzzle || !save || reaction === "mixing" || reaction === "solved") return false;
     const before = action.type === "rotate-mirror" ? traceOptics(puzzle.optics, save.optics).active.size : 0;
-    if (!dispatch(action)) return;
+    if (!dispatch(action)) return false;
     if (action.type === "rotate-circuit") {
       audioService.playSfx("rotate");
       setTested(false);
@@ -181,6 +181,7 @@ export function ExperimentScene() {
     }
     setReaction("idle");
     setMessage("");
+    return true;
   }
 
   function test() {
@@ -289,8 +290,10 @@ export function ExperimentScene() {
             <div className={styles.stationBody}>
               {station === "circuit" && <CircuitBoard board={puzzle.circuit} angles={save.circuit} testing={tested}
                 rotate={index => edit({ type: "rotate-circuit", index })} />}
-              {station === "chemistry" && <ChemistryBench recipe={puzzle.chemistry} quantities={save.quantities} reaction={reaction}
-                measure={(index, quantity) => edit({ type: "measure", index, quantity })} />}
+              {station === "chemistry" && <ChemistryBench recipe={puzzle.chemistry} quantities={save.quantities}
+                layers={save.potionLayers} reaction={reaction} reduced={reduced}
+                measure={(index, quantity) => edit({ type: "measure", index, quantity })}
+                reset={() => edit({ type: "reset-mixture" })} />}
               {station === "optics" && <OpticsBoard board={puzzle.optics} angles={save.optics}
                 rotate={index => edit({ type: "rotate-mirror", index })} />}
               <aside className={styles.console}>

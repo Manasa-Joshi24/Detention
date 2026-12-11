@@ -1,8 +1,10 @@
 ﻿export * from '../../../backend/src/engine/laboratoryExperiment';
 import {
-  createLabExperiment, LAB_EVENT_LIMIT, labStages, replayLabExperiment,
-  type LabEvent, type LabExperiment,
+  createLabExperiment, LAB_EVENT_LIMIT, labStages, replayLabExperiment, solveRecipe,
+  type LabEvent, type LabExperiment, type Recipe,
 } from '../../../backend/src/engine/laboratoryExperiment';
+
+export type PotionLayer = { index: number; amount: number };
 
 export interface LabExperimentSave {
   seed: string;
@@ -10,6 +12,7 @@ export interface LabExperimentSave {
   completedAt: number | null;
   circuit: number[];
   quantities: number[];
+  potionLayers?: PotionLayer[];
   optics: number[];
   events: LabEvent[];
 }
@@ -17,6 +20,7 @@ export interface LabExperimentSave {
 export type ExperimentAction =
   | { type: 'rotate-circuit'; index: number }
   | { type: 'measure'; index: number; quantity: number }
+  | { type: 'reset-mixture' }
   | { type: 'rotate-mirror'; index: number }
   | { type: 'test' | 'hint' };
 
@@ -32,6 +36,14 @@ export function createLabExperimentSave(seed: string, now: number): LabExperimen
     seed, startedAt: now, completedAt: null, events: [],
     circuit: [...puzzle.circuit.angles], quantities: [0, 0, 0, 0], optics: [...puzzle.optics.angles],
   };
+}
+
+export function potionCapacity(recipe: Recipe) {
+  return Math.max(100, ...solveRecipe(recipe).flat());
+}
+
+export function measuredPotionLayers(quantities: readonly number[], layers?: PotionLayer[]) {
+  return layers ?? quantities.flatMap((amount, index) => amount > 0 ? [{ index, amount }] : []);
 }
 
 export function applyExperimentAction(save: LabExperimentSave, action: ExperimentAction, now: number) {
@@ -52,10 +64,31 @@ export function applyExperimentAction(save: LabExperimentSave, action: Experimen
     case 'measure': {
       if (stage !== 'chemistry' || !Number.isInteger(action.index) || action.index < 0 || action.index >= 4
         || !Number.isInteger(action.quantity) || action.quantity < 0 || action.quantity > puzzle.chemistry.total) return null;
+      const delta = action.quantity - save.quantities[action.index];
+      const total = save.quantities.reduce((sum, amount) => sum + amount, 0);
+      if (delta > 0 && (total + delta > puzzle.chemistry.total || action.quantity > potionCapacity(puzzle.chemistry))) return null;
+
       const quantities = [...save.quantities];
       quantities[action.index] = action.quantity;
-      return { save: { ...save, quantities }, solved: false };
+      const layers = [...measuredPotionLayers(save.quantities, save.potionLayers)];
+      if (delta > 0) {
+        layers.push({ index: action.index, amount: delta });
+      } else {
+        let toRemove = -delta;
+        for (let i = layers.length - 1; i >= 0 && toRemove > 0; i--) {
+          const layer = layers[i];
+          if (layer.index !== action.index) continue;
+          const removed = Math.min(toRemove, layer.amount);
+          toRemove -= removed;
+          if (removed === layer.amount) layers.splice(i, 1);
+          else layers[i] = { ...layer, amount: layer.amount - removed };
+        }
+      }
+      return { save: { ...save, quantities, potionLayers: layers }, solved: false };
     }
+    case 'reset-mixture':
+      if (stage !== 'chemistry') return null;
+      return { save: { ...save, quantities: [0, 0, 0, 0], potionLayers: [] }, solved: false };
     case 'rotate-mirror': {
       const mirror = puzzle.optics.mirrors[action.index];
       if (stage !== 'optics' || !mirror || mirror.fixed) return null;

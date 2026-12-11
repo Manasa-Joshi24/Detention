@@ -112,19 +112,30 @@
 :is(.tileMarker, .legend li)[data-marker="locker"] { color: #a4f1da; }
 :is(.tileMarker, .legend li)[data-marker="glass"] { color: #b3ecff; }
 :is(.tileMarker, .legend li)[data-marker="curse"] { color: #ffb0a2; }
-:is(.tileMarker, .legend li)[data-marker="key"], .tileMarker[data-marker="exit"] { color: #ffe097; }
+:is(.tileMarker, .legend li)[data-marker="key"], .legend li[data-marker="exit"] { color: #ffe097; }
 .tileMarker[data-marker="key"] { box-shadow: 0 0 8px #ffd06f; }
 .routeArrow {
   inset: 14%; background: #241240; color: #ffe8ad; border: 1px solid #ffe4a4; border-radius: 50%;
   box-shadow: 0 0 9px #e9af57;
 }
 .routeArrow svg { width: 70%; height: 70%; stroke-width: 3; }
-.prop[data-prop="exit"] { inset: 8%; filter: drop-shadow(0 0 7px #f6bc6d); }
+.exitDoor {
+  position: absolute; z-index: 2; inset: 0 8% 3%;
+  border: 1px solid #e2ad6c; border-radius: 12% 12% 4% 4%;
+  /* Frame the door from the matching laboratory escape cinematic. */
+  background: url("/images/corridor/assets/laboratory-door.png") 54% 30% / 278% 131% no-repeat;
+  box-shadow: 0 0 calc(var(--tile) * .14) #d38df7a6, inset 0 0 4px #ffdc8a;
+}
+.exitDoor span {
+  position: absolute; inset: auto 10% 2%; display: block; padding: 1px;
+  border: 1px solid #e7bb7e; border-radius: 3px; background: #231131; color: #fff2c9;
+  text-align: center; letter-spacing: .12em; font: 700 clamp(8px, calc(var(--tile) * .16), 16px)/1.15 var(--font-label), sans-serif;
+}
 .prop:is([data-prop="glass"], [data-prop="curse"]) { inset: 25% 2% -2%; }
 .prop[data-prop="locker-open"] { opacity: 0; }
 .tile[data-locker-active="true"] .prop[data-prop="locker-open"] { animation: lockerBlink .72s ease both; }
 @keyframes lockerBlink { 18%, 63% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes float { to { transform: translateY(-8px) rotate(-3deg); } }
+@keyframes float { to { transform: translateY(var(--float-height, -8px)) rotate(-3deg); } }
 .beam { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen; }
 .actor { z-index: 4; transform: translateY(-18%); transition: left .24s linear, top .24s linear, opacity .17s; }
 .actor::before { content: ""; position: absolute; inset: auto 19% 13%; height: 13%; border-radius: 50%; background: #0b0411cc; filter: blur(5px); }
@@ -187,6 +198,7 @@
 .legend svg, .legend i { width: 12px; height: 12px; flex: none; }
 .legend i { border: 1px solid #b49cb8; border-radius: 2px; background: #695775; }
 .legend i[data-swatch="wall"] { border-top-width: 3px; background: #1b1327; }
+.penalties { display: none; }
 .notice {
   position: absolute; z-index: 8; inset: auto 12px max(113px, calc(env(safe-area-inset-bottom) + 101px)); pointer-events: none;
   text-align: center; color: #ffe5b2; font: .85rem var(--font-label), sans-serif; text-shadow: 0 2px 6px #0a0514, 0 0 12px #10061a;
@@ -299,6 +311,71 @@
   animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important;
 }
 .escape[data-reduced="true"] :is(.doorPicture, .passage, .doorLeaf, .escapeKey, .seals, .pursuerShadow, .escapeGlow, .embers) { animation: none; }
+@media (min-width: 1000px) and (min-height: 561px) {
+  .stage {
+    --hunt-edge: clamp(16px, 2.4vw, 40px);
+    --hunt-top: 2px;
+    --hunt-bottom: 2px;
+    --hunt-size: min(1150px, calc(100vw - 370px), calc(100dvh - var(--hunt-top) - var(--hunt-bottom)));
+    --hunt-side: calc((100vw - var(--hunt-size)) / 2 - 2 * var(--hunt-edge));
+  }
+  .board {
+    --maze-top: var(--hunt-top);
+    --maze-bottom: var(--hunt-bottom);
+    --tile: calc(var(--hunt-size) / 11);
+    --float-height: calc(var(--tile) * -.1);
+  }
+  .objective {
+    inset: 80px auto auto var(--hunt-edge);
+    width: min(244px, var(--hunt-side));
+    text-align: left;
+  }
+  .objective h1 { font-size: clamp(1.25rem, 2vw, 1.9rem); }
+  .objective p { margin-block: 6px; }
+  .tags { justify-content: flex-start; flex-wrap: wrap; }
+  .hud { inset-inline: var(--hunt-edge); grid-template-columns: 1fr 1fr; }
+  .nav { grid-column: 2; }
+  .meters {
+    position: absolute; top: clamp(236px, calc(386px - var(--hunt-side)), 284px); left: 0;
+    width: min(244px, var(--hunt-side));
+    justify-content: flex-start; flex-wrap: wrap; gap: 8px 12px; padding: 8px;
+  }
+  .mapPanel { top: 80px; right: var(--hunt-edge); width: min(192px, var(--hunt-side)); }
+  .legend { grid-template-columns: repeat(auto-fit, minmax(45px, 1fr)); gap: 5px; }
+  .penalties {
+    display: block; margin-top: 8px; padding: 8px;
+    border: 1px solid #c5996569; border-radius: 10px 4px; background: #160e24ed;
+    font: .72rem/1.35 var(--font-label), sans-serif;
+  }
+  .penalties h2 { margin: 0 0 5px; color: #ffdb9d; font-weight: 700; }
+  .penalties dl { display: grid; gap: 4px; margin: 0; }
+  .penalties dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; }
+  .penalties dt { display: flex; align-items: center; gap: 4px; }
+  .penalties dt svg { width: 12px; height: 12px; color: #ffb0a2; }
+  .penalties dd { margin: 0; color: #ffb0a2; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .penalties dl > div:last-child :is(dd, svg) { color: #b3ecff; }
+  .penalties p { margin: 5px 0 0; color: #cbbad4; }
+  .notice {
+    inset: auto auto 115px var(--hunt-edge);
+    width: min(252px, var(--hunt-side));
+    text-align: left;
+  }
+  .hintMessage { margin: 3px 0; }
+  .controls { inset-inline: var(--hunt-edge); }
+  .actions { max-width: var(--hunt-side); }
+  .tools { flex-wrap: wrap; justify-content: flex-end; }
+  .tileMarker { width: clamp(14px, calc(var(--tile) * .38), 36px); }
+  .player .actorSprite { inset: -24% -14% 6%; }
+  .avatarMarker { width: 29%; left: 35.5%; }
+  .monster .actorSprite { inset: -9% -4% 6%; }
+  .prop[data-prop="key"] {
+    inset: 0;
+    filter: brightness(1.75) drop-shadow(0 0 calc(var(--tile) * .058) #fff4a8) drop-shadow(0 0 calc(var(--tile) * .19) #ffbf42);
+  }
+  .tile:has([data-prop="key"])::before {
+    background: radial-gradient(circle, #ffe296 2%, #de9526a8 49%, #bc70194d 72%, transparent 94%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .stage *, .stage *::before, .stage *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
 }

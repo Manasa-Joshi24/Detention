@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import { ArrowUp, DoorClosed, KeyRound, LockKeyhole, TriangleAlert } from "lucide-react";
+import { ArrowUp, DoorClosed, KeyRound, LockKeyhole, Skull, TriangleAlert } from "lucide-react";
 import { AvatarPortrait } from "@/components/game/AvatarPortrait";
 import {
   huntCol, huntNeighbor, huntRow, huntVisible, huntVisibilityRadius, huntWalkable, huntWarning, HUNT_SIZE,
@@ -15,7 +15,7 @@ export const corridorLayer = (name: string) => `${corridorArt}/layers/${name}.we
 const cells = Array.from({ length: HUNT_SIZE * HUNT_SIZE }, (_, index) => index);
 const facingAngle: Record<HuntDirection, number> = { right: 0, down: 90, left: 180, up: 270 };
 const tilePosition = (cell: number) => ({ "--col": huntCol(cell), "--row": huntRow(cell) }) as CSSProperties;
-const markers = { key: KeyRound, locker: LockKeyhole, glass: TriangleAlert, curse: TriangleAlert, exit: DoorClosed };
+const markers = { key: KeyRound, locker: LockKeyhole, glass: TriangleAlert, curse: TriangleAlert };
 
 function TileProp({ id }: { id: string }) {
   const Marker = markers[id as keyof typeof markers];
@@ -67,10 +67,12 @@ export function HuntBoard({ maze, state, avatar, reduced, hint }: {
                 {shutter && <TileProp id={floor ? "shutter-open" : "shutter"} />}
                 {locker && <><TileProp id="locker" /><TileProp id="locker-open" /></>}
                 {maze.key === cell && !state.key && <TileProp id="key" />}
-                {maze.exit === cell && <TileProp id="exit" />}
                 {maze.glass.includes(cell) && <TileProp id="glass" />}
                 {maze.curses.includes(cell) && <TileProp id="curse" />}
               </>}
+              {maze.exit === cell && seen.has(cell) && (
+                <span className={styles.exitDoor} data-prop="exit"><span>EXIT</span></span>
+              )}
               {hint && cell === huntNeighbor(state.player, hint) && (
                 <span className={styles.routeArrow} style={{ rotate: `${facingAngle[hint] + 90}deg` }}><ArrowUp /></span>
               )}
@@ -130,7 +132,17 @@ export function HuntMiniMap({ maze, state }: { maze: HuntMaze; state: HuntState 
         <li data-marker="glass"><TriangleAlert aria-hidden />Glass</li>
         <li data-marker="curse"><TriangleAlert aria-hidden />Curse</li>
         <li data-marker="key"><KeyRound aria-hidden />Key</li>
+        <li data-marker="exit"><DoorClosed aria-hidden />Exit</li>
       </ul>
+      <section className={styles.penalties} aria-label="Score penalties">
+        <h2>Score penalties</h2>
+        <dl>
+          <div><dt><Skull aria-hidden />Monster caught</dt><dd>−10 points</dd></div>
+          <div><dt><TriangleAlert aria-hidden />Cursed floor</dt><dd>−5 points</dd></div>
+          <div><dt><TriangleAlert aria-hidden />Broken glass</dt><dd>0 points</dd></div>
+        </dl>
+        <p>Broken glass makes noise.</p>
+      </section>
     </aside>
   );
 }

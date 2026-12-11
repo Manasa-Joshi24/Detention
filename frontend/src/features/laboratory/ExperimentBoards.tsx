@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { Bolt, CircleDot, LockKeyhole, Minus, Plus, Power, Radiation } from "lucide-react";
 import {
-  beamColors, essences, inspectCircuit, recipeClues, rotatePorts, traceOptics,
-  type Circuit, type Optics, type Recipe,
+  beamColors, essences, inspectCircuit, measuredPotionLayers, potionCapacity, recipeClues, rotatePorts, traceOptics,
+  type Circuit, type Optics, type PotionLayer, type Recipe,
 } from "@/engine/laboratoryExperiment";
 import { audioService } from "@/services";
 import styles from "./Experiment.module.css";
@@ -115,30 +115,74 @@ export function OpticsBoard({ board, angles, rotate }: { board: Optics; angles: 
   );
 }
 
-export function ChemistryBench({ recipe, quantities, measure, reaction }: {
-  recipe: Recipe; quantities: number[]; measure: (index: number, value: number) => void;
+export function ChemistryBench({ recipe, quantities, layers, measure, reset, reaction, reduced }: {
+  recipe: Recipe; quantities: number[]; layers?: PotionLayer[];
+  measure: (index: number, value: number) => boolean; reset: () => boolean; reduced: boolean;
   reaction: 'idle' | 'mixing' | 'wrong' | 'solved';
 }) {
   const [selected, setSelected] = useState(0);
-  const [pour, setPour] = useState(0);
+  const [pour, setPour] = useState<{ index: number; id: number } | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  const bottles = useRef<(HTMLSpanElement | null)[]>([]);
+  const cylinder = useRef<HTMLDivElement>(null);
+  const pourAnimation = useRef<Animation | null>(null);
+  const capacity = useMemo(() => potionCapacity(recipe), [recipe]);
   const quantity = quantities[selected];
   const mixture = quantities.reduce((sum, amount) => sum + amount, 0);
+  const measuredLayers = measuredPotionLayers(quantities, layers);
+  const fill = Math.min(mixture / recipe.total, 1);
+  const limit = Math.max(quantity, Math.min(capacity, recipe.total - mixture + quantity));
+  const locked = reaction === "mixing" || reaction === "solved";
   const mixturePaint = quantities.reduce((stops, amount, i) => {
     if (amount) stops.push(`${potionPaint[i]} ${(quantities.slice(0, i + 1).reduce((sum, n) => sum + n, 0) / mixture) * 100}%`);
     return stops;
   }, [potionPaint[quantities.findIndex(Boolean)] ?? "#ab62ff"]);
+
   function choose(index: number) {
+    if (locked) return;
     setSelected(index);
     setDraft(null);
     audioService.playSfx("select");
   }
+
+  function animatePour(index: number) {
+    if (reduced) return;
+    pourAnimation.current?.cancel();
+    const bottle = bottles.current[index];
+    const glass = cylinder.current;
+    if (!bottle || !glass) return;
+    const from = bottle.getBoundingClientRect();
+    const to = glass.getBoundingClientRect();
+    // Bring the neck just above the cylinder opening before releasing the stream.
+    const x = to.left + to.width * .49 + from.height * .47 - (from.left + from.width / 2);
+    const y = to.top - from.height * .3 - (from.top + from.height / 2);
+    const tipped = `translate(${x}px, ${y}px) rotate(-108deg)`;
+    pourAnimation.current = bottle.animate([
+      { transform: "none", offset: 0 },
+      { transform: tipped, offset: .3 },
+      { transform: tipped, offset: .72 },
+      { transform: "none", offset: 1 },
+    ], { duration: 740, easing: "ease-in-out" });
+    setPour(previous => ({ index, id: (previous?.id ?? 0) + 1 }));
+  }
+
   function adjust(value: number) {
-    const amount = Math.min(recipe.total, Math.max(0, value));
-    if (!Number.isInteger(amount) || amount === quantity) return;
-    measure(selected, amount);
-    setPour(turn => turn + 1);
+    const amount = Math.min(limit, Math.max(0, value));
+    if (locked || !Number.isInteger(amount) || amount === quantity || !measure(selected, amount)) return;
+    if (amount > quantity) animatePour(selected);
+    else {
+      pourAnimation.current?.cancel();
+      setPour(null);
+    }
     audioService.playSfx("libraryPlacement");
+  }
+
+  function resetMeasures() {
+    if (!reset()) return;
+    pourAnimation.current?.cancel();
+    setPour(null);
+    setDraft(null);
+    audioService.playSfx("select");
   }
 
   return (
@@ -148,15 +192,21 @@ export function ChemistryBench({ recipe, quantities, measure, reaction }: {
         <section><h3>Balance notes</h3>{recipeClues(recipe).slice(2).map(clue => <p key={clue}>{clue}</p>)}</section>
       </div>
       <div className={styles.bottles} aria-label="Essence bottles">
-        {essences.map((essence, index) => (
-          <button type="button" key={essence} aria-pressed={selected === index} draggable
+        {essences.map((essence, index) => {
+          const remaining = Math.max(0, capacity - quantities[index]);
+          const art = sprite(`potion-${["violet", "blue", "gold", "green"][index]}`);
+          return <button type="button" key={essence} aria-pressed={selected === index} draggable={!locked} disabled={locked}
             onDragStart={event => event.dataTransfer.setData("text/plain", String(index))}
             onClick={() => choose(index)} className={styles.bottle}>
-            <Image src={sprite(`potion-${["violet", "blue", "gold", "green"][index]}`)} width={100} height={144} unoptimized loading="eager" alt=""
-              draggable={false} style={{ "--potion": potionPaint[index] } as CSSProperties} />
-            <strong>{essence}</strong><span>{quantities[index]} mL</span>
-          </button>
-        ))}
+            <span className={styles.bottleArt} ref={node => { bottles.current[index] = node; }}
+              data-pouring={pour?.index === index} data-remaining={remaining}
+              style={{ "--potion": potionPaint[index], "--bottle-level": `${53 + 35 * (1 - remaining / capacity)}%` } as CSSProperties}>
+              <Image src={art} width={100} height={144} unoptimized loading="eager" alt="" draggable={false} />
+              <Image className={styles.bottleEmpty} src={art} width={100} height={144} unoptimized loading="eager" alt="" draggable={false} />
+            </span>
+            <strong>{essence}</strong><span>{remaining} mL remaining</span>
+          </button>;
+        })}
       </div>
       <div className={styles.glassware}
         onDragOver={event => event.preventDefault()}
@@ -165,10 +215,16 @@ export function ChemistryBench({ recipe, quantities, measure, reaction }: {
           const value = event.dataTransfer.getData("text/plain");
           if (/^[0-3]$/.test(value)) choose(Number(value));
         }}>
-        <div className={styles.cylinder} style={{ "--liquid": potionPaint[selected], "--fill": `${quantity / recipe.total * 100}%` } as CSSProperties}>
+        <div ref={cylinder} className={styles.cylinder} style={{ "--fill": `${fill * 100}%` } as CSSProperties}>
           <Image src={sprite("empty-cylinder")} width={94} height={216} unoptimized loading="eager" alt="Measuring cylinder" />
-          <span className={styles.liquid} aria-hidden="true" />
-          {pour > 0 && <span key={pour} className={styles.pour} aria-hidden="true" />}
+          <div className={styles.liquid} aria-hidden="true">
+            {measuredLayers.map(({ index, amount }, order) => (
+              <span key={order} data-essence={essences[index]} data-amount={amount}
+                style={{ flexGrow: amount, "--liquid": potionPaint[index] } as CSSProperties} />
+            ))}
+          </div>
+          {pour && !reduced && <span key={pour.id} className={styles.pour} aria-hidden="true"
+            style={{ "--liquid": potionPaint[pour.index] } as CSSProperties} />}
           <div className={styles.scale} aria-hidden="true">
             {[1, .75, .5, .25, 0].map(level => <span key={level} style={{ bottom: `${level * 100}%` }}>{Math.round(recipe.total * level)}</span>)}
           </div>
@@ -176,17 +232,18 @@ export function ChemistryBench({ recipe, quantities, measure, reaction }: {
         <div className={styles.measure}>
           <label htmlFor="lab-quantity">{essences[selected]} essence</label>
           <div>
-            <button type="button" onClick={() => { setDraft(null); adjust(quantity - 1); }} aria-label="Remove one millilitre"><Minus size={17} /></button>
-            <input id="lab-quantity" type="number" inputMode="numeric" min={0} max={recipe.total} step={1}
+            <button type="button" disabled={locked || quantity === 0} onClick={() => { setDraft(null); adjust(quantity - 1); }} aria-label="Remove one millilitre"><Minus size={17} /></button>
+            <input id="lab-quantity" type="number" inputMode="numeric" min={0} max={limit} step={1} disabled={locked}
               value={draft ?? quantity} aria-label={`${essences[selected]} quantity in millilitres`}
               onChange={event => {
                 const value = event.target.value;
                 setDraft(value === "" ? "" : null);
                 if (/^\d+$/.test(value)) adjust(Number(value));
               }} onBlur={() => setDraft(null)} />
-            <button type="button" onClick={() => { setDraft(null); adjust(quantity + 1); }} aria-label="Add one millilitre"><Plus size={17} /></button>
+            <button type="button" disabled={locked || quantity >= limit} onClick={() => { setDraft(null); adjust(quantity + 1); }} aria-label="Add one millilitre"><Plus size={17} /></button>
           </div>
-          <span>{mixture} / {recipe.total} mL measured</span>
+          <span aria-live="polite">{mixture} / {recipe.total} mL measured</span>
+          <button type="button" className={styles.resetMeasure} onClick={resetMeasures} disabled={locked || mixture === 0}>Reset mixture</button>
         </div>
         <div className={styles.beaker} style={{ "--mix": `linear-gradient(0deg, ${mixturePaint.join(",")}, #efe6ff)`,
           "--mix-fill": `${Math.min(mixture / recipe.total, 1) * 60}%` } as CSSProperties}>
