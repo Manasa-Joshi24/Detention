@@ -26,7 +26,7 @@ export function TrialSprite({ kind, id, className }: {
 export function Librarian({ mood, className }: { mood: string; className?: string }) {
   return (
     <div className={`${styles.librarian} ${className ?? ""}`} data-mood={mood} aria-hidden="true">
-      <Image src={`${libraryArt}/sprites/librarian.webp`} alt="" fill unoptimized draggable={false} />
+      <Image src={`${libraryArt}/sprites/librarian.webp`} alt="" fill unoptimized loading="eager" fetchPriority="high" draggable={false} />
     </div>
   );
 }
