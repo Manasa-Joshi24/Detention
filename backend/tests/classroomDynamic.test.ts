@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateClassroomPuzzles } from '../src/engine/classroomPuzzles';
+import { generateClassroomPuzzles, ORDERED_CLASSROOM_SEED_PREFIX } from '../src/engine/classroomPuzzles';
 import { evaluateClassroomDynamic } from '../src/engine/classroom';
 import { generateClassroomPuzzles as generateFrontendClassroomPuzzles } from '../../frontend/src/engine/classroomPuzzles';
 
@@ -33,6 +33,22 @@ describe('dynamic classroom server validation', () => {
       const backend = generateClassroomPuzzles(seed);
       expect(backend).toEqual(frontend);
     }
+  });
+
+  it('uses the journal order for new sessions while keeping historical combinations valid', () => {
+    const seed = ORDERED_CLASSROOM_SEED_PREFIX + 'new-session';
+    const puzzle = generateFrontendClassroomPuzzles(seed);
+    expect(puzzle).toEqual(generateClassroomPuzzles(seed));
+    expect(puzzle.clueOrder).toEqual(['book', 'clock', 'register', 'root']);
+    expect(puzzle.instructions).toEqual([
+      '1st: Knowledge / Book', '2nd: Time / Clock',
+      '3rd: Attendance / Register', '4th: Mathematics / Greater Root',
+    ]);
+    expect(puzzle.combination).toBe([
+      puzzle.cipher.numberWord, puzzle.clock.digit, puzzle.sequence.digit, puzzle.quadratic.greaterRoot,
+    ].join(''));
+    expect(evaluateClassroomDynamic(solvedPayload(seed), seed).ok).toBe(true);
+    expect(generateFrontendClassroomPuzzles('legacy-fixed').combination).toBe('7635');
   });
 
   it('validates the generated answer and calculates the room score on the server', () => {

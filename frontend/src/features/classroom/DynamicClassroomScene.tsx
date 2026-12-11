@@ -540,7 +540,7 @@ export function DynamicClassroomScene() {
                     className="pointer-events-none select-none object-contain drop-shadow-[0_18px_38px_rgba(0,0,0,0.7)]"
                   />
                   {notebookOpened && (
-                    <div className="absolute inset-x-[13%] inset-y-[15%] z-10 grid grid-cols-2 gap-[10%] text-center font-serif text-[#392414]">
+                    <div className={`${styles.inkWriting} absolute inset-x-[13%] inset-y-[15%] z-10 grid grid-cols-2 gap-[10%] text-center`}>
                       {/* Left Page */}
                       <div className="flex flex-col items-center justify-center px-2">
                         <BookOpen size={20} className="mb-2 text-[#77532e]" />
@@ -563,7 +563,7 @@ export function DynamicClassroomScene() {
                         <button
                           type="button"
                           onClick={() => inspectObject("blackboard")}
-                          className="mt-3 min-h-10 rounded-full border border-[#8a6336] bg-[#26172f] px-4 text-xs font-semibold text-[#ffe6b6] shadow hover:bg-[#372047] sm:text-sm"
+                          className={`${styles.writtenAction} mt-1`}
                         >
                           Examine the equation
                         </button>
@@ -601,12 +601,12 @@ export function DynamicClassroomScene() {
                     sizes="(max-width: 768px) 92vw, 820px"
                     className="pointer-events-none select-none object-contain drop-shadow-[0_18px_38px_rgba(0,0,0,0.7)]"
                   />
-                  <div className="absolute inset-x-[12%] top-[21%] bottom-[14%] z-10 flex flex-col items-center justify-center text-center text-[#f1f4ee] [text-shadow:0_0_8px_rgba(205,239,216,0.55)]">
+                  <div className={`${styles.chalkWriting} absolute inset-x-[12%] top-[21%] bottom-[14%] z-10 flex flex-col items-center justify-center text-center`}>
                     <motion.p
                       initial={{ clipPath: "inset(0 100% 0 0)" }}
                       animate={{ clipPath: "inset(0 0 0 0)" }}
                       transition={{ duration: 0.9, ease: "easeOut" }}
-                      className="font-mono text-lg font-semibold tracking-wide sm:text-3xl"
+                      className="text-lg font-semibold tracking-wide sm:text-3xl"
                     >
                       {puzzle.quadratic.equation}
                     </motion.p>
@@ -618,7 +618,7 @@ export function DynamicClassroomScene() {
                       onSubmit={(e) =>
                         submit(e, "blackboard", `${answer("root-one")}, ${answer("root-two")}`)
                       }
-                      className="mt-3 flex w-full max-w-md flex-col items-center gap-2.5"
+                      className="mt-2 flex w-full max-w-md flex-col items-center"
                     >
                       <div className="flex w-full items-center justify-center gap-3">
                         <label htmlFor="classroom-root-one" className="flex items-center gap-1.5 font-serif text-base sm:text-lg">
@@ -631,7 +631,7 @@ export function DynamicClassroomScene() {
                             }
                             placeholder="?"
                             autoComplete="off"
-                          className="h-10 w-16 rounded-md border-0 border-b-2 border-dashed border-[#eaf7e8]/80 bg-transparent text-center font-mono text-lg text-white [text-shadow:0_0_8px_rgba(220,255,222,0.75)] outline-none focus:bg-white/5 focus:ring-2 focus:ring-violet-300"
+                            className={`${styles.writtenInput} w-12 sm:w-16`}
                           />
                         </label>
                         <label htmlFor="classroom-root-two" className="flex items-center gap-1.5 font-serif text-base sm:text-lg">
@@ -644,25 +644,26 @@ export function DynamicClassroomScene() {
                             }
                             placeholder="?"
                             autoComplete="off"
-                            className="h-10 w-16 rounded-md border border-[#d7ebd8]/60 bg-[#0d1913]/85 text-center font-mono text-lg text-white outline-none focus:ring-2 focus:ring-violet-300"
+                            className={`${styles.writtenInput} w-12 sm:w-16`}
                           />
                         </label>
+                      </div>
+                      <div className="flex items-center gap-4">
                         <button
                           type="button"
                           onClick={() => act(revealHint("blackboard"))}
-                          className="h-10 shrink-0 rounded-md border border-[#d7ebd8]/45 px-2.5 text-xs text-[#f5f2df] hover:bg-white/10"
+                          className={`${styles.writtenAction} ${styles.hintAction}`}
                         >
                           Hint −5
                         </button>
+                        <button
+                          type="submit"
+                          disabled={solved("blackboard")}
+                          className={styles.writtenAction}
+                        >
+                          {solved("blackboard") ? "Roots Recorded ✓" : "Submit Answer"}
+                        </button>
                       </div>
-
-                      <button
-                        type="submit"
-                        disabled={solved("blackboard")}
-                        className="min-h-10 rounded-full border border-violet-300/70 bg-violet-900/80 px-6 text-xs font-semibold text-white shadow hover:bg-violet-800 disabled:opacity-55 sm:text-sm"
-                      >
-                        {solved("blackboard") ? "Roots Recorded ✓" : "Submit Answer"}
-                      </button>
                     </form>
                   </div>
                 </div>
@@ -674,7 +675,7 @@ export function DynamicClassroomScene() {
                 key="register"
                 title="Attendance · A Missing Name"
                 solved={solved("register")}
-                feedback={feedback}
+                feedback={null}
                 onClose={() => {
                   clearAutoReturn();
                   setHotspot(null);
@@ -697,19 +698,24 @@ export function DynamicClassroomScene() {
                     className="pointer-events-none select-none object-contain drop-shadow-[0_18px_38px_rgba(0,0,0,0.7)]"
                   />
                   {/* Both content columns sit inside their parchment writing frames. */}
-                  <div className="absolute left-[13%] right-[53%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center text-[#352212] sm:px-2">
+                  <div className={`${styles.inkWriting} absolute left-[13%] right-[53%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center sm:px-2`}>
                     <p className="font-serif text-xs leading-snug sm:text-sm">
                       Complete the sequence. The <strong>tens digit</strong> of
                       the missing number is the clue.
                     </p>
-                    <p className="mt-3 font-mono text-sm font-bold leading-relaxed tracking-wide sm:text-lg">
+                    <p className="mt-3 text-sm font-bold leading-relaxed tracking-wide tabular-nums sm:text-lg">
                       {puzzle.sequence.sequence.join(", ")},{" "}
-                      <span className="text-violet-800 underline decoration-dotted underline-offset-4">?</span>
+                      <span className="underline decoration-dotted underline-offset-4">?</span>
                     </p>
+                    {feedback && (
+                      <p className={styles.pageNote} data-kind={feedback.kind} aria-live="polite">
+                        {feedback.message}
+                      </p>
+                    )}
                   </div>
-                  <div className="absolute left-[54%] right-[13%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center text-[#352212] sm:px-2">
+                  <div className={`${styles.inkWriting} absolute left-[54%] right-[13%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center sm:px-2`}>
                     <p className="font-serif text-xs font-semibold leading-snug sm:text-sm">Record the number that completes the roll.</p>
-                    <form onSubmit={(e) => submit(e, "register")} className="mt-3 flex w-full flex-col items-center gap-2">
+                    <form onSubmit={(e) => submit(e, "register")} className="mt-1 flex w-full flex-col items-center">
                       <input
                         id="answer-register"
                         aria-label="Missing attendance number"
@@ -717,19 +723,19 @@ export function DynamicClassroomScene() {
                         onChange={(e) => setAnswers((a) => ({ ...a, register: e.target.value }))}
                         placeholder="Missing number"
                         autoComplete="off"
-                        className="h-10 w-full min-w-0 rounded border-b-2 border-[#76502e]/75 bg-[#f6e7c5]/65 px-2 text-center font-mono text-sm font-semibold text-[#302116] outline-none focus:bg-[#fff1d4] focus:ring-2 focus:ring-violet-500 sm:text-base"
+                        className={`${styles.writtenInput} w-full max-w-32 min-w-0`}
                       />
-                      <div className="flex w-full flex-wrap items-center justify-center gap-1.5">
+                      <div className="flex w-full justify-center gap-2">
                         <button
                           type="button"
                           onClick={() => act(revealHint("register"))}
-                          className="min-h-8 rounded border border-[#806342]/65 px-2 text-[11px] font-semibold text-[#47321f] hover:bg-amber-100/70"
+                          className={`${styles.writtenAction} ${styles.hintAction}`}
                         >Hint −5</button>
                         <button
                           type="submit"
                           disabled={solved("register")}
-                          className="min-h-9 rounded-full bg-violet-900 px-3 text-[11px] font-semibold text-[#fff0d1] shadow hover:bg-violet-800 disabled:opacity-55 sm:px-4 sm:text-xs"
-                        >{solved("register") ? "Recorded ✓" : "Submit Answer"}</button>
+                          className={styles.writtenAction}
+                        >{solved("register") ? "Recorded ✓" : "Record"}</button>
                       </div>
                     </form>
                   </div>
@@ -827,7 +833,7 @@ export function DynamicClassroomScene() {
                     : "Choose a Volume from the Shelf"
                 }
                 solved={solved("bookshelf")}
-                feedback={feedback}
+                feedback={classroom.selectedBook && !bookOpening ? null : feedback}
                 onClose={() => {
                   clearAutoReturn();
                   if (bookPullTimerRef.current !== null) {
@@ -937,6 +943,11 @@ export function DynamicClassroomScene() {
                             <p className={styles.bookCipherText}>{puzzle.cipher.ciphertext}</p>
                             <p className={styles.bookPageInstruction}>Use the arrows until Shift matches the smaller root ({puzzle.quadratic.smallerRoot}). Read the preview and enter that number word.</p>
                             <p className={styles.bookPreview}>Decoded preview <strong>{decodedPreview}</strong></p>
+                            {feedback && (
+                              <p className={styles.pageNote} data-kind={feedback.kind} aria-live="polite">
+                                {feedback.message}
+                              </p>
+                            )}
                           </section>
                           <section className={styles.bookRightPage} aria-label="Cipher decoder">
                             <DecoderWheel
@@ -962,19 +973,19 @@ export function DynamicClassroomScene() {
                                 }
                                 placeholder="Number word"
                                 autoComplete="off"
-                                className={styles.bookAnswerInput}
+                                className={`${styles.writtenInput} col-span-full w-full min-w-0`}
                               />
                               <button
                                 type="submit"
                                 disabled={solved("bookshelf")}
-                                className={styles.bookActionButton}
+                                className={styles.writtenAction}
                               >
                                 {solved("bookshelf") ? "Decoded ✓" : "Record Word"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => act(revealHint("bookshelf"))}
-                                className={styles.bookHintButton}
+                                className={`${styles.writtenAction} ${styles.hintAction}`}
                               >
                                 Hint −5
                               </button>
@@ -987,6 +998,11 @@ export function DynamicClassroomScene() {
                             <p className={styles.bookPageEyebrow}>Volume {classroom.selectedBook}</p>
                             <h3>An ordinary volume</h3>
                             <p className={styles.bookPageInstruction}>The cipher is hidden in a book matching the greater root.</p>
+                            {feedback && (
+                              <p className={styles.pageNote} data-kind={feedback.kind} aria-live="polite">
+                                {feedback.message}
+                              </p>
+                            )}
                           </section>
                           <section className={styles.bookWrongPage} aria-label="Return to shelf">
                             <Sparkles size={22} aria-hidden="true" />
@@ -994,7 +1010,7 @@ export function DynamicClassroomScene() {
                             <button
                               type="button"
                               onClick={() => act(selectBook(0))}
-                              className={styles.bookActionButton}
+                              className={styles.writtenAction}
                             >
                               Return to Shelf
                             </button>
@@ -1383,8 +1399,8 @@ export function DynamicClassroomScene() {
           <ClassroomJournal
             classroom={classroom}
             solvedCount={solvedCount}
-            hasKeyInInventory={inventory.includes("classroom_key")}
             instructions={puzzle.instructions}
+            hasKeyInInventory={inventory.includes("classroom_key")}
             nextObjectiveText={nextObjectiveText}
             onAssembleFragments={() => act(assemble())}
             keyInventoryRef={keyInventoryRef}
@@ -1483,8 +1499,8 @@ function DecoderWheel({
           style={{ transform: `rotate(${angle}deg)` }}
         >
           <span
-            className={`absolute left-1/2 grid h-[7%] min-h-[6px] w-[7%] min-w-[6px] -translate-x-1/2 place-items-center rounded-full font-mono text-[6px] font-extrabold leading-none sm:text-[8px] ${
-              inner ? "text-[#653b7b]" : "text-[#49331e]"
+            className={`absolute left-1/2 grid h-[7%] min-h-[6px] w-[7%] min-w-[6px] -translate-x-1/2 place-items-center rounded-full font-serif text-[6px] font-extrabold leading-none sm:text-[8px] ${
+              inner ? "text-[#744525]" : "text-[#49331e]"
             }`}
             style={{ top: labelTop, transform: `translateX(-50%) rotate(${-angle}deg)` }}
           >
@@ -1496,11 +1512,11 @@ function DecoderWheel({
 
   return (
     <div
-      className="my-1 flex flex-col items-center justify-center gap-2"
+      className="my-1 flex flex-col items-center justify-center sm:gap-2"
       role="group"
       aria-label="Two-ring alphabet decoder wheel"
     >
-      <div className="relative h-[clamp(96px,16vw,184px)] w-[clamp(96px,16vw,184px)] rounded-full border-[3px] border-[#9a6f3b] bg-[#e4cfaa] shadow-[0_0_22px_rgba(168,85,247,0.3)]">
+      <div className="relative h-[clamp(84px,16vw,184px)] w-[clamp(84px,16vw,184px)] rounded-full border-[3px] border-[#9a6f3b] bg-[#e4cfaa]/60">
         <div className="pointer-events-none absolute inset-2 rounded-full border border-[#947047]/70" />
         <div className="absolute inset-0">{ring("3.5%")}</div>
         <div
@@ -1510,7 +1526,7 @@ function DecoderWheel({
         >
           {ring("19%", true)}
         </div>
-        <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[31%] w-[31%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#a2794b] bg-[#f4e6c9] text-center text-[6px] font-semibold uppercase leading-tight tracking-wide text-[#57402d] sm:text-[8px]">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 grid h-[31%] w-[31%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#a2794b] bg-[#f4e6c9]/60 text-center text-[6px] font-semibold uppercase leading-tight tracking-wide text-[#57402d] sm:text-[8px]">
           Caesar
           <br />
           decoder
@@ -1521,18 +1537,18 @@ function DecoderWheel({
           type="button"
           aria-label="Rotate inner alphabet ring backward"
           onClick={() => onRotate(-1)}
-          className="h-8 w-8 shrink-0 rounded-full border border-[#87623c] bg-[#f2e0bd] text-sm font-bold text-[#47321f] hover:bg-[#fff0d0]"
+          className={`${styles.writtenAction} w-8 shrink-0`}
         >
           ◀
         </button>
-        <span className="min-w-12 text-center font-mono text-[10px] font-semibold text-[#49331f]">
+        <span className="min-w-12 text-center text-xs font-semibold tabular-nums text-[#49331f]">
           Shift {shift}
         </span>
         <button
           type="button"
           aria-label="Rotate inner alphabet ring forward"
           onClick={() => onRotate(1)}
-          className="h-8 w-8 shrink-0 rounded-full border border-[#87623c] bg-[#f2e0bd] text-sm font-bold text-[#47321f] hover:bg-[#fff0d0]"
+          className={`${styles.writtenAction} w-8 shrink-0`}
         >
           ▶
         </button>

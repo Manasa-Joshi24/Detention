@@ -1,0 +1,597 @@
+.hall {
+  --u: clamp(10px, 1vw, 14px);
+  --gold: #f9d98c;
+  --muted: #d5c4d9;
+  --gold-line: #bb863956;
+  --metallic-text: linear-gradient(#fff6d3 10%, #ffe29b 43%, #bc7827 74%, #f8d788);
+  --beveled-frame: linear-gradient(120deg, #765024, #eac27d 27%, #66401c 52%, #dba85e 78%, #6b4119);
+  isolation: isolate;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 30%, #48225e9c, transparent 49%),
+    radial-gradient(ellipse at 50% 103%, #7b402956, transparent 54%),
+    radial-gradient(ellipse at 50% 45%, #131223, #090814 75%, #05050b);
+}
+
+.artwork,
+.artwork::before,
+.artwork::after {
+  position: absolute;
+  inset: 0;
+}
+
+/* Reveal the hall, flags, and floor around the artwork's sample interface. */
+.artwork::before,
+.artwork::after {
+  content: "";
+  background: url("/images/leaderboard/midnight_hall_of_fame_leaderboard.png") center / 100% 100% no-repeat;
+}
+
+.artwork::before {
+  mask-image:
+    linear-gradient(90deg, #000 8%, transparent 12%, transparent 88%, #000 92%),
+    linear-gradient(transparent 7.5%, #000 10%);
+  mask-composite: intersect;
+}
+
+.artwork::after {
+  mask-image:
+    linear-gradient(90deg, #000 21%, transparent 24%, transparent 76%, #000 79%),
+    linear-gradient(transparent 7.5%, #000 11%, #000 42%, transparent 49%),
+    linear-gradient(transparent 96%, #000 98%);
+  mask-composite: intersect, add;
+}
+
+.leaderboard {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(20px, 3vh, 34px) clamp(24px, 5.5vw, 84px) 32px;
+}
+
+.hallHero {
+  text-align: center;
+}
+
+.wordmark {
+  margin: 0;
+  color: #f5eafa;
+  font: 700 clamp(24px, 2.5vw, 39px)/1 var(--font-display), Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  text-shadow: 0 2px 12px #07040c, 0 0 20px #bc7bdf66;
+}
+
+.wordmark span {
+  display: block;
+  margin-top: 6px;
+  color: var(--gold);
+  font: 700 10px/1.2 var(--font-space-grotesk), sans-serif;
+  letter-spacing: .36em;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.title h1 {
+  margin: 0;
+  color: var(--gold);
+  background: var(--metallic-text);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font: 700 clamp(28px, 3.4vw, 54px)/1.12 var(--font-display), Georgia, serif;
+  filter: drop-shadow(0 3px 2px #07040c) drop-shadow(0 0 18px #d47d3e66);
+}
+
+.titleLaurel {
+  flex: 0 0 auto;
+  width: clamp(22px, 3vw, 42px);
+  height: clamp(40px, 4vw, 64px);
+}
+
+.subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 4px 0 0;
+  color: #f2d9ab;
+  font: 700 12px/1.4 var(--font-space-grotesk), sans-serif;
+  letter-spacing: .27em;
+  text-transform: uppercase;
+}
+
+.subtitle::before,
+.subtitle::after {
+  content: "";
+  width: min(6vw, 84px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #eebf6f);
+}
+
+.subtitle::after {
+  transform: scaleX(-1);
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(24px, 3.6vw, 52px);
+  width: min(100%, 738px);
+  margin: 22px auto 8px;
+}
+
+.pedestal {
+  --metal: #eee6f6;
+  --metal-shadow: #655a76;
+  --aura: #a77cff;
+  --crest-surface: #21182f;
+  --crest-shape: polygon(50% 0, 98% 19%, 98% 78%, 50% 100%, 2% 78%, 2% 19%);
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  padding-top: 14px;
+  text-align: center;
+  isolation: isolate;
+  filter: drop-shadow(0 12px 14px #050308c9);
+}
+
+.pedestal[data-rank="1"] {
+  --metal: #ffda82;
+  --metal-shadow: #99601f;
+  --aura: #f8ad48;
+  --crest-surface: #641624;
+  grid-column: 2;
+}
+
+.pedestal[data-rank="3"] {
+  --metal: #f8b384;
+  --metal-shadow: #864229;
+  --aura: #e87965;
+  --crest-surface: #3b1c2b;
+  grid-column: 3;
+}
+
+.pennants {
+  position: absolute;
+  z-index: -1;
+  inset: 44px -13px 12px;
+  background:
+    repeating-linear-gradient(90deg, #34061788 0 6px, #9e233533 9px 16px),
+    linear-gradient(#ce9553 0 3px, #721529 5px, #310819);
+  clip-path: polygon(0 0, 50% 18%, 100% 0, 98% 90%, 93% 83%, 88% 100%, 84% 90%, 75% 96%, 50% 59%, 25% 96%, 16% 90%, 12% 100%, 7% 83%, 2% 90%);
+}
+
+.emblem {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translateX(-50%);
+  color: var(--metal);
+  fill: var(--metal-shadow);
+  filter: drop-shadow(0 0 8px var(--aura));
+}
+
+.pedestal[data-rank="1"] .emblem {
+  top: -9px;
+  width: 45px;
+  height: 45px;
+}
+
+.crest {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 233px;
+  padding: 22px 20px 35px;
+  isolation: isolate;
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--aura) 65%, transparent));
+}
+
+.crest::before,
+.crest::after {
+  content: "";
+  position: absolute;
+  clip-path: var(--crest-shape);
+}
+
+.crest::before {
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(135deg, var(--metal-shadow), var(--metal) 31%, var(--metal-shadow) 52%, var(--metal) 77%, var(--metal-shadow));
+}
+
+.crest::after {
+  z-index: -1;
+  inset: 4px 5px 6px;
+  background:
+    radial-gradient(ellipse at 50% 39%, #9246e37a, transparent 47%),
+    linear-gradient(175deg, #110e16 10%, var(--crest-surface) 72%, #180c17);
+}
+
+.pedestal[data-rank="1"] .crest {
+  min-height: 264px;
+  padding-top: 25px;
+}
+
+.medallion {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border: 3px solid var(--metal);
+  border-radius: 50%;
+  background: #271339;
+  box-shadow: 0 0 0 2px var(--metal-shadow), 0 0 24px #aa61f6a6;
+}
+
+.pedestal[data-rank="1"] .medallion {
+  width: 113px;
+  height: 113px;
+}
+
+.medallion > svg[role="img"] {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.laurel {
+  position: absolute;
+  left: -25px;
+  bottom: -12px;
+  width: 37px;
+  height: 69px;
+  rotate: -19deg;
+  filter: drop-shadow(0 2px 3px #110a14);
+}
+
+.laurel:last-child {
+  left: auto;
+  right: -25px;
+  rotate: 19deg;
+}
+
+.laurel path:not(:first-child) {
+  fill: var(--metal);
+  stroke: var(--metal-shadow);
+}
+
+.place {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  margin-top: -5px;
+  padding: 1px 10px;
+  border: 1px solid var(--metal-shadow);
+  border-radius: 10px 3px;
+  color: var(--metal);
+  background: #1c101c;
+  font: 700 14px/1 var(--font-space-mono), monospace;
+}
+
+.place small,
+.student small {
+  color: #f0c2ff;
+  font: 700 10px/1 var(--font-space-grotesk), sans-serif;
+  text-transform: uppercase;
+}
+
+.crest h2 {
+  max-width: 100%;
+  margin: 6px 0 4px;
+  color: var(--metal);
+  font: 700 clamp(15px, 1.45vw, 22px)/1.15 var(--font-display), Georgia, serif;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 3px #140b10;
+}
+
+.pedestal[data-rank="1"] h2 {
+  font-size: clamp(18px, 1.85vw, 27px);
+}
+
+.podiumScore,
+.podiumTime,
+.tableScore,
+.tableTime,
+.rankBadge,
+.rankFooter nav {
+  font-family: var(--font-space-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.podiumScore,
+.podiumTime {
+  margin: 0;
+  color: #f6e6cf;
+  font-size: 13px;
+}
+
+.podiumScore strong {
+  color: var(--metal);
+  font-size: 17px;
+}
+
+.podiumTime {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.podiumTime svg {
+  width: 14px;
+  height: 14px;
+  color: var(--metal);
+}
+
+.rankPanel {
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  corner-shape: bevel;
+  background:
+    radial-gradient(ellipse at 50% -10%, #352042, #100e16 58%, #0e0c12) padding-box,
+    var(--beveled-frame) border-box;
+  box-shadow: inset 0 0 0 3px #e6b97015, 0 14px 45px #05020bb8, 0 0 26px #a655d232;
+}
+
+.panelHeading,
+.rankFooter,
+.tableActions,
+.rankFooter nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.panelHeading,
+.rankFooter {
+  justify-content: space-between;
+  padding: 12px 3px;
+}
+
+.panelHeading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--gold);
+  font: 700 clamp(16px, 1.55vw, 23px)/1.2 var(--font-display), Georgia, serif;
+}
+
+.panelHeading h2 svg {
+  width: 22px;
+  height: 22px;
+}
+
+.panelHeading p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.action,
+.textAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  color: #f9e9cc;
+  font: 700 13px/1 var(--font-space-grotesk), sans-serif;
+  cursor: pointer;
+}
+
+.action {
+  min-width: 44px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  corner-shape: bevel;
+  background: linear-gradient(#2b2030, #140f18) padding-box, var(--beveled-frame) border-box;
+}
+
+.action:hover:enabled {
+  color: #fff5d2;
+  box-shadow: inset 0 0 14px #b36ae05c;
+}
+
+.action:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.action svg,
+.textAction svg,
+.rankTable thead svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--gold);
+}
+
+.action:focus-visible,
+.textAction:focus-visible {
+  outline: 2px solid #f2cbff;
+  outline-offset: 3px;
+}
+
+.textAction {
+  padding-inline: 4px;
+  color: var(--muted);
+}
+
+.textAction:hover {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+.latest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border: 1px solid #c78bf071;
+  background: #432252a3;
+  color: #f1d9fc;
+  font-size: 13px;
+}
+
+.latest > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+}
+
+.latest svg {
+  width: 14px;
+}
+
+.latest strong {
+  color: var(--gold);
+}
+
+.rankTable {
+  width: 100%;
+  border: 1px solid var(--gold-line);
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
+}
+
+.rankTable thead th {
+  padding: 9px 12px;
+  border-block-end: 1px solid #c28c4d9c;
+  color: var(--gold);
+  background: linear-gradient(#551e29, #320f1d);
+  font: 700 12px/1.2 var(--font-space-grotesk), sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.rankTable thead svg {
+  display: inline-block;
+  margin-right: 3px;
+  vertical-align: -3px;
+}
+
+.rankTable td,
+.rankTable tbody th {
+  padding: 5px 12px;
+  color: #f4e9de;
+}
+
+.rankTable tbody tr + tr > * {
+  border-top: 1px solid var(--gold-line);
+}
+
+.rankTable tbody tr:nth-child(even) {
+  background: #48264335;
+}
+
+.rankTable tbody tr:hover,
+.rankTable tr[data-current="true"] {
+  background: #703b905e;
+}
+
+.rankTable tr[data-current="true"] th {
+  box-shadow: inset 2px 0 #d193ff;
+}
+
+.rankBadge {
+  display: inline-grid;
+  min-width: 34px;
+  min-height: 26px;
+  place-items: center;
+  border: 1px solid #ca9760;
+  border-radius: 5px;
+  corner-shape: bevel;
+  color: var(--gold);
+  background: #25191e;
+}
+
+.student {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.student > svg {
+  width: 33px;
+  height: 33px;
+  flex: none;
+  border: 1px solid #ca9760;
+  border-radius: 50%;
+}
+
+.rankTable .tableScore {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.tableScore span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.rankFooter {
+  padding-block: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.rankFooter:empty {
+  display: none;
+}
+
+.rankFooter nav {
+  margin-left: auto;
+}
+
+.empty {
+  margin: 0;
+  padding: 28px 12px;
+  border-top: 1px solid var(--gold-line);
+  color: var(--muted);
+  text-align: center;
+}
+
+.hallNav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 20px;
+}
+
+.hallNav[data-reduced="true"] button {
+  transition: none;
+}
+
+.hallNav[data-reduced="true"] button:hover:enabled {
+  transform: none;
+}

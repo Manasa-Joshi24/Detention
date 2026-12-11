@@ -503,7 +503,7 @@
 .bookPageEyebrow {
   margin: 0 0 9px;
   color: #765331;
-  font: 700 clamp(8px, .7vw, 11px)/1.1 var(--font-label), Georgia, serif;
+  font: 700 clamp(8px, .7vw, 11px)/1.1 Georgia, serif;
   letter-spacing: .13em;
   text-transform: uppercase;
 }
@@ -514,8 +514,8 @@
 }
 .bookCipherText {
   margin: 4px 0 11px;
-  color: #4e2877;
-  font: 700 clamp(15px, 1.7vw, 25px)/1.15 var(--font-mono), monospace;
+  color: #4b2b1c;
+  font: 700 clamp(15px, 1.7vw, 25px)/1.15 Georgia, serif;
   letter-spacing: .17em;
   overflow-wrap: anywhere;
 }
@@ -533,8 +533,8 @@
 .bookPreview strong {
   display: block;
   margin-top: 4px;
-  color: #452561;
-  font: 700 clamp(13px, 1.1vw, 17px)/1.2 var(--font-mono), monospace;
+  color: #4b2b1c;
+  font: 700 clamp(13px, 1.1vw, 17px)/1.2 Georgia, serif;
   letter-spacing: .12em;
 }
 .bookRightPage {
@@ -555,51 +555,49 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px;
 }
-.bookAnswerInput {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-width: 0;
-  height: 36px;
-  border: 1px solid rgba(111, 77, 43, .62);
-  border-radius: 8px;
-  background: rgba(255, 249, 230, .82);
-  padding: 0 10px;
-  color: #362319;
-  font: 600 12px/1 var(--font-mono), monospace;
+.inkWriting,
+.chalkWriting {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.inkWriting { color: #392414; }
+.pageNote {
+  margin-top: .5em;
+  color: #633e23;
+  font: italic 600 clamp(10px, .95vw, 14px)/1.2 Georgia, "Times New Roman", serif;
+}
+.pageNote[data-kind="error"] { color: #812f25; }
+.chalkWriting {
+  color: #edf4e9;
+  text-shadow: 0 1px 3px rgba(205, 239, 216, .36);
+}
+.writtenInput {
+  height: 32px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 14px/1.2 Georgia, "Times New Roman", serif;
   text-align: center;
-  box-shadow: inset 0 1px 4px rgba(83, 53, 27, .13), 0 2px 4px rgba(95, 64, 38, .1);
   outline: none;
 }
-.bookAnswerInput::placeholder { color: #806b54; font: 11px/1 var(--font-label), system-ui, sans-serif; }
-.bookAnswerInput:focus-visible { border-color: #80569b; box-shadow: 0 0 0 2px rgba(118, 71, 148, .22); }
-.bookActionButton,
-.bookHintButton {
-  display: inline-flex;
-  min-width: 0;
-  min-height: 34px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  padding: 0 8px;
-  font: 700 10px/1 var(--font-label), system-ui, sans-serif;
+.writtenInput::placeholder { color: inherit; opacity: .76; font-style: italic; }
+.writtenInput:focus { box-shadow: 0 1px currentColor; }
+.writtenAction {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: italic 700 clamp(11px, 1.3vw, 15px)/1.2 Georgia, "Times New Roman", serif;
   text-align: center;
+  text-decoration: underline;
+  text-underline-offset: .23em;
   cursor: pointer;
-  transition: background .16s ease, transform .16s ease, box-shadow .16s ease;
 }
-.bookActionButton {
-  border: 1px solid rgba(77, 49, 99, .78);
-  background: linear-gradient(135deg, #4a2f66, #2b1b3d);
-  color: #fff0cd;
-  box-shadow: 0 3px 8px rgba(67, 40, 86, .2);
-}
-.bookActionButton:hover { transform: translateY(-1px); background: linear-gradient(135deg, #654181, #39254e); }
-.bookActionButton:disabled { cursor: default; opacity: .76; }
-.bookHintButton {
-  border: 1px solid rgba(116, 83, 45, .62);
-  background: rgba(239, 221, 184, .78);
-  color: #563b22;
-}
-.bookHintButton:hover { background: rgba(255, 239, 207, .96); }
+.writtenAction:hover:not(:disabled) { text-decoration-thickness: 2px; }
+.writtenAction:focus-visible { outline: 1px dashed currentColor; outline-offset: 2px; }
+.writtenAction:disabled { cursor: default; text-decoration: none; }
+.hintAction { font-weight: 400; text-decoration-style: dotted; }
 .bookWrongPage {
   top: 20%;
   left: 54%;
@@ -614,7 +612,7 @@
   color: #68462d;
   text-align: center;
 }
-.bookWrongPage svg { color: #805694; filter: drop-shadow(0 0 7px rgba(140, 95, 166, .35)); }
+.bookWrongPage svg { color: #765331; }
 .bookWrongPage p { margin: 0; font: 600 clamp(12px, 1vw, 15px)/1.4 Georgia, "Times New Roman", serif; }
 
 .fragmentPrompt {
@@ -699,18 +697,17 @@
   .fragmentPromptSeal { width: 32px; height: 32px; }
   .fragmentPromptActions { grid-column: 2; flex-direction: row; justify-content: flex-end; align-items: center; }
   .fragmentPromptJoin { min-height: 32px; }
-  .bookRightPage { top: 7%; left: 52.5%; width: 40%; height: 77%; gap: 2px; }
-  .bookLeftPage { top: 13%; left: 8%; width: 37%; height: 60%; padding: 3% 2%; }
-  .bookPageEyebrow { margin-bottom: 5px; font-size: 7px; }
-  .bookLeftPage h3 { margin-bottom: 5px; font-size: 11px; }
-  .bookCipherText { margin: 3px 0 6px; font-size: 13px; }
-  .bookPageInstruction { font-size: 8px; }
-  .bookPreview { margin-top: 7px; font-size: 8px; }
-  .bookPreview strong { font-size: 11px; }
+  .bookRightPage { top: 5%; left: 52.5%; width: 40%; height: 74%; gap: 2px; }
+  .bookLeftPage { top: 9%; left: 7.5%; width: 41%; height: 69%; padding: 0 1.5%; }
+  .bookPageEyebrow { margin-bottom: 3px; font-size: 7px; }
+  .bookLeftPage h3 { margin-bottom: 3px; font-size: 10px; }
+  .bookCipherText { margin: 2px 0 4px; font-size: 13px; }
+  .bookPageInstruction { font-size: 9px; line-height: 1.2; }
+  .bookPreview { margin-top: 4px; font-size: 8px; }
+  .bookPreview strong { margin-top: 2px; font-size: 11px; }
+  .bookLeftPage .pageNote { margin-top: .25em; font-size: 9px; line-height: 1.12; }
   .bookAnswerForm { gap: 3px; }
-  .bookAnswerInput { height: 27px; padding-inline: 4px; font-size: 9px; }
-  .bookAnswerInput::placeholder { font-size: 8px; }
-  .bookActionButton, .bookHintButton { min-height: 27px; padding-inline: 3px; font-size: 8px; }
+  .bookAnswerForm .writtenInput { height: 24px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

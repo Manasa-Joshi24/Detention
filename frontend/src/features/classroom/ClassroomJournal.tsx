@@ -20,8 +20,8 @@ const asset = (name: string) => `/images/classroom/assets/${name}`;
 export interface ClassroomJournalProps {
   classroom: ClassroomState;
   solvedCount: number;
-  hasKeyInInventory: boolean;
   instructions: readonly string[];
+  hasKeyInInventory: boolean;
   nextObjectiveText: string;
   onAssembleFragments: () => void;
   keyInventoryRef: RefObject<HTMLDivElement | null>;
@@ -30,8 +30,8 @@ export interface ClassroomJournalProps {
 export function ClassroomJournal({
   classroom,
   solvedCount,
-  hasKeyInInventory,
   instructions,
+  hasKeyInInventory,
   nextObjectiveText,
   onAssembleFragments,
   keyInventoryRef,
@@ -244,9 +244,9 @@ export function ClassroomJournal({
                   Lock Order Restored
                 </span>
               </div>
-              {instructions.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
+              <ol className="space-y-0.5" role="list">
+                {instructions.map((line) => <li key={line}>{line}</li>)}
+              </ol>
             </motion.div>
           )}
         </section>

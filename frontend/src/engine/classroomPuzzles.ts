@@ -1,6 +1,6 @@
+import { classroomClueInstructions, classroomClueOrder, LEGACY_CLASSROOM_CLUE_ORDER } from '../../../backend/src/engine/classroomPuzzles';
 import type { GeneratedClassroomPuzzles } from '../types';
 import { CAESAR_BANK, CLOCK_BANK, QUADRATIC_BANK, SEQUENCE_BANK } from '../data/puzzleBank';
-const CLUE_LINES = { clock: 'Time comes first.', book: 'Knowledge follows.', register: 'Attendance comes next.', root: 'Mathematics closes the seal.' } as const;
 
 function hashSeed(seed: string): number {
   let hash = 2166136261;
@@ -28,9 +28,9 @@ export function generateClassroomPuzzles(seed: string): GeneratedClassroomPuzzle
       cipher: { id: 5, ciphertext: 'VLA', plaintext: 'SIX', numberWord: 6, shift: 3 },
       clock: { id: 0, hour: 2, minute: 30, smallerAngle: 105, digit: 7 },
       sequence: { id: 0, sequence: [2, 6, 12, 20], missing: 30, digit: 3, pattern: 'n(n+1), with even differences' },
-      clueOrder: ['clock', 'book', 'register', 'root'],
+      clueOrder: LEGACY_CLASSROOM_CLUE_ORDER,
       combination: '7635',
-      instructions: ['Time comes first.', 'Knowledge follows.', 'Attendance comes next.', 'Mathematics closes the seal.'],
+      instructions: classroomClueInstructions(LEGACY_CLASSROOM_CLUE_ORDER),
     };
   }
   const random = rngFor(seed);
@@ -40,11 +40,7 @@ export function generateClassroomPuzzles(seed: string): GeneratedClassroomPuzzle
   const sequencePuzzle = SEQUENCE_BANK[Math.floor(random() * SEQUENCE_BANK.length)];
   const { smallerRoot, greaterRoot } = quadratic;
   const { plaintext, numberWord } = caesar;
-  const order: ('clock' | 'book' | 'register' | 'root')[] = ['clock', 'book', 'register', 'root'];
-  for (let i = order.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
+  const order = classroomClueOrder(seed, random);
   const digits: Record<(typeof order)[number], number> = { clock: clock.digit, book: numberWord, register: Math.floor(sequencePuzzle.missing / 10) % 10, root: greaterRoot };
   return {
     seed,
@@ -54,7 +50,7 @@ export function generateClassroomPuzzles(seed: string): GeneratedClassroomPuzzle
     sequence: { ...sequencePuzzle, digit: digits.register },
     clueOrder: order,
     combination: order.map((key) => digits[key]).join(''),
-    instructions: order.map((key) => CLUE_LINES[key]),
+    instructions: classroomClueInstructions(order),
   };
 }
 

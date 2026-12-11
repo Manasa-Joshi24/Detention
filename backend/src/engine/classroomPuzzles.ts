@@ -24,7 +24,18 @@ const SEQUENCES = [
   [[4, 8, 16, 32], 64, 'Powers of 2 (starting at 4)'],
   [[10, 20, 30, 40], 50, 'Multiples of 10'],
 ] as const;
-const ORDER_LINES = { clock: 'Time comes first.', book: 'Knowledge follows.', register: 'Attendance comes next.', root: 'Mathematics closes the seal.' } as const;
+export const LEGACY_CLASSROOM_CLUE_ORDER = ['clock', 'book', 'register', 'root'] as const;
+const clueLabels = {
+  book: 'Knowledge / Book',
+  clock: 'Time / Clock',
+  register: 'Attendance / Register',
+  root: 'Mathematics / Greater Root',
+};
+const cluePositions = ['1st', '2nd', '3rd', '4th'];
+
+export function classroomClueInstructions(order: GeneratedClassroomPuzzles['clueOrder']): string[] {
+  return order.map((clue, index) => cluePositions[index] + ': ' + clueLabels[clue]);
+}
 
 function rngFor(seed: string) {
   let state = 2166136261;
@@ -38,6 +49,19 @@ function encrypt(word: string, shift: number): string {
   return word.replace(/[A-Z]/g, (letter) => String.fromCharCode(((letter.charCodeAt(0) - 65 + shift) % 26) + 65));
 }
 
+export const ORDERED_CLASSROOM_SEED_PREFIX = 'ordered-';
+
+export function classroomClueOrder(seed: string, random: () => number): GeneratedClassroomPuzzles['clueOrder'] {
+  if (seed.startsWith(ORDERED_CLASSROOM_SEED_PREFIX)) return ['book', 'clock', 'register', 'root'];
+
+  const order: GeneratedClassroomPuzzles['clueOrder'][number][] = [...LEGACY_CLASSROOM_CLUE_ORDER];
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 export function generateClassroomPuzzles(seed: string): GeneratedClassroomPuzzles {
   if (seed === 'legacy-fixed') return {
     seed,
@@ -45,9 +69,9 @@ export function generateClassroomPuzzles(seed: string): GeneratedClassroomPuzzle
     cipher: { id: 5, ciphertext: 'VLA', plaintext: 'SIX', numberWord: 6, shift: 3 },
     clock: { id: 0, hour: 2, minute: 30, smallerAngle: 105, digit: 7 },
     sequence: { id: 0, sequence: [2, 6, 12, 20], missing: 30, digit: 3, pattern: 'n(n+1): differences are 4,6,8,10...' },
-    clueOrder: ['clock', 'book', 'register', 'root'],
+    clueOrder: LEGACY_CLASSROOM_CLUE_ORDER,
     combination: '7635',
-    instructions: ['Time comes first.', 'Knowledge follows.', 'Attendance comes next.', 'Mathematics closes the seal.'],
+    instructions: classroomClueInstructions(LEGACY_CLASSROOM_CLUE_ORDER),
   };
   const random = rngFor(seed);
   const quadraticId = Math.floor(random() * QUADRATICS.length);
@@ -58,8 +82,7 @@ export function generateClassroomPuzzles(seed: string): GeneratedClassroomPuzzle
   const [hour, minute, smallerAngle, clockDigit] = CLOCKS[clockId];
   const sequenceId = Math.floor(random() * SEQUENCES.length);
   const [sequence, missing, pattern] = SEQUENCES[sequenceId];
-  const order: ('clock' | 'book' | 'register' | 'root')[] = ['clock', 'book', 'register', 'root'];
-  for (let i = order.length - 1; i > 0; i -= 1) { const j = Math.floor(random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const order = classroomClueOrder(seed, random);
   const digits: Record<(typeof order)[number], number> = { clock: clockDigit, book: numberWord, register: Math.floor(missing / 10) % 10, root: greaterRoot };
   const rootSum = smallerRoot + greaterRoot;
   const rootProduct = smallerRoot * greaterRoot;
@@ -71,6 +94,6 @@ export function generateClassroomPuzzles(seed: string): GeneratedClassroomPuzzle
     sequence: { id: sequenceId, sequence, missing, digit: digits.register, pattern },
     clueOrder: order,
     combination: order.map((key) => digits[key]).join(''),
-    instructions: order.map((key) => ORDER_LINES[key]),
+    instructions: classroomClueInstructions(order),
   };
 }
