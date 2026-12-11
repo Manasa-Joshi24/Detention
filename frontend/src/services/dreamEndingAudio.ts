@@ -1,5 +1,6 @@
 import type { SoundPreferences } from '@/types';
 import type { DreamCue, DreamTimeline, DreamVoiceId } from '@/features/ending/dreamEndingScript';
+import { playDreamScore } from './dreamEndingScore';
 
 /**
  * Sound for the anime dream ending, scheduled on one AudioContext clock so the
@@ -75,7 +76,10 @@ export function playDreamEndingAudio(
 
   const t = (ms: number) => start + ms / 1000;
 
-  /** Ambience bed: warm room tone, soft air and an occasional bird. */
+  /**
+   * Ambience bed (music channel): soft room air, a breeze through the curtains
+   * that rises and falls with their sway, and a natural morning bird chorus.
+   */
   const ambience = context.createGain();
   ambience.gain.value = 0.0001;
   ambience.connect(music);
@@ -85,40 +89,63 @@ export function playDreamEndingAudio(
     air.loop = true;
     const airFilter = context.createBiquadFilter();
     airFilter.type = 'lowpass';
-    airFilter.frequency.value = 900;
+    airFilter.frequency.value = 700;
     const airGain = context.createGain();
-    airGain.gain.value = 0.05;
+    airGain.gain.value = 0.07;
     air.connect(airFilter).connect(airGain).connect(ambience);
     air.start(start);
-    [196, 293.66].forEach((frequency, index) => {
-      const pad = track(context.createOscillator());
-      pad.type = 'sine';
-      pad.frequency.value = frequency;
-      const padGain = context.createGain();
-      padGain.gain.value = 0.012 / (1 + index);
-      pad.connect(padGain).connect(ambience);
-      pad.start(start);
-    });
-    // Distant birdsong in the morning scenes only.
-    const birdTimes = [3.4, 5.9, 9.8, 11.2, 14.6, 16.9];
-    birdTimes.forEach((at, index) => {
-      const atMs = at * 1000;
-      if (atMs >= timeline.scenes.suspense[0]) return;
-      for (let chirp = 0; chirp < 2 + (index % 2); chirp += 1) {
+
+    // Curtain breeze in the calm bedroom, breathing on a slow cycle.
+    const breeze = track(context.createBufferSource());
+    breeze.buffer = noise;
+    breeze.loop = true;
+    const breezeBand = context.createBiquadFilter();
+    breezeBand.type = 'bandpass';
+    breezeBand.frequency.value = 1100;
+    breezeBand.Q.value = 0.6;
+    const breezeGain = context.createGain();
+    const [calmStart, calmEnd] = timeline.scenes.realization;
+    breezeGain.gain.setValueAtTime(0, start);
+    breezeGain.gain.setValueAtTime(0, t(calmStart));
+    breezeGain.gain.linearRampToValueAtTime(0.035, t(calmStart + 1500));
+    breezeGain.gain.setValueAtTime(0.035, t(calmEnd));
+    breezeGain.gain.linearRampToValueAtTime(0, t(calmEnd + 2000));
+    const sway = track(context.createOscillator());
+    sway.frequency.value = 1 / 7.4; // matches the left curtain's sway
+    const swayDepth = context.createGain();
+    swayDepth.gain.value = 0.025;
+    sway.connect(swayDepth).connect(breezeGain.gain);
+    breeze.connect(breezeBand).connect(breezeGain).connect(ambience);
+    breeze.start(start);
+    sway.start(start);
+
+    // Morning birds: two species at different distances, irregular phrases.
+    let seed = 7;
+    const random = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const bird = (atMs: number, base: number, notes: number, level: number) => {
+      for (let note = 0; note < notes; note += 1) {
         const osc = track(context.createOscillator());
         const gain = context.createGain();
-        const onset = t(atMs) + chirp * 0.13;
-        const base = 2600 + (index % 3) * 420;
-        osc.frequency.setValueAtTime(base, onset);
-        osc.frequency.exponentialRampToValueAtTime(base * 1.45, onset + 0.08);
+        const onset = t(atMs) + note * (0.09 + random() * 0.06);
+        const from = base * (0.92 + random() * 0.16);
+        osc.frequency.setValueAtTime(from, onset);
+        osc.frequency.exponentialRampToValueAtTime(from * (1.25 + random() * 0.35), onset + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(from * 0.95, onset + 0.1);
         gain.gain.setValueAtTime(0.0001, onset);
-        gain.gain.exponentialRampToValueAtTime(0.006, onset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, onset + 0.1);
+        gain.gain.exponentialRampToValueAtTime(level, onset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, onset + 0.11);
         osc.connect(gain).connect(ambience);
         osc.start(onset);
-        osc.stop(onset + 0.12);
+        osc.stop(onset + 0.13);
       }
-    });
+    };
+    for (let atMs = 1800; atMs < timeline.scenes.suspense[0] + 1200;) {
+      const near = random() > 0.55;
+      bird(atMs, near ? 3200 : 2400, 2 + Math.floor(random() * 4), near ? 0.008 : 0.004);
+      atMs += 900 + random() * 1700;
+    }
+
+    playDreamScore({ context, timeline, music, t, track, noise });
   }
 
   /** Breath: band-passed noise with a breath-shaped envelope. */
