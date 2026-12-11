@@ -1,9 +1,12 @@
 /*
- * Dream-to-reality reveal (3.5s, played after the escape is confirmed).
- * Percentages map to DREAM_REVEAL_TIMELINE: dissolve 0–14.3%, wake-up
- * 14.3–40%, calm bedroom 40–85.7%, results hand-off 85.7–100%.
- * Only opacity and transform animate; blurred "soft" copies are static
- * layers cross-faded for the focus pull.
+ * Anime dream ending (~28 s, played after the escape is confirmed).
+ * The timeline lives in dreamEndingScript.ts; React sets `data-stage` and
+ * `data-breath` on .dream at each beat and these rules react to it.
+ *
+ * Motion is localized, not a whole-frame zoom: masked copies of the same plate
+ * (luminance motion masks) carry the breathing torso and the swaying curtains,
+ * while light, dust and focus are separate layers. Only transform, opacity and
+ * a static blur copy are used.
  */
 .dream {
   position: absolute;
@@ -12,172 +15,341 @@
   background: #f3dcc0;
   isolation: isolate;
 }
-.shot, .soft, .light, .exposure, .blink, .veil, .results {
+.scene, .plate, .settle, .exposure, .blink, .vignette, .black, .bloom, .sparks, .dust,
+.sunbeam, .sunWarmth, .wakeShade {
   position: absolute;
-  inset: 0;
   pointer-events: none;
 }
-.shot {
+.scene, .exposure, .blink, .vignette, .black, .settle, .wakeShade, .sparks, .dust {
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- scenes */
+.scene {
   opacity: 0;
+  overflow: hidden;
+  /* Cuts happen at the peak of the blink (see .blink). */
+  transition: opacity 0s linear .26s;
+}
+.dream[data-stage="transition"] .transitionScene,
+.dream[data-stage="awakening"] .wakeScene,
+.dream:is([data-stage="realization"], [data-stage="suspense"], [data-stage="black"],
+  [data-stage="caption"], [data-stage="question"], [data-stage="handoff"]) .calmScene {
+  opacity: 1;
+}
+
+/* Every plate is a cover-fit copy of the same 1672x941 still, with a little
+   overscan so localized motion never reveals an edge. Masks use identical
+   size and position so they stay registered to the artwork. */
+.plate {
+  inset: -2%;
   background-repeat: no-repeat;
   background-size: cover;
-  will-change: transform, opacity;
-  animation: var(--dream-duration) linear forwards;
+  will-change: transform;
+}
+.masked {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  mask-mode: luminance;
+}
+
+/* Scene 0: the dream dissolving into the room. */
+.transitionPlate {
+  background-image: var(--img-transition), linear-gradient(#fff3dc, #f2c99a);
+  background-position: 55% 48%;
+  animation: dream-drift 2.6s cubic-bezier(.3, .1, .3, 1) both;
+}
+.bloom {
+  left: 27%;
+  top: 33%;
+  width: 34vmax;
+  height: 34vmax;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dd 0%, #ffd99a66 28%, transparent 68%);
+  mix-blend-mode: screen;
+  animation: bloom-breathe 2.2s ease-in-out infinite alternate;
+}
+.sparks i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffe9b8;
+  box-shadow: 0 0 8px #ffd27a;
+  opacity: 0;
+  animation: spark-rise linear infinite;
+}
+
+/* Scene 1: awakening. */
+.wakePlate {
+  background-image: var(--img-wake), linear-gradient(#3b2f33, #7a5a48 60%, #2a2228);
+  background-position: 57% 40%;
+}
+.wakeBreath {
+  -webkit-mask-image: var(--mask-wake);
+  mask-image: var(--mask-wake);
+  -webkit-mask-position: 57% 40%;
+  mask-position: 57% 40%;
+  transform-origin: 42% 86%;
 }
 .soft {
-  background: inherit;
-  filter: blur(8px) brightness(1.05);
-  transform: scale(1.04);
-}
-
-/* Sunlight dissolving into the room: shown briefly under the exposure. */
-.transition {
-  background-image: var(--img-transition), linear-gradient(#fff3dc, #f2c99a);
-  background-position: 50% 45%;
-  animation-name: transition-shot;
-}
-/* Startled wake-up: blink, camera settle and focus pull. */
-.wake {
-  background-image: var(--img-wake), linear-gradient(#3b2f33, #7a5a48 60%, #2a2228);
-  background-position: 46% 32%;
-  animation-name: wake-shot;
-}
-.wake .soft { animation: wake-focus var(--dream-duration) linear forwards; }
-/* Calm reverse angle in morning light. */
-.bedroom {
-  background-image: var(--img-bedroom), linear-gradient(#5b4334, #c28b5a 55%, #2d2320);
-  background-position: 46% 50%;
-  animation-name: bedroom-shot;
-}
-.bedroom .soft { animation: bedroom-focus var(--dream-duration) linear forwards; }
-/* Portrait phones: keep each shot's subject in frame. */
-@media (max-aspect-ratio: 3/4) {
-  .transition { background-position: 40% 45%; }
-  .wake { background-position: 47% 30%; }
-  .bedroom { background-position: 52% 50%; }
-}
-
-.light {
+  filter: blur(9px) brightness(1.08);
   opacity: 0;
-  background: radial-gradient(ellipse 55% 60% at 70% 30%, #ffd9a066, transparent 70%);
-  animation: morning-light var(--dream-duration) linear forwards;
 }
+.wakeShade {
+  background: radial-gradient(ellipse 70% 70% at 55% 45%, transparent 45%, #0a0716cc 100%);
+  opacity: .9;
+  transition: opacity 2.6s ease-out .3s;
+}
+.dream[data-stage="awakening"] .wakeShade { opacity: .35; }
+/* He jolts upright: a short body-weighted settle, then the focus pulls in. */
+.dream[data-stage="awakening"] .settle {
+  animation: wake-jolt 1.15s cubic-bezier(.18, .85, .28, 1) .26s both;
+}
+.dream[data-stage="awakening"] .soft {
+  animation: focus-pull 2.6s cubic-bezier(.3, 0, .2, 1) .26s both;
+}
+
+/* Scene 2: realization in the calm, sunlit bedroom. */
+.calmPlate {
+  background-image: var(--img-bedroom), linear-gradient(#5b4334, #c28b5a 55%, #2d2320);
+  background-position: 49% 47%;
+}
+.calmBreath {
+  -webkit-mask-image: var(--mask-calm);
+  mask-image: var(--mask-calm);
+  -webkit-mask-position: 49% 47%;
+  mask-position: 49% 47%;
+  transform-origin: 37% 80%;
+}
+.curtainLeft, .curtainRight {
+  -webkit-mask-position: 49% 47%;
+  mask-position: 49% 47%;
+}
+.curtainLeft {
+  -webkit-mask-image: var(--mask-curtain-l);
+  mask-image: var(--mask-curtain-l);
+  transform-origin: 38% 0;
+  animation: curtain-sway-left 7.4s ease-in-out infinite;
+}
+.curtainRight {
+  -webkit-mask-image: var(--mask-curtain-r);
+  mask-image: var(--mask-curtain-r);
+  transform-origin: 95% 0;
+  animation: curtain-sway-right 5.9s ease-in-out -2.1s infinite;
+}
+/* Morning light: a slanting shaft whose strength drifts, and a sun glow that
+   warms while he speaks and cools as the bell rings. */
+.sunbeam {
+  inset: -10% -10% -10% -10%;
+  background: linear-gradient(118deg, transparent 38%, #ffd8962e 47%, #ffe2ae40 52%, transparent 63%);
+  mix-blend-mode: screen;
+  animation: beam-shift 9s ease-in-out infinite alternate;
+}
+.sunWarmth {
+  inset: 0;
+  background: radial-gradient(ellipse 38% 46% at 72% 30%, #ffcf8a66, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: .15;
+  transition: opacity 6s ease-in-out;
+}
+.dream[data-stage="realization"] .sunWarmth { opacity: .7; }
+.dream:is([data-stage="suspense"], [data-stage="black"]) .sunWarmth { opacity: .3; transition-duration: 3s; }
+.dust i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff0cf;
+  box-shadow: 0 0 6px #ffdca0aa;
+  opacity: 0;
+  animation: dust-float ease-in-out infinite;
+}
+@media (max-aspect-ratio: 3/4) {
+  .transitionPlate { background-position: 36% 48%; }
+  .wakePlate, .wakeBreath { background-position: 50% 40%; -webkit-mask-position: 50% 40%; mask-position: 50% 40%; }
+  .calmPlate, .calmBreath, .curtainLeft, .curtainRight {
+    background-position: 38% 47%;
+    -webkit-mask-position: 38% 47%;
+    mask-position: 38% 47%;
+  }
+}
+
+/* ---------------------------------------------------------------- overlays */
+/* Continues the gate cinematic's warm overexposure, then clears. */
 .exposure {
   background: radial-gradient(ellipse 70% 60% at 53% 47%, #fffaf0 0%, #fff0d6 38%, #f8dcb2 70%, #eec59a 100%);
-  opacity: .97;
-  animation: exposure-out var(--dream-duration) linear forwards;
+  opacity: 0;
+  animation: exposure-out 1.5s cubic-bezier(.4, 0, .6, 1) both;
 }
 .blink {
-  opacity: 0;
   background: #07060c;
-  animation: blinks var(--dream-duration) linear forwards;
+  opacity: 0;
 }
-.caption {
+.dream[data-stage="awakening"] .blink { animation: blink-hard .95s ease-in-out both; }
+.dream[data-stage="realization"] .blink { animation: blink-soft 1.2s ease-in-out both; }
+.vignette {
+  background: radial-gradient(ellipse 78% 72% at 50% 48%, transparent 55%, #0b071088 100%);
+}
+
+.subtitle {
   position: absolute;
   left: 50%;
-  bottom: max(16vh, 96px);
-  width: min(92vw, 900px);
+  bottom: max(9vh, 64px);
+  width: min(90vw, 860px);
+  min-height: 1.4em;
   margin: 0;
   translate: -50% 0;
   text-align: center;
-  color: #fff4dc;
-  font: 600 clamp(1.6rem, 5.2vw, 3.4rem)/1.15 var(--font-display, Georgia), Georgia, serif;
+  color: #fff7e6;
+  font: 500 clamp(1.05rem, 2.6vw, 1.6rem)/1.35 var(--font-inter, Inter), system-ui, sans-serif;
+  text-shadow: 0 2px 12px #0b0710, 0 0 2px #0b0710;
+}
+.subtitleBox {
+  display: inline-block;
+  padding: .25em .7em;
+  border-radius: .4em;
+  background: #0b07108c;
+  animation: subtitle-in .35s ease-out both;
+}
+.phrase {
+  animation: phrase-in .3s ease-out both;
+}
+
+.black {
+  background: #05050c;
+  opacity: 0;
+  transition: opacity 1.5s cubic-bezier(.4, 0, .6, 1);
+}
+.dream:is([data-stage="black"], [data-stage="caption"], [data-stage="question"], [data-stage="handoff"]) .black {
+  opacity: 1;
+}
+.captions {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: .4em;
+  padding: 0 6vw;
+  text-align: center;
+  pointer-events: none;
+}
+.caption {
+  margin: 0;
+  min-height: 1.2em;
+  color: #f4ead6;
+  font: 600 clamp(1.6rem, 5vw, 3.2rem)/1.2 var(--font-display, Georgia), Georgia, serif;
   letter-spacing: .02em;
-  text-shadow: 0 2px 18px #0b0710cc, 0 0 2px #0b0710;
-  padding: .5em 1em;
-  background: radial-gradient(ellipse 60% 70% at 50% 50%, #0b071080, transparent 75%);
   opacity: 0;
-  animation: caption var(--dream-duration) linear forwards;
+  transition: opacity .9s ease-out;
 }
-.veil {
+.question {
+  color: #d9c3f5;
+  font-size: clamp(1.3rem, 3.8vw, 2.5rem);
+}
+.dream:is([data-stage="caption"], [data-stage="question"]) .caption:not(.question),
+.dream[data-stage="question"] .question {
+  opacity: 1;
+}
+/* Hand-off: the captions drift up and fade while the scoreboard's opening frame
+   (same backdrop, rays and vignette as features/results) fades in underneath,
+   so the question flows directly into the results with no extra black hold. */
+.dream[data-stage="handoff"] .caption {
   opacity: 0;
-  background: #0a0812;
-  animation: veil var(--dream-duration) linear forwards;
+  transform: translateY(-10px);
+  transition: opacity .6s ease-in, transform .7s ease-in;
 }
-/*
- * Ends on the scoreboard's first frame (results art at 82% over near-black,
- * plus its vignette — see features/results/FinalResults.module.css), so the
- * route hand-off is seamless.
- */
-.results {
+.handoff {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   opacity: 0;
   background:
-    linear-gradient(rgba(5, 5, 12, .18), rgba(5, 5, 12, .18)),
     radial-gradient(ellipse 72% 64% at 50% 46%, transparent 50%, rgba(4, 4, 10, .5) 100%),
-    linear-gradient(to top, rgba(4, 4, 10, .55), transparent 26%),
+    radial-gradient(ellipse 20% 42% at 73% 2%, rgba(255, 198, 112, .2), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 50% 88%, rgba(255, 186, 90, .1), transparent 70%),
+    linear-gradient(rgba(5, 5, 12, .18), rgba(5, 5, 12, .18)),
     var(--img-results) center / cover no-repeat,
     #05050c;
-  animation: results-in var(--dream-duration) linear forwards;
+  transition: opacity .7s cubic-bezier(.4, 0, .2, 1) .1s;
 }
+.dream[data-stage="handoff"] .handoff { opacity: 1; }
 
+/* ---------------------------------------------------------------- reduced motion */
+.dream[data-reduced="true"] *,
+.dream[data-reduced="true"] *::before,
+.dream[data-reduced="true"] *::after {
+  animation: none !important;
+}
+.dream[data-reduced="true"] .scene { transition: opacity .5s ease; }
+.dream[data-reduced="true"] :is(.exposure, .sparks, .dust, .soft) { display: none; }
+
+/* ---------------------------------------------------------------- keyframes */
 @keyframes exposure-out {
-  0% { opacity: .97; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  12.9%, 100% { opacity: 0; }
+  0% { opacity: .97; }
+  100% { opacity: 0; }
 }
-@keyframes transition-shot {
-  0% { opacity: 1; transform: scale(1.07); }
-  14.2% { opacity: 1; transform: scale(1.02); }
-  14.3%, 100% { opacity: 0; transform: scale(1.02); }
+@keyframes dream-drift {
+  0% { transform: scale(1.035) translate3d(.6%, .4%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
 }
-@keyframes blinks {
-  0%, 11.4% { opacity: 0; animation-timing-function: ease-in; }
-  14.3%, 15.7% { opacity: 1; animation-timing-function: ease-out; }
-  24% { opacity: 0; }
-  36.5% { opacity: 0; animation-timing-function: ease-in; }
-  40% { opacity: .85; animation-timing-function: ease-out; }
-  46%, 100% { opacity: 0; }
+@keyframes bloom-breathe {
+  0% { opacity: .55; transform: scale(.94); }
+  100% { opacity: .95; transform: scale(1.06); }
 }
-@keyframes wake-shot {
-  0%, 14.2% { opacity: 0; transform: scale(1.12) translateY(-1.8%); }
-  14.3% { opacity: 1; transform: scale(1.12) translateY(-1.8%); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  30% { opacity: 1; transform: scale(1.045) translateY(0); }
-  39.9% { opacity: 1; transform: scale(1.035) translateY(0); }
-  40%, 100% { opacity: 0; transform: scale(1.035); }
+@keyframes spark-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  20% { opacity: .85; }
+  100% { opacity: 0; transform: translate3d(5vw, -18vh, 0); }
 }
-@keyframes wake-focus {
-  0%, 14.3% { opacity: 1; }
-  29%, 100% { opacity: 0; }
+@keyframes blink-hard {
+  0% { opacity: 0; }
+  26% { opacity: 1; }
+  34% { opacity: 1; }
+  100% { opacity: 0; }
 }
-@keyframes bedroom-shot {
-  0%, 39.9% { opacity: 0; transform: scale(1.07) translateX(1%); }
-  40% { opacity: 1; transform: scale(1.07) translateX(1%); animation-timing-function: cubic-bezier(.3, .1, .3, 1); }
-  100% { opacity: 1; transform: scale(1.02) translateX(0); }
+@keyframes blink-soft {
+  0% { opacity: 0; }
+  22% { opacity: .92; }
+  30% { opacity: .92; }
+  100% { opacity: 0; }
 }
-@keyframes bedroom-focus {
-  0%, 40% { opacity: .85; }
-  54%, 100% { opacity: 0; }
+@keyframes wake-jolt {
+  0% { transform: translate3d(0, 2.4%, 0) scale(1.03) rotate(.35deg); }
+  38% { transform: translate3d(0, -.5%, 0) scale(1.012) rotate(-.1deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1.01) rotate(0deg); }
 }
-@keyframes morning-light {
-  0%, 40% { opacity: 0; }
-  75%, 100% { opacity: 1; }
+@keyframes focus-pull {
+  0% { opacity: 1; }
+  45% { opacity: .55; }
+  100% { opacity: 0; }
 }
-@keyframes caption {
-  0%, 50% { opacity: 0; transform: translateY(10px); }
-  62%, 84% { opacity: 1; transform: translateY(0); }
-  90%, 100% { opacity: 0; transform: translateY(0); }
+@keyframes curtain-sway-left {
+  0%, 100% { transform: skewX(0deg) translate3d(0, 0, 0); }
+  35% { transform: skewX(1.4deg) translate3d(-.4%, 0, 0); }
+  70% { transform: skewX(-.7deg) translate3d(.25%, 0, 0); }
 }
-@keyframes veil {
-  0%, 84% { opacity: 0; }
-  91.5%, 100% { opacity: 1; }
+@keyframes curtain-sway-right {
+  0%, 100% { transform: skewX(0deg) translate3d(0, 0, 0); }
+  45% { transform: skewX(-1.6deg) translate3d(.35%, 0, 0); }
+  80% { transform: skewX(.6deg) translate3d(-.2%, 0, 0); }
 }
-@keyframes results-in {
-  0%, 91% { opacity: 0; }
+@keyframes beam-shift {
+  0% { opacity: .55; transform: translate3d(-1.2%, 0, 0); }
+  100% { opacity: 1; transform: translate3d(1.2%, 0, 0); }
+}
+@keyframes dust-float {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  25% { opacity: .75; }
+  75% { opacity: .5; }
+  100% { opacity: 0; transform: translate3d(-3vw, -7vh, 0); }
+}
+@keyframes phrase-in {
+  0% { opacity: 0; }
   100% { opacity: 1; }
 }
-
-/* Reduced motion: no camera moves, blinks or focus pulls — a calm still, the caption, then results. */
-.dream[data-reduced="true"] .transition,
-.dream[data-reduced="true"] .wake,
-.dream[data-reduced="true"] .blink,
-.dream[data-reduced="true"] .soft { display: none; }
-.dream[data-reduced="true"] .bedroom { animation-name: reduced-bedroom; transform: none; }
-.dream[data-reduced="true"] .exposure { opacity: .82; animation-name: reduced-exposure; }
-.dream[data-reduced="true"] .light { opacity: 1; animation: none; }
-.dream[data-reduced="true"] .caption { animation-name: reduced-caption; }
-.dream[data-reduced="true"] .veil { animation-name: reduced-veil; }
-.dream[data-reduced="true"] .results { animation-name: reduced-results; }
-@keyframes reduced-bedroom { 0% { opacity: 0; } 20%, 100% { opacity: 1; } }
-@keyframes reduced-exposure { 0% { opacity: .82; } 20%, 100% { opacity: 0; } }
-@keyframes reduced-caption { 0%, 15% { opacity: 0; } 32%, 72% { opacity: 1; } 82%, 100% { opacity: 0; } }
-@keyframes reduced-veil { 0%, 70% { opacity: 0; } 85%, 100% { opacity: 1; } }
-@keyframes reduced-results { 0%, 85% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes subtitle-in {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
