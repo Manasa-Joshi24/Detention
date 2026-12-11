@@ -714,3 +714,10 @@
   .curtain, .mist, .dust, .scene::after, .hotspot[data-recommended="true"] .hotspotAura, .journalInventoryHighlight { animation: none; }
   .hotspot, .hotspotAura, .hudControls button { transition-duration: .01ms; }
 }
+
+.journalReconstructPulse { animation: journalReconstructPulse 2.4s ease-in-out infinite; }
+@keyframes journalReconstructPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.25); }
+  50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) { .journalReconstructPulse { animation: none; } }

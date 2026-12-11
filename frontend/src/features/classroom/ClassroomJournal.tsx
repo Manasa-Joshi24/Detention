@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import {
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   CircleDot,
@@ -23,7 +24,12 @@ export interface ClassroomJournalProps {
   instructions: readonly string[];
   hasKeyInInventory: boolean;
   nextObjectiveText: string;
-  onAssembleFragments: () => void;
+  /** Opens the fragment reconstruction overlay (or a read-only review once joined). */
+  onOpenFragments: () => void;
+  /** Briefly highlight the freshly recorded lock order. */
+  lockOrderHighlight?: boolean;
+  /** Increments when the key lands in the satchel; drives the arrival highlight. */
+  keySlotPulse?: number;
   keyInventoryRef: RefObject<HTMLDivElement | null>;
 }
 
@@ -33,21 +39,23 @@ export function ClassroomJournal({
   instructions,
   hasKeyInInventory,
   nextObjectiveText,
-  onAssembleFragments,
+  onOpenFragments,
+  lockOrderHighlight = false,
+  keySlotPulse = 0,
   keyInventoryRef,
 }: ClassroomJournalProps) {
   const [expanded, setExpanded] = useState(true);
   const highlightLockClue = classroom.activeHotspot === "drawer" && !classroom.doorUnlocked;
-  const isExpanded = expanded || highlightLockClue;
+  const isExpanded = expanded || highlightLockClue || lockOrderHighlight;
   const inventoryRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!highlightLockClue) return;
+    if (!highlightLockClue && !lockOrderHighlight) return;
     const frame = window.requestAnimationFrame(() => {
       inventoryRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [highlightLockClue]);
+  }, [highlightLockClue, lockOrderHighlight]);
 
   return (
     <aside
@@ -142,8 +150,11 @@ export function ClassroomJournal({
           <div className="grid grid-cols-4 gap-1.5">
             <motion.div
               ref={keyInventoryRef}
-              animate={hasKeyInInventory || classroom.keyCollected
-                ? { scale: [1, 1.1, 1], y: [0, -3, 0] }
+              key={`key-slot-${keySlotPulse}`}
+              data-testid="inventory-key-slot"
+              data-arrived={keySlotPulse > 0}
+              animate={keySlotPulse > 0
+                ? { scale: [1, 1.18, 1], y: [0, -4, 0], boxShadow: ["0 0 0 rgba(251,191,36,0)", "0 0 22px rgba(251,191,36,0.85)", "0 0 8px rgba(251,191,36,0.35)"] }
                 : { scale: 1, y: 0 }}
               transition={{ duration: .7, ease: [0.2, .75, .2, 1] }}
               className={`flex h-12 flex-col items-center justify-center rounded-lg border text-center text-[10px] ${
@@ -202,28 +213,58 @@ export function ClassroomJournal({
                     : classroom.fragmentsAssembled
                       ? "Use this lock order on the four wheels."
                       : classroom.fragmentsCollected.length === 2
-                        ? "Join both fragments here to reveal the lock order."
+                        ? "Reconstruct the torn message to reveal the lock order."
                         : "Collect both paper fragments to reveal the lock order."}
               </span>
             </div>
           )}
 
-          {classroom.fragmentsCollected.length === 2 &&
-            !classroom.fragmentsAssembled && (
-              <button
-                type="button"
-                onClick={onAssembleFragments}
-                className="mt-2 min-h-10 w-full rounded-lg border border-violet-300/65 bg-violet-900/50 px-3 text-xs font-semibold text-violet-100 hover:bg-violet-800/70"
-              >
-                Join Torn Fragments
-              </button>
-            )}
+          {classroom.fragmentsCollected.length === 1 && !classroom.fragmentsAssembled && (
+            <p
+              data-testid="journal-fragments-progress"
+              className="mt-2 flex min-h-9 items-center justify-between rounded-lg border border-[#c8a16a]/35 bg-black/25 px-3 text-xs text-[#f5dca8]"
+            >
+              <span>Paper Fragments</span>
+              <span className="font-mono tabular-nums">1/2</span>
+            </p>
+          )}
+
+          {classroom.fragmentsCollected.length === 2 && !classroom.fragmentsAssembled && (
+            <button
+              type="button"
+              data-testid="journal-reconstruct"
+              onClick={onOpenFragments}
+              className={`mt-2 flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-amber-300/80 bg-gradient-to-b from-[#7a4f1a]/80 to-[#4a2e0f]/80 px-3 text-xs font-semibold text-amber-50 shadow-[0_0_18px_rgba(251,191,36,0.35)] hover:from-[#8a5a1c] ${styles.journalReconstructPulse}`}
+            >
+              <span className="flex items-center gap-1.5">
+                <Sparkles size={14} aria-hidden="true" className="text-amber-300" />
+                Reconstruct Torn Message
+              </span>
+              <span className="font-mono tabular-nums text-amber-200">2/2</span>
+            </button>
+          )}
+
+          {classroom.fragmentsAssembled && (
+            <button
+              type="button"
+              data-testid="journal-review-message"
+              onClick={onOpenFragments}
+              className="mt-2 flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-emerald-400/45 bg-emerald-950/40 px-3 text-xs font-semibold text-emerald-100 hover:bg-emerald-900/50"
+              aria-label="Message Reconstructed. View the reconstructed message again"
+            >
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 size={14} aria-hidden="true" className="text-emerald-400" />
+                Message Reconstructed
+              </span>
+              <span className="text-[10px] uppercase tracking-wider text-emerald-200/80">View</span>
+            </button>
+          )}
 
           {classroom.fragmentsAssembled && (
             <motion.div
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`mt-2 rounded-lg border border-[#c19b64]/45 bg-[#49331f]/35 p-2 font-serif text-[11px] leading-snug text-[#f5e4bd] ${highlightLockClue ? styles.journalLockOrderActive : ""}`}
+              className={`mt-2 rounded-lg border border-[#c19b64]/45 bg-[#49331f]/35 p-2 font-serif text-[11px] leading-snug text-[#f5e4bd] ${highlightLockClue || lockOrderHighlight ? styles.journalLockOrderActive : ""}`}
             >
               <div className="mb-1 flex items-center gap-1.5">
                 <Image
