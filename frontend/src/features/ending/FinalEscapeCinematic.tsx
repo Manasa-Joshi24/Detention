@@ -133,6 +133,7 @@ export function FinalEscapeCinematic({ phase, onGateComplete, onDreamComplete, o
   useEffect(() => {
     let alive = true;
     void preloadOnce().then(status => { if (alive) setAssets(status); });
+    void audioService.prepareDreamVoices(); // warm recorded dream lines, if any
     return () => { alive = false; };
   }, []);
 
