@@ -1,3 +1,4 @@
+import { ORDERED_CLASSROOM_SEED_PREFIX } from '../engine/classroomPuzzles';
 import crypto from 'node:crypto';
 import { env } from '../config';
 import { evaluateLevelSubmission } from '../engine';
@@ -103,7 +104,7 @@ export async function createSession(
     inventory: [],
     mainGateUnlocked: false,
     challengeSeeds: {
-      sessionSeed: crypto.randomBytes(16).toString('hex'),
+      sessionSeed: ORDERED_CLASSROOM_SEED_PREFIX + crypto.randomBytes(16).toString('hex'),
       library: crypto.randomBytes(16).toString('hex'),
     },
     startedAt: now,
