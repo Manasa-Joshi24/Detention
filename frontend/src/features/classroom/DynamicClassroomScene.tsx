@@ -48,6 +48,8 @@ import { getCompletionPercentage } from "@/utils";
 import styles from "./ClassroomAtmosphere.module.css";
 import { ClassroomJournal } from "./ClassroomJournal";
 import { ClassroomPuzzleOverlay } from "./ClassroomPuzzleOverlay";
+import { DrawerLockStage } from "./DrawerLockStage";
+import { FragmentReconstructionOverlay } from "./FragmentReconstructionOverlay";
 
 const asset = (name: string) => `/images/classroom/assets/${name}`;
 const classroomBackground = "/images/classroom-bg-v2.png";
@@ -111,16 +113,19 @@ export function DynamicClassroomScene() {
   const [notebookOpened, setNotebookOpened] = useState(false);
   const [bookPulling, setBookPulling] = useState<number | null>(null);
   const [bookOpening, setBookOpening] = useState(false);
-  const [keyFlying, setKeyFlying] = useState(false);
-  const [keyFlight, setKeyFlight] = useState({ x: 0, y: 0 });
-  const [fragmentPromptDismissed, setFragmentPromptDismissed] = useState(false);
+  const [keySlotPulse, setKeySlotPulse] = useState(0);
+  const [drawerCamera, setDrawerCamera] = useState<{ x: number; y: number; s: number } | null>(null);
+  const [drawerPushPending, setDrawerPushPending] = useState(false);
+  const [fragmentOverlay, setFragmentOverlay] = useState<null | "assemble" | "review">(null);
+  const [fragmentAutoShown, setFragmentAutoShown] = useState(false);
+  const [lockOrderHighlight, setLockOrderHighlight] = useState(false);
 
   const autoReturnTimerRef = useRef<number | null>(null);
   const bookPullTimerRef = useRef<number | null>(null);
   const doorExitTimerRef = useRef<number | null>(null);
-  const keySpriteRef = useRef<HTMLDivElement | null>(null);
+  const drawerPushTimerRef = useRef<number | null>(null);
+  const sceneRef = useRef<HTMLElement | null>(null);
   const keyInventoryRef = useRef<HTMLDivElement | null>(null);
-  const keyCollectionCompletedRef = useRef(false);
   const disableMotion = Boolean(osReducedMotion || userReducedMotion);
 
   const rawParallaxX = useMotionValue(0);
@@ -178,6 +183,25 @@ export function DynamicClassroomScene() {
     const openBook = window.setTimeout(() => setNotebookOpened(true), 220);
     return () => window.clearTimeout(openBook);
   }, [classroom.activeHotspot]);
+
+  // Auto-introduce the reconstruction puzzle once, at the next safe moment
+  // (after the current inspection closes). Dismissal is respected.
+  const fragmentsReady =
+    classroom.fragmentsCollected.length === 2 && !classroom.fragmentsAssembled;
+  useEffect(() => {
+    if (!fragmentsReady || fragmentAutoShown || classroom.activeHotspot || classroom.completed) return;
+    const timer = window.setTimeout(() => {
+      setFragmentAutoShown(true);
+      setFragmentOverlay("assemble");
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [fragmentsReady, fragmentAutoShown, classroom.activeHotspot, classroom.completed]);
+
+  useEffect(() => {
+    if (!lockOrderHighlight) return;
+    const timer = window.setTimeout(() => setLockOrderHighlight(false), 4200);
+    return () => window.clearTimeout(timer);
+  }, [lockOrderHighlight]);
 
   const puzzle = generateClassroomPuzzles(classroom.puzzleSeed);
   const decodedPreview = Array.from(puzzle.cipher.ciphertext)
@@ -237,22 +261,58 @@ export function DynamicClassroomScene() {
     setExitDoorOpening(true);
   };
 
-  const collectKeyWithAnimation = () => {
-    if (keyFlying) return;
-    keyCollectionCompletedRef.current = false;
-    const source = keySpriteRef.current?.getBoundingClientRect();
-    const target = keyInventoryRef.current?.getBoundingClientRect();
-    setKeyFlight(source && target
-      ? {
-          x: target.left + target.width / 2 - (source.left + source.width / 2),
-          y: target.top + target.height / 2 - (source.top + source.height / 2),
-        }
-      : { x: -280, y: -180 });
-    setKeyFlying(true);
-    audioService.playSfx("key");
-  };
+  const openDrawerFromStage = useCallback(() => {
+    const result = openDrawer();
+    if (!result.ok) {
+      setFeedback({ message: result.message, kind: result.feedbackKind });
+      audioService.playSfx("error");
+    }
+    return result;
+  }, [openDrawer]);
+
+  const collectKeyFromStage = useCallback(() => {
+    const result = collectKey();
+    if (result.ok) {
+      // The engine marks the transient hotspot as "key"; keep the drawer
+      // close-up mounted while the acquisition sequence plays.
+      setHotspot("drawer");
+    } else {
+      setFeedback({ message: result.message, kind: result.feedbackKind });
+    }
+    return result;
+  }, [collectKey, setHotspot]);
+
+  const handleKeyArrived = useCallback(() => {
+    setKeySlotPulse((n) => n + 1);
+    setFeedback({
+      message: "Classroom Key acquired. Use it on the Exit Door.",
+      kind: "success",
+    });
+    scheduleAutoReturn(disableMotion ? 900 : 1100);
+  }, [disableMotion, scheduleAutoReturn]);
+
+  const playStageSfx = useCallback(
+    (cue: "rotate" | "unlock" | "drawer" | "key" | "error" | "hint") => audioService.playSfx(cue),
+    [],
+  );
 
   const closeup = classroom.activeHotspot;
+
+  /** Dolly the classroom camera toward the drawer's own hotspot. */
+  const pushCameraToDrawer = () => {
+    const scene = sceneRef.current;
+    const target = scene?.querySelector<HTMLElement>('[data-testid="hotspot-drawer"]');
+    if (!scene || !target) return;
+    const sr = scene.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    const dx = tr.left + tr.width / 2 - (sr.left + sr.width / 2);
+    const dy = tr.top + tr.height / 2 - (sr.top + sr.height / 2);
+    const scale = 2.3;
+    setDrawerCamera({ x: -dx * scale, y: -dy * scale, s: scale });
+  };
+  const drawerCameraOn =
+    !disableMotion && drawerCamera !== null && (drawerPushPending || closeup === "drawer");
+
   const onObjectClick = (id: ClassroomHotspotId) => {
     if (id === "door" && escapedReview) {
       setEscapedReview(false);
@@ -268,11 +328,15 @@ export function DynamicClassroomScene() {
       }, disableMotion ? 0 : 420);
       return;
     }
-    if (id === "drawer" && classroom.drawerUnlocked) {
-      inspectObject(id);
-      if (!classroom.drawerOpened) {
-        window.setTimeout(() => act(openDrawer()), 420);
-      }
+    if (id === "drawer") {
+      if (drawerPushTimerRef.current !== null) return;
+      pushCameraToDrawer();
+      setDrawerPushPending(true);
+      drawerPushTimerRef.current = window.setTimeout(() => {
+        drawerPushTimerRef.current = null;
+        setDrawerPushPending(false);
+        inspectObject(id);
+      }, disableMotion ? 0 : 560);
       return;
     }
     if (id === "notebook") setNotebookOpened(false);
@@ -424,14 +488,26 @@ export function DynamicClassroomScene() {
           onPointerMove={handleScenePointerMove}
           onPointerLeave={handleScenePointerLeave}
           className={styles.scene}
+          ref={sceneRef}
         >
           <div aria-hidden="true" className={styles.roomLighting} />
 
           {/* Artwork and hit regions share measured bounds in the source image's coordinate plane. */}
           <motion.div
+            className="absolute inset-0"
+            style={{ zIndex: 2, transformOrigin: "50% 50%" }}
+            initial={false}
+            animate={
+              drawerCameraOn && drawerCamera
+                ? { x: drawerCamera.x, y: drawerCamera.y, scale: drawerCamera.s, filter: "blur(1.5px) brightness(0.72)" }
+                : { x: 0, y: 0, scale: 1, filter: "blur(0px) brightness(1)" }
+            }
+            transition={{ duration: disableMotion ? 0 : 0.62, ease: [0.45, 0, 0.2, 1] }}
+          >
+          <motion.div
             className={styles.sceneWorld}
             style={{
-              ...(disableMotion || closeup ? {} : { x: parallaxX, y: parallaxY }),
+              ...(disableMotion || closeup || drawerPushPending ? {} : { x: parallaxX, y: parallaxY }),
             }}
           >
             <Image
@@ -494,6 +570,7 @@ export function DynamicClassroomScene() {
                 </button>
               );
             })}
+          </motion.div>
           </motion.div>
 
           {/* Independent atmospheric and foreground layers preserve depth without moving the camera. */}
@@ -1035,208 +1112,32 @@ export function DynamicClassroomScene() {
                 feedback={feedback}
                 onClose={() => {
                   clearAutoReturn();
-                  setKeyFlying(false);
-                  keyCollectionCompletedRef.current = false;
                   setHotspot(null);
                   setFeedback(null);
                 }}
               >
-                {!classroom.drawerUnlocked ? (
-                  <div className="flex max-h-full w-full flex-col items-center justify-center gap-2 text-center">
-                    <p className="max-w-xl font-serif text-xs text-[#f5dca7] sm:text-sm">
-                      {classroom.fragmentsAssembled
-                        ? "Follow the highlighted Lock Order in your journal, then set each wheel to match."
-                        : "Find both torn fragments and join them in your journal to reveal the Lock Order."}
-                    </p>
-
-                    <div className="relative aspect-square w-[min(88vw,54dvh,520px)] shrink-0" data-testid="antique-lock">
-                      <Image
-                        src={asset("combination-lock.png")}
-                        alt="Antique purple and gold four-wheel combination lock"
-                        fill
-                        sizes="520px"
-                        className="pointer-events-none select-none object-contain drop-shadow-[0_14px_30px_rgba(0,0,0,0.7)]"
-                      />
-                      {classroom.lockDigits.map((digit, index) => (
-                        <div
-                          key={index}
-                          className="absolute z-10 flex h-[29%] w-[15.5%] flex-col items-center justify-between"
-                          style={{ left: `${18.2 + index * 15.4}%`, top: "35.7%" }}
-                        >
-                          <button
-                            type="button"
-                            aria-label={`Increase wheel ${index + 1}`}
-                            onClick={() => {
-                              rotateLock(index, digit + 1);
-                              audioService.playSfx("rotate");
-                            }}
-                            className="grid h-6 w-7 place-items-center rounded-full bg-[#24182a]/65 text-sm font-bold text-amber-100 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] transition hover:bg-[#583c5e]/85"
-                          >
-                            <span aria-hidden="true">⌃</span>
-                          </button>
-                          <output
-                            aria-label={`Wheel ${index + 1} value`}
-                            tabIndex={0}
-                            onKeyDown={(event) => {
-                              if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-                                event.preventDefault();
-                                rotateLock(index, digit + (event.key === "ArrowUp" ? 1 : -1));
-                                audioService.playSfx("rotate");
-                              }
-                            }}
-                            className="grid h-[52%] w-full place-items-center rounded-md border border-[#e7bc72]/70 bg-[linear-gradient(100deg,rgba(45,26,31,.68),rgba(126,79,44,.18),rgba(48,28,34,.68))] font-mono text-2xl font-black tabular-nums text-[#fff0c1] shadow-[inset_0_1px_8px_rgba(0,0,0,.6),0_1px_5px_rgba(0,0,0,.65)] [text-shadow:0_2px_4px_#24140e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200 sm:text-3xl"
-                          >
-                            <motion.span
-                              key={`${index}-${digit}`}
-                              initial={{ opacity: 0.4, rotateX: 74, y: -7 }}
-                              animate={{ opacity: 1, rotateX: 0, y: 0 }}
-                              transition={{ duration: 0.2, ease: "easeOut" }}
-                              style={{ transformPerspective: 180, transformStyle: "preserve-3d" }}
-                            >{digit}</motion.span>
-                          </output>
-                          <button
-                            type="button"
-                            aria-label={`Decrease wheel ${index + 1}`}
-                            onClick={() => {
-                              rotateLock(index, digit - 1);
-                              audioService.playSfx("rotate");
-                            }}
-                            className="grid h-6 w-7 place-items-center rounded-full bg-[#24182a]/65 text-sm font-bold text-amber-100 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] transition hover:bg-[#583c5e]/85"
-                          >
-                            <span aria-hidden="true">⌄</span>
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={!classroom.fragmentsAssembled}
-                        onClick={() => {
-                          const res = submitLock();
-                          act(res);
-                          if (res.ok) {
-                            window.setTimeout(() => act(openDrawer()), 420);
-                          }
-                        }}
-                        className="min-h-10 rounded-full border border-amber-300/75 bg-violet-900 px-7 text-sm font-semibold text-[#ffe8bd] shadow-[0_0_16px_rgba(168,85,247,0.24)] hover:bg-violet-800 disabled:opacity-40"
-                      >
-                        Unlock
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => act(revealHint("lock"))}
-                        className="min-h-11 rounded-full border border-[#d0a95d]/55 px-4 text-xs font-semibold text-[#f5dca7] hover:bg-white/10"
-                      >
-                        Hint −5
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex w-full max-w-lg flex-col items-center gap-3">
-                    <div
-                      className="relative flex aspect-square w-[min(84vw,54dvh,520px)] items-center justify-center"
-                      style={{
-                        maxHeight: "min(54dvh, 520px)",
-                      }}
-                    >
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.div
-                          key={classroom.drawerOpened ? "drawer-open" : "drawer-closed"}
-                          initial={{ opacity: .4, y: classroom.drawerOpened ? 16 : 0, z: -24, scale: .96, rotateX: classroom.drawerOpened ? -5 : 0 }}
-                          animate={{ opacity: 1, y: 0, z: 0, scale: 1, rotateX: 0 }}
-                          exit={{ opacity: 0, y: -8, scale: .98 }}
-                          transition={{ duration: .42, ease: [0.2, 0.75, 0.2, 1] }}
-                          className="absolute inset-0"
-                          style={{ transformPerspective: 900, transformStyle: "preserve-3d" }}
-                        >
-                          <Image
-                            src={asset(classroom.drawerOpened ? "drawer-open.png" : "drawer-closed.png")}
-                            alt="Teacher's drawer"
-                            fill
-                            sizes="520px"
-                            className="pointer-events-none select-none object-contain drop-shadow-[0_18px_38px_rgba(0,0,0,0.75)]"
-                          />
-                        </motion.div>
-                      </AnimatePresence>
-                      {classroom.drawerOpened && !classroom.keyCollected && (
-                        <motion.div
-                          ref={keySpriteRef}
-                          initial={{ y: 16, opacity: 0.4, scale: 0.9 }}
-                          animate={
-                            keyFlying
-                              ? {
-                                  x: keyFlight.x,
-                                  y: keyFlight.y,
-                                  opacity: 0,
-                                  scale: 0.22,
-                                  rotate: 540,
-                                }
-                              : { y: 0, x: 0, opacity: 1, scale: 1 }
-                          }
-                          transition={{
-                            duration: disableMotion ? 0 : 0.66,
-                            ease: [0.22, 0.78, 0.22, 1],
-                          }}
-                          onAnimationComplete={() => {
-                            if (!keyFlying || keyCollectionCompletedRef.current) return;
-                            keyCollectionCompletedRef.current = true;
-                            const result = collectKey();
-                            act(result);
-                            if (result.ok) {
-                              // Keep the drawer scene mounted long enough to show pickup feedback;
-                              // the engine marks the transient active hotspot as "key" on collection.
-                              setHotspot("drawer");
-                            }
-                            setKeyFlying(false);
-                            if (result.ok) scheduleAutoReturn(760);
-                          }}
-                          className="absolute left-[41%] top-[17%] z-10 h-[40%] w-[18%]"
-                          style={{ transformOrigin: "center" }}
-                        >
-                          <Image
-                            src={asset("classroom-key.png")}
-                            alt="Golden classroom key"
-                            fill
-                            sizes="90px"
-                            className="object-contain drop-shadow-[0_0_24px_rgba(251,191,36,0.85)]"
-                          />
-                        </motion.div>
-                      )}
-                    </div>
-
-                    {!classroom.drawerOpened && (
-                      <button
-                        type="button"
-                        onClick={() => act(openDrawer())}
-                        className="min-h-11 rounded-full bg-amber-300 px-6 text-sm font-semibold text-[#23140a] shadow-lg hover:bg-amber-200"
-                      >
-                        Pull the Drawer Open
-                      </button>
-                    )}
-
-                    {classroom.drawerOpened && !classroom.keyCollected && (
-                      <button
-                        type="button"
-                        data-testid="hotspot-key"
-                        disabled={keyFlying}
-                        onClick={collectKeyWithAnimation}
-                        className="min-h-11 rounded-full border border-amber-200 bg-[#26172f]/95 px-6 text-sm font-semibold text-amber-100 shadow-[0_0_24px_rgba(251,191,36,0.6)] hover:bg-violet-900 disabled:opacity-60"
-                      >
-                        <KeyRound className="mr-2 inline" size={16} />
-                        Collect Classroom Key
-                      </button>
-                    )}
-
-                    {classroom.keyCollected && (
-                      <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/60 bg-emerald-950/75 px-4 py-1.5 text-sm font-semibold text-emerald-100">
-                        <CheckCircle2 size={16} className="text-emerald-400" />
-                        Classroom Key Collected!
-                      </p>
-                    )}
-                  </div>
-                )}
+                <DrawerLockStage
+                  lockDigits={classroom.lockDigits}
+                  drawerUnlocked={classroom.drawerUnlocked}
+                  drawerOpened={classroom.drawerOpened}
+                  keyCollected={classroom.keyCollected}
+                  canSubmit={classroom.fragmentsAssembled}
+                  disableMotion={disableMotion}
+                  onRotate={(index, delta) =>
+                    rotateLock(index, useGameStore.getState().classroom.lockDigits[index] + delta)
+                  }
+                  onSubmitLock={() => {
+                    const res = submitLock();
+                    act(res);
+                    return res;
+                  }}
+                  onHint={() => act(revealHint("lock"))}
+                  onOpenDrawer={openDrawerFromStage}
+                  onCollectKey={collectKeyFromStage}
+                  getInventoryRect={() => keyInventoryRef.current?.getBoundingClientRect() ?? null}
+                  onKeyArrived={handleKeyArrived}
+                  playSfx={playStageSfx}
+                />
               </ClassroomPuzzleOverlay>
             )}
 
@@ -1353,56 +1254,44 @@ export function DynamicClassroomScene() {
               </ClassroomPuzzleOverlay>
             )}
           </AnimatePresence>
-          {solvedCount >= 4 &&
-            classroom.fragmentsCollected.length === 2 &&
-            !classroom.fragmentsAssembled &&
-            !classroom.activeHotspot &&
-            !fragmentPromptDismissed && (
-              <motion.aside
-                role="status"
-                aria-live="polite"
-                className={styles.fragmentPrompt}
-                initial={{ opacity: 0, y: 18, scale: .97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: .98 }}
-                transition={{ duration: disableMotion ? 0 : .28, ease: "easeOut" }}
-              >
-                <div className={styles.fragmentPromptSeal} aria-hidden="true">
-                  <Sparkles size={17} />
-                </div>
-                <div className={styles.fragmentPromptCopy}>
-                  <p className={styles.fragmentPromptEyebrow}>A new lead</p>
-                  <h2>Two fragments found</h2>
-                  <p>Join the torn pieces to reveal the lock order.</p>
-                </div>
-                <div className={styles.fragmentPromptActions}>
-                  <button
-                    type="button"
-                    className={styles.fragmentPromptJoin}
-                    onClick={() => {
-                      setFragmentPromptDismissed(true);
-                      act(assemble());
-                    }}
-                  >
-                    Join fragments
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.fragmentPromptLater}
-                    onClick={() => setFragmentPromptDismissed(true)}
-                  >
-                    Later
-                  </button>
-                </div>
-              </motion.aside>
+          <AnimatePresence>
+            {fragmentOverlay && (
+              <FragmentReconstructionOverlay
+                key={fragmentOverlay}
+                instructions={puzzle.instructions}
+                alreadyAssembled={fragmentOverlay === "review"}
+                disableMotion={disableMotion}
+                onSound={(cue) => audioService.playSfx(cue)}
+                onRecord={() => {
+                  const result = assemble();
+                  return { ok: result.ok, message: result.message };
+                }}
+                onClose={() => setFragmentOverlay(null)}
+                onRecorded={() => {
+                  clearAutoReturn();
+                  setHotspot(null);
+                  setFragmentOverlay(null);
+                  setLockOrderHighlight(true);
+                  setFeedback({
+                    message: "Lock order recorded. Set the four wheels on the Teacher’s Drawer.",
+                    kind: "success",
+                  });
+                }}
+              />
             )}
+          </AnimatePresence>
           <ClassroomJournal
             classroom={classroom}
             solvedCount={solvedCount}
             instructions={puzzle.instructions}
             hasKeyInInventory={inventory.includes("classroom_key")}
             nextObjectiveText={nextObjectiveText}
-            onAssembleFragments={() => act(assemble())}
+            onOpenFragments={() => {
+              setFragmentAutoShown(true);
+              setFragmentOverlay(classroom.fragmentsAssembled ? "review" : "assemble");
+            }}
+            lockOrderHighlight={lockOrderHighlight}
+            keySlotPulse={keySlotPulse}
             keyInventoryRef={keyInventoryRef}
           />
         </section>
