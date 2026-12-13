@@ -221,7 +221,7 @@ export function ClassroomScene() {
       >
         <LevelCompletion
           completedLevel={1}
-          roomTitle="CLASSROOM ESCAPED!"
+          roomTitle="Classroom Escaped!"
           roomBadge="Room 1 of 4 Cleared"
           subtitle="You solved all three classroom riddles, unlocked the teacher's drawer, claimed the Classroom Key, and slipped out into Oakridge High's dark hallway."
           pointsEarned={recordedRoomScore}
@@ -229,6 +229,8 @@ export function ClassroomScene() {
           wrongAnswerDeduction={classroom.wrongAnswers * 5}
           hintsUsedCount={hintsCount}
           hintDeduction={hintsCount * 5}
+          primaryPenaltyLabel={`Incorrect Submissions (${classroom.wrongAnswers})`}
+          secondaryPenaltyLabel={`Hints Used (${hintsCount})`}
           completionTimeFormatted={elapsedTimeText}
           totalScore={totalScore}
           progressPercent={progressPercent}
@@ -238,7 +240,10 @@ export function ClassroomScene() {
           syncStatus={levelSyncStatus}
           syncError={levelSyncError}
           onRetrySync={() => void syncLevelCompletionAction(1)}
+          skipContinueTransition
           onContinueAdventure={() => {
+            const { completedLevels, unlockedLevels } = useGameStore.getState();
+            if (!completedLevels.includes(1) || !unlockedLevels.includes(2)) return;
             audioService.playSfx("click");
             router.push("/game/library");
           }}
