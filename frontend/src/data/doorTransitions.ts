@@ -42,6 +42,16 @@ export const DOOR_TRANSITIONS: Record<string, DoorTransitionConfig> = {
 export function getDoorTransitionConfig(from: number, to: number) {
   return DOOR_TRANSITIONS[`${from}-${to}`] ?? null;
 }
+
+export const libraryExitPassage: DoorTransitionConfig = {
+  ...DOOR_TRANSITIONS["2-3"],
+  room: library,
+  focus: [83, 48],
+  zoomOnly: false,
+  lock: [807, 478],
+  leaves: [[542, 87, 265, 693, "left"], [807, 87, 265, 693, "right"]],
+  key: { width: 260, shaftY: 50, angle: 0 },
+};
 export function layer(config: DoorTransitionConfig, part: string | number) {
   return `${layers}/${config.name}-${part}.webp`;
 }

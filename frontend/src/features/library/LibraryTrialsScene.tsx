@@ -4,20 +4,30 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, BookOpen, CheckCircle2, DoorClosed, KeyRound, Lock, ScrollText } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, DoorClosed, Lock, ScrollText } from "lucide-react";
 import { LevelCompletion } from "@/components/game";
+import { DoorTransition, preloadPassage } from "@/components/animations/DoorTransition";
+import doorStyles from "@/components/animations/DoorTransition.module.css";
+import { libraryExitPassage } from "@/data/doorTransitions";
 import { StageContainer } from "@/components/layout";
 import { formatElapsedTime } from "@/engine";
 import { createLibraryTrials, initialTrialProgress, libraryTrialScore, replayLibraryTrials, type TrialEvent } from "@/engine/libraryTrials";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import { getCompletionPercentage } from "@/utils";
-import { forbiddenFolio, Librarian, LibraryAtmosphere, LibraryDoor, riddleFolio, TrialSprite } from "./LibraryTrialArtwork";
+import { forbiddenFolio, Librarian, LibraryAtmosphere, riddleFolio, TrialSprite } from "./LibraryTrialArtwork";
 import { ForbiddenManuscript, GhostRiddles, WhisperingBooks } from "./LibraryTrialPanels";
 import { LibraryHud } from "./LibraryHud";
 import styles from "./LibraryTrials.module.css";
 
 const INTRO = "Many have entered seeking knowledge. Few have possessed the wisdom to leave. Prove yourself worthy, and I shall reveal the way.";
+const voiceClips: Partial<Record<"intro" | typeof STAGE_ORDER[number], string>> = {
+  intro: "01-introduction",
+  memory: "05-whispering-books",
+  riddles: "02-first-seal",
+  arrangement: "03-second-seal",
+  exit: "04-key-collected",
+};
 const narrative = {
   memory: "Six books remember what their readers forgot. Begin with the Whispering Books, and watch the order in which they awaken.",
   riddles: "Memory has opened the first seal. Now face the Ghost’s Riddles, and show me what you can reason out.",
@@ -46,11 +56,13 @@ const hotspots = [
   { id: "altar", stage: "arrangement", name: "The Forbidden Manuscript", icon: Lock },
   { id: "door", stage: "exit", name: "Library Exit", icon: DoorClosed },
 ] as const;
-type Inspection = "room" | typeof hotspots[number]["id"];
+type Inspection = "room" | Exclude<typeof hotspots[number]["id"], "door">;
 type Feedback = { text: string; tone: "gold" | "violet" | "red" };
 
 export function LibraryTrialsScene() {
   const router = useRouter();
+  const sessionId = useGameStore((game) => game.sessionId);
+  const sessionSource = useGameStore((game) => game.sessionSource);
   const state = useGameStore((game) => game.libraryTrials);
   const seed = useGameStore((game) => game.challengeSeeds?.library);
   const completedLevels = useGameStore((game) => game.completedLevels);
@@ -74,15 +86,13 @@ export function LibraryTrialsScene() {
   const [inspection, setInspection] = useState<Inspection>("room");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [introAt] = useState(() => Date.now());
+  const [settings, setSettings] = useState(false);
   const submitted = useRef(false);
-  const [handoff, setHandoff] = useState(() => state.escapedAt !== null && !completed);
+  const [exitPhase, setExitPhase] = useState<"idle" | "waiting" | "ready" | "done">("idle");
   const [journal, setJournal] = useState(false);
   const [illumination, setIllumination] = useState<{ at: number; step: number } | null>(null);
   const foyer = state.startedAt === null && !completed;
-  const exiting = handoff;
-  const inDoor = inspection === "door" || (handoff && sync === "error");
-  const hideHud = exiting || (state.escapedAt !== null && inDoor);
+  const exiting = exitPhase === "ready" && !settings;
   const step = illumination && illumination.at === state.revealAt ? illumination.step : -1;
   // Last stage the lobby has displayed: lets the lobby play a one-off
   // completed → next-unlocked transition when the player returns.
@@ -91,12 +101,13 @@ export function LibraryTrialsScene() {
   if (trials && shownStage === null) setShownStage(progress.stage);
   // True once the lobby has finished appearing, so the transition plays on screen.
   const [roomSettled, setRoomSettled] = useState(true);
+  const clip = voiceClips[foyer ? "intro" : progress.stage];
 
   useEffect(() => {
     if (completed || state.escapedAt !== null) return;
-    const timer = window.setInterval(() => setNow(Date.now()), foyer ? 45 : 1000);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [completed, foyer, state.escapedAt]);
+  }, [completed, state.escapedAt]);
 
   useEffect(() => {
     const at = state.revealAt;
@@ -121,6 +132,15 @@ export function LibraryTrialsScene() {
   }, [completed, exiting, state.escapedAt]);
 
   useEffect(() => {
+    audioService.pauseLibraryDialogue(settings);
+  }, [settings]);
+
+  useEffect(() => {
+    if (!sessionId || !clip || !trials || completed || escaped || exiting || inspection !== "room" || !roomSettled) return;
+    return audioService.playLibraryDialogue(sessionId, clip);
+  }, [sessionId, clip, trials, completed, escaped, exiting, inspection, roomSettled]);
+
+  useEffect(() => {
     if (!foyer) {
       // Warm the cache without <link rel=preload>: these folios appear only in later
       // trials, so a preload link would trigger Chrome's "preloaded but not used" warning.
@@ -133,23 +153,12 @@ export function LibraryTrialsScene() {
   }, [foyer]);
 
   useEffect(() => {
-    if (!foyer) return;
-    const whisper = window.setTimeout(() => audioService.playLibraryRustle("whisper"), 780);
-    return () => window.clearTimeout(whisper);
-  }, [foyer]);
-
-  useEffect(() => {
     if (state.escapedAt !== null && !completed && sync === "idle") void syncLevel(2);
   }, [completed, state.escapedAt, sync, syncLevel]);
 
-  // Let the existing key-turn and doorway shot finish before revealing the score card.
   useEffect(() => {
-    if (!handoff || !escaped) return;
-    const elapsed = state.escapedAt === null ? 0 : Date.now() - state.escapedAt;
-    const remaining = reduced ? 0 : Math.max(0, 1400 - elapsed);
-    const timer = window.setTimeout(() => setHandoff(false), remaining);
-    return () => window.clearTimeout(timer);
-  }, [escaped, handoff, reduced, state.escapedAt]);
+    if (progress.stage === "key" || progress.stage === "exit") void preloadPassage(libraryExitPassage);
+  }, [progress.stage]);
 
   useEffect(() => {
     if (inspection !== "room" || !roomSettled || shownStage === null || shownStage === progress.stage) return;
@@ -165,25 +174,25 @@ export function LibraryTrialsScene() {
     setFeedback(null);
     setRoomSettled(false);
     setInspection(target);
-    audioService.playSfx(target === "door" ? "libraryDoor" : "libraryBook");
+    audioService.playSfx("libraryBook");
     if (target === "riddles" || target === "altar") audioService.playLibraryRustle("page");
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   useEffect(() => {
     function onEscape(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.key !== "Escape" || hideHud || state.revealAt !== null || inspection === "room") return;
+      if (event.defaultPrevented || event.key !== "Escape" || exiting || state.revealAt !== null || inspection === "room") return;
       if (!(event.target as HTMLElement | null)?.closest("[role=dialog]")) open("room");
     }
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
-  }, [hideHud, inspection, open, state.revealAt]);
+  }, [exiting, inspection, open, state.revealAt]);
 
   function turnKey() {
-    if (submitted.current || progress.stage !== "exit") return;
+    if (submitted.current || progress.stage !== "exit" || !roomSettled) return;
     submitted.current = true;
-    if (record({ type: "exit" })) setHandoff(true);
-    else submitted.current = false;
+    setExitPhase("waiting");
+    void audioService.finishLibraryDialogue().then(() => setExitPhase("ready"));
   }
 
   function submit(event: TrialEvent) {
@@ -212,9 +221,10 @@ export function LibraryTrialsScene() {
   const cleared = progress.stage === "memory" ? 0 : progress.stage === "riddles" ? 1 : progress.stage === "arrangement" ? 2 : 3;
   const elapsed = formatElapsedTime(state.startedAt, state.escapedAt ?? now);
   const hud = <LibraryHud score={completed ? score : partial} elapsed={elapsed} cleared={completed ? 3 : cleared}
-    hasKey={!completed && (progress.stage === "exit" || progress.stage === "escaped")} hidden={hideHud} />;
+    hasKey={!completed && (progress.stage === "exit" || progress.stage === "escaped")} hidden={exiting}
+    settings={settings} onSettingsChange={setSettings} />;
 
-  if ((completed || escaped) && !handoff) return (
+  if ((completed || escaped) && !exiting) return (
     <LevelCompletion completedLevel={2} roomTitle="Library Escaped!" roomBadge="Room 2 of 4 Cleared"
       subtitle="You broke the three seals, claimed the enchanted Library key, and opened the passage."
       pointsEarned={completed ? score : partial} wrongAnswersCount={progress.wrong} wrongAnswerDeduction={progress.wrong * 5}
@@ -225,40 +235,30 @@ export function LibraryTrialsScene() {
       nextRoomUnlockedLabel="The Forbidden Corridor is unlocked."
       rewardBadgeText="Library Pass added to your inventory." isReviewMode={completed} syncStatus={sync}
       syncError={syncError} onRetrySync={() => void syncLevel(2)}
-      onContinueAdventure={() => { if (unlockedLevels.includes(3)) router.push("/game/corridor"); }}
+      skipContinueTransition
+      onContinueAdventure={() => { if (completed && unlockedLevels.includes(3)) router.push("/game/corridor"); }}
       onReturnToMap={() => router.push("/map")} />
   );
 
   return (
     <StageContainer hideScrim showFog={false} className={styles.stage} mainClassName={styles.main}>
-      <div className={styles.library} data-reduced={reduced} data-foyer={foyer} data-inspection={inspection}>
+      <div className={`${styles.library} ${doorStyles.libraryDoorGeometry}`} data-reduced={reduced} data-foyer={foyer} data-inspection={inspection}>
         <LibraryAtmosphere point={inspection} reduced={reduced} />
         {hud}
-        {inDoor ? (
-          <LibraryDoor activeFrame={0}
-            opening={hideHud} reduced={reduced}
-            status={hideHud ? (
-              <div className={styles.doorCaption} aria-live="polite">
-                {completed ? <p>Library escaped · {score} / 100</p> : state.escapedAt !== null ? (
-                  <>
-                    <p>{sync === "error" ? syncError : "Confirming your escape…"}</p>
-                    {sync === "error" && <button type="button" onClick={() => void syncLevel(2)}>Retry confirmation</button>}
-                  </>
-                ) : <span className="sr-only">The enchanted key is breaking the seals.</span>}
-              </div>
-            ) : (
-              <div className={styles.doorHeading}>
-                <button type="button" onClick={() => open("room")}><ArrowLeft size={17} /> Library</button>
-                <h1 ref={focusHeading} tabIndex={-1}>Library Exit</h1>
-              </div>
-            )}>
-            {!hideHud && (
-              <button type="button" className={styles.keyhole} onClick={turnKey} aria-label="Unlock the Library exit">
-                <KeyRound aria-hidden="true" />
-                <span>Turn the key</span>
-              </button>
-            )}
-          </LibraryDoor>
+        {exiting ? (
+          <DoorTransition config={libraryExitPassage}
+            validation={{
+              approved: sessionSource === "server" ? completed && unlockedLevels.includes(3) && sync === "synced" : escaped,
+              onUnlock: () => {
+                if (!record({ type: "exit" })) {
+                  submitted.current = false;
+                  setExitPhase("idle");
+                }
+              },
+              error: sync === "error" ? syncError ?? "Could not confirm your escape." : null,
+              onRetry: () => void syncLevel(2),
+            }}
+            onComplete={() => setExitPhase("done")} />
         ) : (
           <div className={styles.content}>
             {!trials ? (
@@ -302,7 +302,8 @@ export function LibraryTrialsScene() {
                         : visual === "completed" ? "completed" : visual === "active" ? "unlocked" : undefined;
                       return <button key={id} type="button" className={styles.hotspot} data-point={id}
                         data-available={available} data-state={visual} data-transition={transition}
-                        disabled={!available} onClick={() => id === "door" ? turnKey() : open(id)}>
+                        disabled={!available || (id === "door" && (!roomSettled || exitPhase !== "idle"))}
+                        onClick={() => id === "door" ? turnKey() : open(id)}>
                         {visual === "completed" ? <CheckCircle2 size={18} className={styles.hotspotCheck} aria-hidden="true" />
                           : available ? <Icon size={18} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
                         <span>{name}</span>
@@ -310,16 +311,11 @@ export function LibraryTrialsScene() {
                     })}
                     <div className={styles.dialogue}>
                       <strong>The Librarian</strong>
-                      {foyer ? (
-                        <p><span className="sr-only">{INTRO}</span><span aria-hidden="true">
-                          {reduced ? INTRO : INTRO.slice(0, Math.max(0, Math.floor((now - introAt - 260) / 25)))}
-                        </span></p>
-                      ) : <p>{narrative[progress.stage]}</p>}
+                      <p>{foyer ? INTRO : narrative[progress.stage]}</p>
                       {foyer && <div className={styles.controls}>
                         <button type="button" data-prominent="" onClick={() => {
                           update({ startedAt: Date.now() });
                           audioService.startLibraryAmbience();
-                          audioService.playLibraryRustle("whisper");
                         }}>Accept the three trials</button>
                       </div>}
                     </div>
