@@ -21,6 +21,8 @@
 }
 
 .scene {
+  /* Cover until the crop reaches the clock or door frame. Both cameras share this plane. */
+  --art-width: min(max(100cqw, calc(100cqh * 1672 / 941)), calc(100cqw * 1672 / 1664), calc(100cqh * 1672 / 861));
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -56,14 +58,25 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  /* Cover the viewport until the crop reaches the clock or the door frame. */
-  --art-width: min(max(100cqw, calc(100cqh * 1672 / 941)), calc(100cqw * 1672 / 1664), calc(100cqh * 1672 / 861));
   --edge-x: max(8px, calc((100cqw - var(--art-width)) / 2 + 8px));
   --edge-y: max(5px, calc((100cqh - var(--art-width) * 941 / 1672) / 2 + 5px));
   width: var(--art-width);
   aspect-ratio: 1672 / 941;
   transform-style: preserve-3d;
   will-change: transform;
+}
+
+.exitFeedback {
+  position: absolute;
+  z-index: 13;
+  right: 4%;
+  bottom: 13%;
+  max-width: min(300px, 42vw);
+  padding: 8px 13px;
+  border: 1px solid #c6985c;
+  border-radius: 8px;
+  background: #170e23e8;
+  color: #ffe4b4;
 }
 
 /* Extend only the outermost image pixels beyond the safe crop and parallax travel. */
