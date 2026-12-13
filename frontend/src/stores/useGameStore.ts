@@ -69,7 +69,9 @@ import {
   ensureAnonymousSession,
   GAME_SESSION_STORAGE_KEY,
   GAME_VERSION,
+  LEADERBOARD_STORAGE_KEY,
   leaderboardService,
+  removeStorageKey,
   saveSoundPreferences,
 } from '@/services';
 import type {
@@ -1189,6 +1191,7 @@ export const useGameStore = create<GameStore>()(
         try {
           await ensureAnonymousSession();
           const { session } = await apiClient.getSession(state.sessionId);
+          if (get().sessionId !== state.sessionId) return;
 
           set((prev) => ({
             playerId: session.playerId,
@@ -1222,8 +1225,10 @@ export const useGameStore = create<GameStore>()(
                 : prev.levelSyncStatus[4],
             },
           }));
-        } catch {
-          // Keep current local state; UI retry remains available if needed
+        } catch (error) {
+          if (error instanceof ApiClientError && error.code === 'SESSION_NOT_FOUND' && get().sessionId === state.sessionId) {
+            get().resetProgress();
+          }
         }
       },
 
@@ -1360,9 +1365,13 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: GAME_SESSION_STORAGE_KEY,
-      version: 1,
+      version: 2,
       storage: createJSONStorage(createSafeLocalStorage),
-      migrate: (persistedState) => persistedState,
+      migrate: (persistedState, version) => {
+        if (version >= 2) return persistedState;
+        removeStorageKey(LEADERBOARD_STORAGE_KEY);
+        return { soundPreferences: (persistedState as Partial<GameState> | null)?.soundPreferences };
+      },
       partialize: (state): GameState => ({
         sessionId: state.sessionId,
         playerId: state.playerId,

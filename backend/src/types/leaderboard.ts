@@ -26,6 +26,7 @@ export interface LeaderboardSnapshot {
 }
 
 export interface LeaderboardQuery {
+  period?: 'daily' | 'all-time';
   limit?: number;
   offset?: number;
   playerId?: string;

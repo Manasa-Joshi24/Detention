@@ -1,4 +1,4 @@
-import { rankCompletedEscapes, type LeaderboardIdentity } from './leaderboardRanking';
+import { rankCompletedEscapes } from './leaderboardRanking';
 import type {
   FinalGameResult,
   LeaderboardEntry,
@@ -9,6 +9,7 @@ import type {
   StoredGameSessionRecord,
 } from '../types';
 import type {
+  CompletionWindow,
   GameSessionRepository,
   GameSessionUpdater,
   LeaderboardRepository,
@@ -191,7 +192,11 @@ export class InMemoryLeaderboardRepository implements LeaderboardRepository {
     return cloneRecord(record);
   }
 
-  async getPage(limit: number, offset: number, identity?: LeaderboardIdentity): Promise<LeaderboardSnapshot> {
-    return rankCompletedEscapes(Array.from(this.entriesBySession.values()), limit, offset, identity);
+  async getPage(limit: number, offset: number, playerId?: string, window?: CompletionWindow): Promise<LeaderboardSnapshot> {
+    const entries = Array.from(this.entriesBySession.values());
+    const qualifying = window
+      ? entries.filter(({ completedAt }) => completedAt >= window.start && completedAt < window.end)
+      : entries;
+    return rankCompletedEscapes(qualifying, limit, offset, playerId);
   }
 }

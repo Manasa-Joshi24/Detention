@@ -57,6 +57,24 @@
   text-align: center;
 }
 
+.periodTabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.periodTabs [aria-selected="true"] {
+  color: var(--gold);
+  background: linear-gradient(#5b1926, #230d14) padding-box, var(--beveled-frame) border-box;
+}
+
+.periodPanel:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
 .wordmark {
   margin: 0;
   color: #f5eafa;
@@ -585,6 +603,18 @@
   border-top: 1px solid var(--gold-line);
   color: var(--muted);
   text-align: center;
+}
+
+.emptyHall {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  background: radial-gradient(ellipse at top, #5b19264d, transparent 72%);
+}
+
+.emptyHall svg,
+.emptyHall strong {
+  color: var(--gold);
 }
 
 .hallNav {

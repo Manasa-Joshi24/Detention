@@ -1,4 +1,3 @@
-import type { LeaderboardIdentity } from './leaderboardRanking';
 import type {
   FinalGameResult,
   LeaderboardEntry,
@@ -61,7 +60,12 @@ export interface LevelResultRepository {
   ): Promise<LevelResultRecord | null>;
 }
 
+export interface CompletionWindow {
+  start: number;
+  end: number;
+}
+
 export interface LeaderboardRepository {
   saveCompletedEntry(entry: LeaderboardEntry): Promise<LeaderboardEntry>;
-  getPage(limit: number, offset: number, identity?: LeaderboardIdentity): Promise<LeaderboardSnapshot>;
+  getPage(limit: number, offset: number, playerId?: string, window?: CompletionWindow): Promise<LeaderboardSnapshot>;
 }

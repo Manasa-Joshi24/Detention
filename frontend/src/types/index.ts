@@ -77,6 +77,7 @@ export {
 export type {
   FinalGameResult,
   LeaderboardEntry,
+  LeaderboardPeriod,
   LeaderboardSnapshot,
   RankedLeaderboardEntry,
 } from './leaderboard';

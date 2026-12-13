@@ -3,6 +3,7 @@ import type {
   FinalGameResult,
   GameStatus,
   InventoryItemId,
+  LeaderboardPeriod,
   LeaderboardSnapshot,
   LevelId,
   LevelScores,
@@ -284,12 +285,13 @@ export const apiClient = {
     limit = 50,
     playerId?: string | null,
     sessionId?: string | null,
-    options: { offset?: number; signal?: AbortSignal } = {},
+    options: { offset?: number; period?: LeaderboardPeriod; signal?: AbortSignal } = {},
   ): Promise<BackendLeaderboardResponse> {
     const params = new URLSearchParams({
       limit: String(Math.max(1, Math.min(50, limit))),
       offset: String(options.offset ?? 0),
     });
+    if (options.period) params.set('period', options.period);
     if (playerId) params.set('playerId', playerId);
     if (sessionId) params.set('sessionId', sessionId);
     return apiRequest(`/api/leaderboard?${params.toString()}`, {
