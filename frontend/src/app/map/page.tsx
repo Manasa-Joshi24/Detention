@@ -196,9 +196,9 @@ function SchoolMapContent() {
       reject(target);
       return;
     }
-    audioService.playSfx("select");
     setNotice(undefined);
     setSelection(previous => ({ id: target, session: sessionId, count: (previous?.count ?? 0) + 1 }));
+    enter(target);
   }
 
   function enter(target: PortalId) {

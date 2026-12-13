@@ -301,7 +301,8 @@
 
 .network {
   position: relative;
-  height: clamp(470px, 62vh, 640px);
+  margin-top: 18px;
+  height: clamp(560px, 72vh, 720px);
   min-width: 0;
 }
 .paths {
@@ -333,6 +334,9 @@
   animation: surge 2.6s linear infinite;
 }
 @keyframes surge { to { stroke-dashoffset: -64; } }
+.arrowLayer { z-index: 6; }
+.paths path.pathArrow { fill: var(--trail-core); stroke: var(--trail); stroke-width: 2.5; filter: drop-shadow(0 0 6px var(--trail)) drop-shadow(0 0 2px #fff); }
+.paths > g[data-state="locked"] .pathArrow { opacity: .8; }
 .pathMote { fill: var(--trail-core); filter: drop-shadow(0 0 3px var(--trail)); }
 .pathReveal { stroke: var(--trail-core); stroke-width: 5; stroke-dasharray: 1; animation: energize 1.25s ease-out both; }
 @keyframes energize { from { stroke-dashoffset: 1; } 75% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
@@ -348,9 +352,9 @@
   left: var(--dx);
   top: var(--dy);
   translate: -50% -50%;
-  width: clamp(144px, 21%, 210px);
+  width: clamp(140px, 18.5%, 200px);
 }
-.portalAnchor[data-portal="gate"] { --portal-edge: #d7a55d; --halo: #feca69; --label: #ffe4ac; width: clamp(144px, 23%, 220px); }
+.portalAnchor[data-portal="gate"] { --portal-edge: #d7a55d; --halo: #feca69; --label: #ffe4ac; width: clamp(140px, 20%, 210px); }
 .portalAnchor[data-state="active"] { --portal-edge: #d989fb; --halo: #ca52ff; }
 .portalAnchor[data-state="completed"] { --portal-edge: #73bf97; --halo: #58dd9e; --label: #dcffed; }
 .portalAnchor[data-state="unlocked"] { --portal-edge: #b3a0fd; --halo: #a38cff; }

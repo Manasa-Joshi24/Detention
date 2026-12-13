@@ -1,0 +1,81 @@
+{
+  "nativeSize": [
+    1672,
+    941
+  ],
+  "notes": "All four scene plates are approved full-size anime stills. Motion masks are approximate feathered grayscale weights, not transparent cutouts, clean plates, depth maps or rigged character models. White means full local effect; black means none. For CSS mask-image use mask-mode:luminance or convert grayscale to alpha.",
+  "timelineSeconds": {
+    "existingGate": [
+      0,
+      3.4
+    ],
+    "dreamTransition": [
+      3.4,
+      6
+    ],
+    "wakeUp": [
+      6,
+      11
+    ],
+    "calm": [
+      11,
+      16
+    ],
+    "suspense": [
+      16,
+      21.5
+    ],
+    "fadeToResults": [
+      21.5,
+      23
+    ]
+  },
+  "scenes": [
+    {
+      "file": "01-dream-transition.webp",
+      "focus": [
+        0.55,
+        0.48
+      ]
+    },
+    {
+      "file": "02-bedroom-wakeup.webp",
+      "focus": [
+        0.57,
+        0.4
+      ],
+      "masks": [
+        "wakeup-breathing"
+      ]
+    },
+    {
+      "file": "03-bedroom-calm.webp",
+      "focus": [
+        0.49,
+        0.47
+      ],
+      "masks": [
+        "calm-breathing",
+        "calm-curtain-left",
+        "calm-curtain-right"
+      ]
+    },
+    {
+      "file": "04-window-suspense.webp",
+      "focus": [
+        0.51,
+        0.43
+      ],
+      "ghostFocus": [
+        0.765,
+        0.33
+      ],
+      "masks": [
+        "suspense-breathing",
+        "suspense-curtain-left",
+        "suspense-curtain-right",
+        "suspense-window-veil"
+      ]
+    }
+  ]
+}

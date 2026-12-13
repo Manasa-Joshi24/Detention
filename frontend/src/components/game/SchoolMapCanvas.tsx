@@ -7,7 +7,7 @@ import { RoomPortal, type PortalId } from "./RoomPortal";
 import styles from "./CinematicMap.module.css";
 
 const PORTALS: readonly PortalId[] = [1, 2, 3, 4, "gate"];
-const desktop = [[15, 70], [32, 26], [50, 70], [68, 26], [85, 70]];
+const desktop = [[11, 74], [30, 27], [50, 74], [70, 27], [89, 74]];
 const mobile = [[31, 10], [67, 30], [33, 50], [67, 70], [36, 90]];
 const statusLegend = ["completed", "active", "unlocked", "locked"] as const;
 
@@ -131,6 +131,35 @@ function EscapePath({ segments, completed, unlocked, gateReady, escaped, newUnlo
   );
 }
 
+function PathArrows({ segments, completed, unlocked, gateReady, escaped, reduced }: {
+  segments: readonly RouteSegment[];
+  completed: readonly LevelId[];
+  unlocked: readonly LevelId[];
+  gateReady: boolean;
+  escaped: boolean;
+  reduced: boolean;
+}) {
+  return (
+    <svg className={`${styles.paths} ${styles.arrowLayer}`} aria-hidden="true">
+      {segments.map(({ path }, index) => {
+        const destination = PORTALS[index + 1];
+        const state = destination === "gate"
+          ? (gateReady ? (escaped ? "completed" : "active") : "locked")
+          : completed.includes(destination) ? "completed"
+          : unlocked.includes(destination) ? "active" : "locked";
+        return <g key={index} data-state={state}>
+          {(reduced ? [0] : [0, 1]).map(arrow => (
+            <path key={arrow} className={styles.pathArrow} d="M -13,-12 L 8,0 L -13,12 L -6,0 Z">
+              <animateMotion path={path} rotate="auto" keyPoints={reduced ? "0.5;0.5" : "0.3;0.7"} keyTimes="0;1"
+                calcMode="linear" begin={`${-arrow * 1.2}s`} dur="2.4s" repeatCount="indefinite" />
+            </path>
+          ))}
+        </g>;
+      })}
+    </svg>
+  );
+}
+
 export function SchoolMapCanvas({
   levels, levelStates, selected, scores, completed, unlocked, gateReady, newUnlocks, newClears,
   gateOpened, escaped, reduced, entryTarget, feedback, selection, onSelect, onHover,
@@ -174,6 +203,7 @@ export function SchoolMapCanvas({
       <div ref={networkRef} className={styles.network} data-testid="escape-path">
         <EscapePath segments={segments} completed={completed} unlocked={unlocked} gateReady={gateReady} escaped={escaped} newUnlocks={newUnlocks} gateOpened={gateOpened} reduced={reduced} />
         <div className={styles.foregroundMist} aria-hidden="true" />
+        <PathArrows segments={segments} completed={completed} unlocked={unlocked} gateReady={gateReady} escaped={escaped} reduced={reduced} />
         {levels.map((level, index) => {
           const state = levelStates[level.id];
           return <RoomPortal key={level.id} id={level.id} name={level.shortName} state={state}
