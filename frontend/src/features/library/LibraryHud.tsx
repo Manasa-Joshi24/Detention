@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock, KeyRound, Map, Pause, Settings, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { AvatarPortrait } from "@/components/game/AvatarPortrait";
@@ -10,12 +9,14 @@ import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import styles from "./LibraryTrials.module.css";
 
-export function LibraryHud({ score, elapsed, cleared, hasKey, hidden }: {
+export function LibraryHud({ score, elapsed, cleared, hasKey, hidden, settings, onSettingsChange }: {
   score: number;
   elapsed: string;
   cleared: number;
   hasKey: boolean;
   hidden: boolean;
+  settings: boolean;
+  onSettingsChange: (open: boolean) => void;
 }) {
   const router = useRouter();
   const player = useGameStore((state) => state.playerName);
@@ -26,14 +27,13 @@ export function LibraryHud({ score, elapsed, cleared, hasKey, hidden }: {
   const toggleSfx = useGameStore((state) => state.toggleSfx);
   const toggleMotion = useGameStore((state) => state.toggleReducedMotion);
   const resetProgress = useGameStore((state) => state.resetProgress);
-  const [settings, setSettings] = useState(false);
   const soundOn = preferences.musicEnabled;
   const items = inventory.map((item) => INVENTORY_ITEM_LABELS[item]);
   if (hasKey) items.push("Enchanted Library key");
 
   function openSettings() {
     audioService.playSfx("click");
-    setSettings(true);
+    onSettingsChange(true);
   }
 
   function showMap() {
@@ -70,11 +70,11 @@ export function LibraryHud({ score, elapsed, cleared, hasKey, hidden }: {
           <button type="button" title="Return to map" aria-label="Return to map" onClick={showMap}><Map aria-hidden="true" /></button>
         </nav>
       </header>
-      <SettingsOverlay open={settings && !hidden} onClose={() => setSettings(false)}
+      <SettingsOverlay open={settings && !hidden} onClose={() => onSettingsChange(false)}
         musicEnabled={preferences.musicEnabled} sfxEnabled={preferences.sfxEnabled}
         reducedMotion={preferences.reducedMotion}
         onToggleMusic={toggleMusic} onToggleSfx={toggleSfx} onToggleReducedMotion={toggleMotion}
-        onOpenHowToPlay={() => { setSettings(false); router.push("/instructions"); }}
+        onOpenHowToPlay={() => { onSettingsChange(false); router.push("/instructions"); }}
         onReturnToMap={showMap} onReturnHome={() => router.push("/")}
         onRestartGame={() => { resetProgress(); router.push("/"); }} />
     </>

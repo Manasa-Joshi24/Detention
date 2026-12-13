@@ -92,6 +92,15 @@
 .hotspot[data-point="riddles"] { top: 63%; left: 42%; }
 .hotspot[data-point="altar"] { top: 53%; right: 3%; }
 .hotspot[data-point="door"] { top: 33%; right: 10%; }
+@media (min-width: 1024px) {
+  .hotspot[data-point="door"] {
+    position: fixed;
+    top: var(--library-lock-y);
+    left: var(--library-lock-x);
+    right: auto;
+    translate: -50% -50%;
+  }
+}
 .hotspot[data-available="true"] { border-color: #ffe0a3; box-shadow: 0 0 0 4px #582698ab, 0 0 28px 8px #ae58df9c; }
 .hotspot[data-available="true"]:hover { background: #4d2c70; border-color: #fff0be; }
 .hotspot:disabled { color: #d0bdd7; border-color: #b39ab66b; background: #100b1dea; box-shadow: 0 0 17px #7957ad47; }

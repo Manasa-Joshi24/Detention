@@ -182,6 +182,10 @@ class AudioService {
   private libraryRequested = false;
   private libraryMaster: GainNode | null = null;
   private libraryVoices: OscillatorNode[] = [];
+  private librarySpeaking = false;
+  private libraryDialoguePaused = false;
+  private libraryDialogue?: { sync: () => void; stop: () => void; finish: () => Promise<void> };
+  private playedLibraryDialogue = new Set<string>();
   private lastMapHover = -Infinity;
   private audioCtx: AudioContext | null = null;
   private classroomAmbientRequested = false;
@@ -217,6 +221,7 @@ class AudioService {
     if (this.mapRequested && !this.mapAudio) this.ensureMapAudio();
     this.updateMapAudioMix();
     this.mixLibraryMusic();
+    this.libraryDialogue?.sync();
     this.corridorAudio?.mix(this.preferences, this.corridorPaused);
     if (!this.preferences.musicEnabled) {
       this.pauseMusic();
@@ -278,6 +283,94 @@ class AudioService {
     this.mixLibraryMusic();
   }
 
+  pauseLibraryDialogue(paused: boolean): void {
+    this.libraryDialoguePaused = paused;
+    this.libraryDialogue?.sync();
+  }
+
+  finishLibraryDialogue(): Promise<void> {
+    return this.libraryDialogue?.finish() ?? Promise.resolve();
+  }
+
+  playLibraryDialogue(sessionId: string, clip: string): (() => void) | undefined {
+    this.libraryDialogue?.stop();
+    const playbackKey = `detention_librarian:${sessionId}:${clip}`;
+    if (this.playedLibraryDialogue.has(playbackKey)) return;
+    try {
+      if (sessionStorage.getItem(playbackKey)) return;
+    } catch {
+      // In-memory playback tracking still works when browser storage is blocked.
+    }
+
+    const voice = new Audio(`/audio/library/${clip}.mp3`);
+    let pending = false;
+    let stopped = false;
+    let finishWaiting: (() => void) | undefined;
+    const canPlay = () => this.preferences.sfxEnabled && !this.libraryDialoguePaused;
+    const restore = () => this.setLibrarySpeaking(false);
+    const sync = () => {
+      if (stopped) return;
+      if (!canPlay()) {
+        voice.pause();
+        restore();
+        if (!this.preferences.sfxEnabled) finishWaiting?.();
+      } else if (voice.paused && !pending) {
+        pending = true;
+        void voice.play().catch(() => {
+          // A trusted interaction can retry playback when autoplay is blocked.
+          if (canPlay()) finishWaiting?.();
+        }).finally(() => { pending = false; });
+      }
+    };
+    const onPlaying = () => {
+      if (!canPlay()) {
+        sync();
+        return;
+      }
+      this.setLibrarySpeaking(true);
+      this.playedLibraryDialogue.add(playbackKey);
+      try { sessionStorage.setItem(playbackKey, '1'); } catch { /* use the in-memory mark */ }
+    };
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      window.removeEventListener('pointerdown', sync);
+      window.removeEventListener('keydown', sync);
+      voice.onplaying = voice.onpause = voice.onwaiting = voice.onended = voice.onerror = null;
+      voice.pause();
+      voice.removeAttribute('src');
+      voice.load();
+      this.libraryDialogue = undefined;
+      restore();
+      finishWaiting?.();
+    };
+    const finish = () => {
+      if (!this.preferences.sfxEnabled || stopped) return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        finishWaiting = resolve;
+        sync();
+      });
+    };
+    this.libraryDialogue = { sync, stop, finish };
+    voice.onplaying = onPlaying;
+    voice.onpause = voice.onwaiting = restore;
+    voice.onended = voice.onerror = stop;
+    window.addEventListener('pointerdown', sync);
+    window.addEventListener('keydown', sync);
+    sync();
+    return stop;
+  }
+
+  private setLibrarySpeaking(speaking: boolean): void {
+    if (this.librarySpeaking === speaking) return;
+    this.librarySpeaking = speaking;
+    const master = this.libraryMaster;
+    if (!master) return;
+    const now = master.context.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(speaking ? 0.008 : 0.027, now, 0.12);
+  }
+
   private mixLibraryMusic(): void {
     if (!this.libraryRequested || !this.preferences.musicEnabled) {
       for (const voice of this.libraryVoices) {
@@ -295,7 +388,7 @@ class AudioService {
 
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, context.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.027, context.currentTime + 1.4);
+    master.gain.exponentialRampToValueAtTime(this.librarySpeaking ? 0.008 : 0.027, context.currentTime + 1.4);
     master.connect(context.destination);
     this.libraryMaster = master;
 
