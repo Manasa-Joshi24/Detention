@@ -16,6 +16,7 @@ import type {
 import { internalError } from '../utils';
 import type {
   AtomicLevelCompletionInput,
+  CompletionWindow,
   GameSessionRepository,
   GameSessionUpdater,
   LeaderboardRepository,
@@ -23,7 +24,7 @@ import type {
   PlayerRepository,
 } from './interfaces';
 import { AvatarNotSupportedError } from './errors';
-import { rankCompletedEscapes, type LeaderboardIdentity } from './leaderboardRanking';
+import { rankCompletedEscapes } from './leaderboardRanking';
 
 interface DbPlayerRow {
   id: string;
@@ -526,14 +527,13 @@ export class SupabaseLeaderboardRepository implements LeaderboardRepository {
     return entry;
   }
 
-  async getPage(limit: number, offset: number, identity?: LeaderboardIdentity): Promise<LeaderboardSnapshot> {
+  async getPage(limit: number, offset: number, playerId?: string, window?: CompletionWindow): Promise<LeaderboardSnapshot> {
     const supabase = getSupabaseAdminClient();
     const entries: LeaderboardEntry[] = [];
     const batchSize = 500;
     let after: string | undefined;
 
-    // Rank the canonical finalized sessions. The deployed public RPC groups by
-    // player ID alone and cannot distinguish historical nickname changes.
+    // Apply the completion window before choosing each player's best entry.
     for (;;) {
       const query = supabase.from('game_sessions')
         .select('id,player_id,player_name,avatar_id,level_scores,total_score,duration_seconds,completed_at,achievement_title,game_version')
@@ -543,6 +543,10 @@ export class SupabaseLeaderboardRepository implements LeaderboardRepository {
         .not('final_result', 'is', null)
         .order('id')
         .limit(batchSize);
+      if (window) {
+        query.gte('completed_at', new Date(window.start).toISOString())
+          .lt('completed_at', new Date(window.end).toISOString());
+      }
       const { data, error } = await (after ? query.gt('id', after) : query);
       if (error) throw internalError('Failed to load completed escapes from Supabase', 'DATABASE_ERROR');
 
@@ -564,6 +568,6 @@ export class SupabaseLeaderboardRepository implements LeaderboardRepository {
       after = data.at(-1)?.id;
     }
 
-    return rankCompletedEscapes(entries, limit, offset, identity);
+    return rankCompletedEscapes(entries, limit, offset, playerId);
   }
 }

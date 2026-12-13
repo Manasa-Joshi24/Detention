@@ -55,6 +55,7 @@ export const abandonSessionSchema = z.object({
 });
 
 export const leaderboardQuerySchema = z.object({
+  period: z.enum(['daily', 'all-time']).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
   offset: z.coerce.number().int().min(0).max(2147483647).optional(),
   playerId: idSchema.optional(),

@@ -1,5 +1,7 @@
 import type { AvatarId, LevelScores } from './game';
 
+export type LeaderboardPeriod = 'daily' | 'all-time';
+
 export interface LeaderboardEntry {
   sessionId: string;
   playerId: string;

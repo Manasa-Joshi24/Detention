@@ -11,6 +11,7 @@ export async function listLeaderboard(
   try {
     const query = req.query as unknown as LeaderboardQueryInput;
     const result = await getLeaderboard({
+      period: query.period,
       limit: query.limit,
       offset: query.offset,
       playerId: query.playerId,
