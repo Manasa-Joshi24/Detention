@@ -104,6 +104,7 @@ function easeBolt(t: number) {
 export interface FinalEscapeCinematicProps {
   /** Ending phase from the escape flow; idle = closed-gate backdrop. */
   phase: EscapeFlowPhase;
+  preview?: boolean;
   /** The gate shot reached its end. */
   onGateComplete: () => void;
   /** The dream narrative reached its end. */
@@ -113,7 +114,7 @@ export interface FinalEscapeCinematicProps {
 
 const GATE_PHASES: readonly EscapeFlowPhase[] = ["gate", "holding", "dream", "finished"];
 
-export function FinalEscapeCinematic({ phase, onGateComplete, onDreamComplete, onSkip }: FinalEscapeCinematicProps) {
+export function FinalEscapeCinematic({ phase, onGateComplete, onDreamComplete, onSkip, preview = false }: FinalEscapeCinematicProps) {
   const playing = phase !== "idle" && phase !== "confirming";
   const gateActive = GATE_PHASES.includes(phase);
   const reducedBySystem = useReducedMotion();
@@ -133,15 +134,15 @@ export function FinalEscapeCinematic({ phase, onGateComplete, onDreamComplete, o
   useEffect(() => {
     let alive = true;
     void preloadOnce().then(status => { if (alive) setAssets(status); });
-    void audioService.prepareDreamVoices(); // warm recorded dream lines, if any
+    if (!preview) void audioService.prepareDreamVoices(); // warm recorded dream lines, if any
     return () => { alive = false; };
-  }, []);
+  }, [preview]);
 
   useLayoutEffect(() => {
     const node = root.current;
     if (!node) return;
     const measure = () => {
-      const { width, height } = node.getBoundingClientRect();
+      const { clientWidth: width, clientHeight: height } = node;
       const F = Math.max(width, height / PLATE_ASPECT, 1);
       setFrame({ F, ox: (EYE.x - 0.5) * F, oy: (EYE.y - 0.5) * F * PLATE_ASPECT });
     };
@@ -205,7 +206,7 @@ export function FinalEscapeCinematic({ phase, onGateComplete, onDreamComplete, o
 
   return (
     <div ref={root} className={styles.root} style={style}
-      data-testid="final-escape-cinematic"
+      data-testid={preview ? undefined : "final-escape-cinematic"}
       data-phase={playing ? (reduced ? "reduced" : "playing") : "idle"}
       data-flow={phase}
       data-reduced={reduced}

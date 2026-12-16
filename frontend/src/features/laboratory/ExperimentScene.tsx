@@ -9,7 +9,7 @@ import {
   Power, ScanLine, Volume2, VolumeX,
 } from "lucide-react";
 import { LabPassageOverlay } from "./LabPassage";
-import { LevelCompletion } from "@/components/game/LevelCompletion";
+import { FINAL_ESCAPE_ASSETS } from "@/features/ending/finalEscapeSequence";
 import { SettingsOverlay } from "@/components/game/SettingsOverlay";
 import {
   experimentFor, inspectCircuit, labHints, labScore, labStages, replayLabExperiment, traceOptics,
@@ -17,7 +17,6 @@ import {
 } from "@/engine/laboratoryExperiment";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
-import { formatDurationSeconds, getCompletionPercentage } from "@/utils";
 import { ChemistryBench, CircuitBoard, OpticsBoard, labArt } from "./ExperimentBoards";
 import styles from "./Experiment.module.css";
 
@@ -76,9 +75,7 @@ export function ExperimentScene() {
   const enter = useGameStore(state => state.enterLabExperiment);
   const dispatch = useGameStore(state => state.dispatchLabExperiment);
   const synced = useGameStore(state => state.completedLevels.includes(4));
-  const completedLevels = useGameStore(state => state.completedLevels);
   const savedScore = useGameStore(state => state.levelScores[4]);
-  const totalScore = useGameStore(state => state.totalScore);
   const syncStatus = useGameStore(state => state.levelSyncStatus[4]);
   const syncError = useGameStore(state => state.levelSyncErrors[4]);
   const sync = useGameStore(state => state.syncLevelCompletionAction);
@@ -95,7 +92,6 @@ export function ExperimentScene() {
   const [tested, setTested] = useState(false);
   const [message, setMessage] = useState("");
   const [exiting, setExiting] = useState(false);
-  const [showCompletion, setShowCompletion] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const close = useRef<HTMLButtonElement>(null);
   const pauseButton = useRef<HTMLButtonElement>(null);
@@ -109,12 +105,7 @@ export function ExperimentScene() {
   const finished = stage === 3;
   const score = synced ? savedScore : progress ? labScore(progress) : 100;
   const elapsed = save ? Math.max(0, Math.floor(((save.completedAt ?? now) - save.startedAt) / 1000)) : 0;
-  const mistakes = progress?.mistakes ?? 0;
-  const hintsUsed = progress?.hints.reduce((total, count) => total + count, 0) ?? 0;
-  const leave = useCallback(() => {
-    setExiting(false);
-    setShowCompletion(true);
-  }, []);
+  const leave = useCallback(() => router.replace("/escape"), [router]);
 
   useEffect(() => {
     enter();
@@ -122,8 +113,9 @@ export function ExperimentScene() {
     for (const asset of ["potion-violet", "potion-blue", "potion-gold", "potion-green", "empty-cylinder", "empty-beaker"]) {
       preload(`${labArt}/sprites/${asset}.png`, { as: "image" });
     }
-    preload(`${labArt}/final-gate-closed.png`, { as: "image" });
+    preload(FINAL_ESCAPE_ASSETS.plate, { as: "image" });
   }, [enter]);
+  useEffect(() => { if (synced) router.prefetch("/escape"); }, [router, synced]);
   useEffect(() => {
     if (!finished || synced || syncStatus !== "idle") return;
     void sync(4);
@@ -138,19 +130,6 @@ export function ExperimentScene() {
     if (station) close.current?.focus({ preventScroll: true });
     else if (finished) heading.current?.focus({ preventScroll: true });
   }, [station, finished]);
-
-  if (showCompletion) return (
-    <LevelCompletion completedLevel={4} roomTitle="Science Lab Escaped!"
-      roomBadge="Room 4 of 4 Cleared" subtitle="You disabled the security system and opened the way to the Main Gate."
-      pointsEarned={score} primaryPenaltyLabel="Incorrect Submissions" wrongAnswersCount={mistakes}
-      wrongAnswerDeduction={mistakes * 5} hintsUsedCount={hintsUsed} hintDeduction={hintsUsed * 5}
-      completionTimeFormatted={formatDurationSeconds(elapsed)} totalScore={synced ? totalScore : totalScore + score}
-      progressPercent={getCompletionPercentage(synced ? completedLevels : [...completedLevels, 4])}
-      nextRoomUnlockedLabel="The Main Gate is open. Continue to make your final escape."
-      rewardBadgeText="Laboratory security disabled." isReviewMode={synced} syncStatus={syncStatus}
-      syncError={syncError} onRetrySync={() => void sync(4)}
-      onContinueAdventure={() => router.push("/escape")} onReturnToMap={() => router.push("/map")} />
-  );
 
   function openStation(next: LabStage) {
     if (next !== active) return;
@@ -271,7 +250,7 @@ export function ExperimentScene() {
             {finished && <div className={styles.exitControls}>
               {syncStatus === "error" && <p role="alert">{syncError}</p>}
               {syncStatus === "error" && <button type="button" onClick={() => void sync(4)}>Retry security confirmation</button>}
-              <button type="button" data-testid="laboratory-exit" disabled={exiting} onClick={() => {
+              <button type="button" data-testid="laboratory-exit" disabled={exiting || !synced} onClick={() => {
                   setExiting(true);
                 }}>{exiting ? "Opening laboratory exit…" : "Open laboratory exit"} <ArrowRight size={19} /></button>
             </div>}
@@ -318,7 +297,7 @@ export function ExperimentScene() {
         </section>
       )}
 
-      {exiting && <LabPassageOverlay kind="laboratory-exit" reduced={reduced} onFinish={leave} />}
+      {exiting && <LabPassageOverlay reduced={reduced} onFinish={leave} />}
 
       <SettingsOverlay open={settings} onClose={() => { setSettings(false); window.requestAnimationFrame(() => pauseButton.current?.focus()); }}
         musicEnabled={sound.musicEnabled} sfxEnabled={sound.sfxEnabled} reducedMotion={sound.reducedMotion}

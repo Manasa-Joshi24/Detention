@@ -7,8 +7,6 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
-  DoorOpen,
-  KeyRound,
   Map,
   Pause,
   Search,
@@ -27,7 +25,6 @@ import {
 } from "react";
 import {
   AvatarPortrait,
-  GameHud,
   LevelCompletion,
   SettingsOverlay,
 } from "@/components/game";
@@ -121,6 +118,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
 
   const classroom = useGameStore((state) => state.classroom);
   const completedLevels = useGameStore((state) => state.completedLevels);
+  const unlockedLevels = useGameStore((state) => state.unlockedLevels);
   const syncStatus = useGameStore((state) => state.levelSyncStatus[1]);
   const syncError = useGameStore((state) => state.levelSyncErrors[1]);
   const retrySync = useGameStore((state) => state.syncLevelCompletionAction);
@@ -160,7 +158,6 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
 
   const autoReturnTimerRef = useRef<number | null>(null);
   const bookPullTimerRef = useRef<number | null>(null);
-  const doorExitTimerRef = useRef<number | null>(null);
   const drawerPushTimerRef = useRef<number | null>(null);
   const sceneRef = useRef<HTMLElement | null>(null);
   const keyInventoryRef = useRef<HTMLDivElement | null>(null);
@@ -197,9 +194,14 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
   useEffect(() => {
     return () => {
       if (bookPullTimerRef.current !== null) window.clearTimeout(bookPullTimerRef.current);
-      if (doorExitTimerRef.current !== null) window.clearTimeout(doorExitTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!classroom.keyCollected || classroom.completed) return;
+    void preloadPassage(CLASSROOM_EXIT_TRANSITION);
+    router.prefetch("/game/library");
+  }, [classroom.keyCollected, classroom.completed, router]);
 
   useEffect(() => {
     if (classroom.completed) {
@@ -292,18 +294,15 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
 
   const leaving = useRef(false);
 
-
-  const complete = () => {
-    if (leaving.current || exitDoorOpening) return;
-    leaving.current = true;
-    clearAutoReturn();
-    const started = onExit(() => {
-      const result = escape();
-      if (!result.ok) leaving.current = false;
-      setHotspot(null);
+  const unlockExit = () => {
+    const result = escape();
+    setHotspot(null);
+    if (!result.ok) {
+      leaving.current = false;
+      setExitDoorOpening(false);
       setFeedback({ message: result.message, kind: result.feedbackKind });
-    });
-    if (!started) leaving.current = false;
+      audioService.playSfx("error");
+    }
   };
 
   const openDrawerFromStage = useCallback(() => {
@@ -363,9 +362,18 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
       setEscapedReview(false);
       return;
     }
-    if (id === "door" && classroom.keyCollected && !classroom.completed) {
-      // Full-screen exit cinematic: push to the door, key turn, door swing, walk out.
-      complete();
+    if (id === "door") {
+      if (leaving.current) return;
+      clearAutoReturn();
+      if (!classroom.keyCollected) {
+        unlockExit();
+        return;
+      }
+      leaving.current = true;
+      audioService.playSfx("click");
+      setFeedback(null);
+      // Full-screen exit cinematic: push to the door, key turn, door swing, walk out to the score board.
+      if (!onExit(unlockExit)) leaving.current = false;
       return;
     }
     if (id === "drawer") {
@@ -397,59 +405,43 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
     rawParallaxY.set(0);
   };
 
-  if (classroom.completed && !escapedReview) {
+  const canContinue = completedLevels.includes(1) && unlockedLevels.includes(2);
+
+  if (classroom.completed && !escapedReview && !exitDoorOpening) {
     return (
-      <StageContainer
-        scrimVariant="solid"
-        showFog={false}
-        header={
-          <GameHud
-            subtitle="Room 1 • The Classroom Cleared"
-            showReturnToMapInSettings
-            showReturnToMapButton
-            gameplayTelemetry={{
-              roomNumber: 1,
-              roomName: "The Classroom",
-              roomScoreEstimate: scores[1],
-              roomMaxScore: 100,
-              objectiveLabel: "Evidence",
-              objectiveValue: "Complete",
-              elapsedTimeText: elapsed,
-              isRoomCompleted: true,
-            }}
-          />
-        }
-        mainClassName="px-gutter-md md:px-gutter-xl py-gutter-lg md:py-gutter-xl justify-center"
-      >
-        <LevelCompletion
-          completedLevel={1}
-          roomTitle="CLASSROOM ESCAPED!"
-          roomBadge="Room 1 of 4 Cleared"
-          subtitle="The lock yields, the classroom door opens, and the Library is now within reach."
-          pointsEarned={scores[1]}
-          wrongAnswersCount={classroom.wrongAnswers}
-          wrongAnswerDeduction={classroom.wrongAnswers * 5}
-          hintsUsedCount={classroom.hintedIds.length}
-          hintDeduction={classroom.hintedIds.length * 5}
-          completionTimeFormatted={elapsed}
-          totalScore={totalScore}
-          progressPercent={getCompletionPercentage(completedLevels)}
-          nextRoomUnlockedLabel="Level 2: The Library is now open on the school map."
-          rewardBadgeText="Classroom Key stored in your persistent inventory."
-          isReviewMode={completedLevels.includes(1)}
-          syncStatus={syncStatus}
-          syncError={syncError}
-          onRetrySync={() => void retrySync(1)}
-          onContinueAdventure={() => router.push("/game/library")}
-          onReturnToMap={() => router.push("/map")}
-          onInspectReadOnly={() => {
-            clearAutoReturn();
-            setHotspot(null);
-            setFeedback(null);
-            setEscapedReview(true);
-          }}
-        />
-      </StageContainer>
+      <LevelCompletion
+        completedLevel={1}
+        roomTitle="Classroom Escaped!"
+        roomBadge="Room 1 of 4 Cleared"
+        subtitle="The lock yields, the classroom door opens, and the Library is now within reach."
+        pointsEarned={scores[1]}
+        wrongAnswersCount={classroom.wrongAnswers}
+        wrongAnswerDeduction={classroom.wrongAnswers * 5}
+        hintsUsedCount={classroom.hintedIds.length}
+        hintDeduction={classroom.hintedIds.length * 5}
+        primaryPenaltyLabel={`Incorrect Submissions (${classroom.wrongAnswers})`}
+        secondaryPenaltyLabel={`Hints Used (${classroom.hintedIds.length})`}
+        completionTimeFormatted={elapsed}
+        totalScore={totalScore}
+        progressPercent={getCompletionPercentage(completedLevels)}
+        nextRoomUnlockedLabel={canContinue ? "The Library is unlocked." : ""}
+        rewardBadgeText="Classroom Key stored in your persistent inventory."
+        isReviewMode={completedLevels.includes(1)}
+        syncStatus={!canContinue && syncStatus === "idle" ? "error" : syncStatus}
+        syncError={syncError}
+        onRetrySync={() => void retrySync(1)}
+        skipContinueTransition
+        onContinueAdventure={() => {
+          if (canContinue) router.push("/game/library");
+        }}
+        onReturnToMap={() => router.push("/map")}
+        onInspectReadOnly={() => {
+          clearAutoReturn();
+          setHotspot(null);
+          setFeedback(null);
+          setEscapedReview(true);
+        }}
+      />
     );
   }
 
@@ -565,7 +557,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
               </div>
             )}
 
-            {!closeup && OBJECTS.map((item) => {
+            {!closeup && !exitDoorOpening && OBJECTS.map((item) => {
               const done = isHotspotCompleted(item.id);
               const isNext = nextRecommended === item.id;
               const labelText = item.label;
@@ -618,7 +610,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
           <div className={`${styles.curtain} ${styles.curtainRight}`} />
           <div className={styles.mist} />
           <div className={styles.dust} />
-          {!closeup && (
+          {!closeup && !exitDoorOpening && (
             <>
               <ClassroomHud score={roomScore} elapsed={elapsed} solvedCount={solvedCount} />
             </>
@@ -1181,118 +1173,6 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
               </ClassroomPuzzleOverlay>
             )}
 
-            {closeup === "door" && (
-              <ClassroomPuzzleOverlay
-                key="door"
-                title="The Classroom Exit"
-                solved={classroom.doorUnlocked}
-                feedback={feedback}
-                onClose={() => {
-                  if (exitDoorOpening) return;
-                  if (doorExitTimerRef.current !== null) {
-                    window.clearTimeout(doorExitTimerRef.current);
-                    doorExitTimerRef.current = null;
-                    leaving.current = false;
-                  }
-                  clearAutoReturn();
-                  setHotspot(null);
-                  setFeedback(null);
-                }}
-              >
-                <div className="flex w-full max-w-md flex-col items-center gap-3">
-                  <motion.div
-                    className="relative flex items-center justify-center"
-                    style={{
-                      aspectRatio: "2 / 3",
-                      height: "min(50dvh, 72vw, 410px)",
-                    }}
-                  >
-                    <Image
-                      src={asset("exit-door-frame.png")}
-                      alt="Classroom exit door frame"
-                      fill
-                      sizes="360px"
-                      className="pointer-events-none select-none object-contain"
-                    />
-                    <motion.div
-                      className="absolute left-[21%] top-[11%] z-20 h-[77%] w-[57%]"
-                      style={{ transformOrigin: "left center", transformStyle: "preserve-3d" }}
-                      animate={exitDoorOpening ? { rotateY: -72 } : { rotateY: 0 }}
-                      transition={{ duration: disableMotion ? 0 : 1.15, ease: [0.4, 0, 0.2, 1] }}
-                      onAnimationComplete={() => {
-                        if (!exitDoorOpening) return;
-                        const result = escape();
-                        setExitDoorOpening(false);
-                        if (!result.ok) leaving.current = false;
-                        setFeedback({ message: result.message, kind: result.feedbackKind });
-                      }}
-                    >
-                      <Image
-                        src={asset("exit-door-panel.png")}
-                        alt="Classroom exit door"
-                        fill
-                        sizes="300px"
-                        className="pointer-events-none object-fill drop-shadow-[0_12px_18px_rgba(0,0,0,0.65)]"
-                      />
-                    </motion.div>
-                    {classroom.keyCollected && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: disableMotion ? 0 : 0.4 }}
-                        className="absolute left-[24%] top-[52%] z-30 h-[23%] w-[18%]"
-                        aria-hidden="true"
-                      >
-                        <Image 
-                          src={asset("classroom-key.png")} 
-                          alt="" 
-                          fill 
-                          sizes="80px" 
-                          className="pointer-events-none object-contain drop-shadow-[0_0_12px_rgba(255,204,102,0.9)]" 
-                        />
-                      </motion.div>
-                    )}
-                  </motion.div>
-
-                  <div className="flex flex-col items-center gap-2 text-center">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-                        classroom.keyCollected
-                          ? "border-amber-300/70 bg-amber-500/15 text-amber-100"
-                          : "border-white/20 bg-black/40 text-white/60"
-                      }`}
-                    >
-                      <KeyRound size={13} />
-                      {classroom.keyCollected
-                        ? "Classroom Key Ready ✓"
-                        : "Requires Classroom Key from Teacher's Drawer"}
-                    </span>
-
-                    <button
-                      type="button"
-                      data-testid="hotspot-door"
-                      disabled={!classroom.keyCollected}
-                      onClick={() => {
-                        if (!classroom.keyCollected) {
-                          setFeedback({
-                            message:
-                              "The door needs the golden key from the teacher’s drawer.",
-                            kind: "warning",
-                          });
-                          return;
-                        }
-                        // Trigger cinematic door transition
-                        complete();
-                      }}
-                      className="min-h-11 rounded-full border border-amber-200 bg-violet-900 px-7 text-sm font-semibold text-amber-100 shadow-lg hover:bg-violet-800 disabled:opacity-45"
-                    >
-                      <DoorOpen className="mr-2 inline" size={17} />
-                      Unlock & Exit
-                    </button>
-                  </div>
-                </div>
-              </ClassroomPuzzleOverlay>
-            )}
           </AnimatePresence>
           <AnimatePresence>
             {fragmentOverlay && (
@@ -1320,7 +1200,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
               />
             )}
           </AnimatePresence>
-          <ClassroomJournal
+          {!exitDoorOpening && <ClassroomJournal
             classroom={classroom}
             solvedCount={solvedCount}
             instructions={puzzle.instructions}
@@ -1333,7 +1213,10 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
             lockOrderHighlight={lockOrderHighlight}
             keySlotPulse={keySlotPulse}
             keyInventoryRef={keyInventoryRef}
-          />
+          />}
+          {!closeup && !exitDoorOpening && feedback?.kind === "warning" && (
+            <p className={styles.exitFeedback} role="status">{feedback.message}</p>
+          )}
         </section>
     </StageContainer>
   );

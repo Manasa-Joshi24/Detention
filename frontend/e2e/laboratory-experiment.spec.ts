@@ -164,7 +164,6 @@ for (const mobile of [false, true]) {
     await expect(page.getByRole("dialog", { name: "Leaving the laboratory" })).toBeVisible();
     await page.waitForTimeout(2300);
     await photo("laboratory-exit");
-    await press(page.getByRole("button", { name: "Continue Adventure" }));
     await expect(page).toHaveURL(/\/escape$/);
     await noOverflow();
     await photo("closed-gate");
