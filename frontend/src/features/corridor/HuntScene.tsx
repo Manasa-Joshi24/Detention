@@ -15,7 +15,9 @@ import { useGameStore } from "@/stores";
 import { getCompletionPercentage } from "@/utils";
 import { corridorArt, corridorLayer, hintDirection, HuntBoard, HuntMiniMap } from "./HuntBoard";
 import { HuntControls, HuntHud } from "./HuntControls";
-import { HuntExit } from "./HuntExit";
+import { LabDoorCinematic } from "./LabDoorCinematic";
+import { DoorwayStill } from "@/components/animations/DoorTransition";
+import { LAB_DOOR } from "@/data/doorTransitions";
 import styles from "./HuntScene.module.css";
 
 const WARNING = "It cannot see everything. But it hears everything. Stay in the shadows, find the key, and whatever you do... don't let it catch you.";
@@ -65,6 +67,11 @@ export function HuntScene() {
   const [paused, setPaused] = useState(false);
   const [mode, setMode] = useState<HuntMode>("walk");
   const [handoff, setHandoff] = useState(() => Boolean(state?.escaped && !completed));
+  // Unlock cinematic first; the score screen only appears once the server has confirmed the room.
+  const [cinematicDone, setCinematicDone] = useState(false);
+  const finishCinematic = useCallback(() => setCinematicDone(true), []);
+  const holding = handoff && !(cinematicDone && completed);
+
   const handoffStartedAt = useRef<number | null>(null);
   const [message, setMessage] = useState("");
   const [hint, setHint] = useState<{ cell: number; phase: HuntState["phase"]; key: boolean; direction?: HuntDirection } | null>(null);
@@ -118,10 +125,10 @@ export function HuntScene() {
   }, []);
 
   useEffect(() => {
-    if (completed && !handoff) return;
+    if (completed && !holding) return;
     audioService.startCorridorAudio();
     return () => audioService.stopCorridorAudio();
-  }, [completed, handoff]);
+  }, [completed, holding]);
 
   useEffect(() => {
     if (state?.escaped && handoffStartedAt.current === null) {
@@ -218,18 +225,10 @@ export function HuntScene() {
     if (escaped && !completed && sync === "idle") void submit(3);
   }, [completed, escaped, submit, sync]);
 
-  // Preserve the corridor exit cinematic, then pause on its score before continuing.
-  useEffect(() => {
-    if (!handoff || !escaped) return;
-    const elapsed = handoffStartedAt.current === null ? 3420 : Date.now() - handoffStartedAt.current;
-    const remaining = reduced ? 0 : Math.max(0, 3420 - elapsed);
-    const timer = window.setTimeout(() => setHandoff(false), remaining);
-    return () => window.clearTimeout(timer);
-  }, [completed, escaped, handoff, reduced]);
 
   const elapsed = formatElapsedTime(0, (state?.tick ?? 0) * HUNT_TICK_MS);
   const localScore = state ? huntScore(state) : 0;
-  if ((completed || escaped) && !handoff) return (
+  if ((completed || escaped) && !holding) return (
     <main className={styles.stage} data-reduced={reduced}>
       <Image className={styles.background} src={`${corridorArt}/corridor-background.png`} fill alt="" />
       <div className={styles.summary}>
@@ -244,6 +243,7 @@ export function HuntScene() {
           progressPercent={getCompletionPercentage(completed ? completeLevels : [...completeLevels, 3])}
           nextRoomUnlockedLabel="The Science Laboratory is unlocked." rewardBadgeText="Security Key added to your inventory."
           isReviewMode={completed} syncStatus={sync} syncError={syncError} onRetrySync={() => void submit(3)}
+          backdrop={<DoorwayStill layers={LAB_DOOR.layers} />}
           onContinueAdventure={() => router.push("/game/laboratory")} onReturnToMap={() => router.push("/map")} />
       </div>
     </main>
@@ -260,9 +260,9 @@ export function HuntScene() {
     <main className={styles.stage} data-reduced={reduced} data-danger={state?.mood === "chase"}>
       <Image className={styles.background} src={`${corridorArt}/corridor-background.png`} fill sizes="100vw" alt="" preload />
       <div className={styles.air} aria-hidden="true" />
-      {escaped && <HuntExit reduced={reduced} status={sync === "error"
+      {escaped && <LabDoorCinematic reduced={reduced} onDone={finishCinematic} status={sync === "error"
         ? <><p>{syncError}</p><button type="button" onClick={() => void submit(3)}>Retry confirmation</button></>
-        : <p>{completed ? `Corridor cleared · ${recordedScore} / 100` : "The laboratory door is opening…"}</p>} />}
+        : cinematicDone && !completed ? <p>Confirming your escape…</p> : null} />}
       {!started && (
         <motion.section className={styles.intro} initial={reduced ? false : { opacity: .45 }} animate={{ opacity: 1 }}>
           <h1>The Monster&apos;s Hunt</h1>

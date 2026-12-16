@@ -1,0 +1,43 @@
+{
+  "canvas": {
+    "width": 1672,
+    "height": 941
+  },
+  "doorOpeningPolygonPx": [
+    [
+      636,
+      127
+    ],
+    [
+      1114,
+      127
+    ],
+    [
+      1114,
+      751
+    ],
+    [
+      636,
+      751
+    ]
+  ],
+  "doorHingePx": [
+    636,
+    439
+  ],
+  "keyholePx": [
+    875,
+    493
+  ],
+  "lockCloseupCropPx": [
+    568,
+    314,
+    1177,
+    657
+  ],
+  "keyholeInCloseupPx": [
+    307,
+    179
+  ],
+  "notes": "Approximate manually traced anchors; check against actual render. The reusable door has one hinged leaf. All transparent door layers use the same full canvas; do not independently resize them."
+}

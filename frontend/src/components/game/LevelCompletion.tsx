@@ -1,4 +1,6 @@
 "use client";
+
+import type { ReactNode } from "react";
 import styles from "./Victory.module.css";
 
 import { useEffect, useState } from "react";
@@ -53,6 +55,8 @@ export interface LevelCompletionProps {
   progressPercent: number;
   nextRoomUnlockedLabel: string;
   rewardBadgeText?: string;
+  /** Replaces the room's victory artwork (e.g. a live layered scene the next transition starts from). */
+  backdrop?: ReactNode;
   isReviewMode?: boolean;
   syncStatus?: "idle" | "submitting" | "synced" | "error";
   syncError?: string | null;
@@ -88,6 +92,7 @@ export function LevelCompletion({
   progressPercent,
   nextRoomUnlockedLabel,
   rewardBadgeText,
+  backdrop,
   isReviewMode = false,
   syncStatus = "idle",
   syncError = null,
@@ -138,7 +143,7 @@ export function LevelCompletion({
 
   return (
     <div className={styles.victory}>
-      <Image src={backgroundSrc} alt="" fill sizes="100vw" priority className={styles.art}/>
+      {backdrop ?? <Image src={backgroundSrc} alt="" fill sizes="100vw" priority className={styles.art}/>}
       <div aria-hidden="true" className={styles.light}/>
       <article className={styles.board} data-testid="level-completion-card" aria-label={subtitle}>
         <header className={styles.banner}>
