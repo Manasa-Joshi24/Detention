@@ -19,7 +19,7 @@ const FEATHER = .06; // soft edge of the door shot while it fades in over the ro
 const DOOR_BOUNDS = [OX + CW * K * FEATHER, OY + CH * K * FEATHER, OX + CW * K * (1 - FEATHER), OY + CH * K * (1 - FEATHER)] as const;
 const DOOR_ZOOM = 2.95, LOCK_ZOOM = 4.4, THROUGH_ZOOM = 9.2;
 // Key art is 546 x 266, pointing right, teeth down: tip at x 0.991, shaft axis at y 0.528.
-const KEY_W = 300, KEY_H = KEY_W * 266 / 546, KEY_TIP = .991 * KEY_W, KEY_AXIS = .528 * KEY_H;
+const KEY_W = 175, KEY_H = KEY_W * 266 / 546, KEY_TIP = .991 * KEY_W, KEY_AXIS = .528 * KEY_H;
 const RELEASE = 4.4, EXIT_END = 8.1, ENTER_END = 3.05;
 const EXIT_CUES: [number, AudioCue][] = [[.35,"step"],[.9,"step"],[1.45,"step"],[3.62,"key"],[3.78,"stamp"],[3.92,"rotate"],
   [RELEASE + .05,"unlock"],[5.5,"libraryDoor"],[6.6,"step"]];
@@ -105,7 +105,7 @@ export function LibraryDoorCinematic({ mode, reduced, validation, onDone }: {
         set("lock", smooth(t, 2.55, 2.95) * (1 - smooth(t, RELEASE + .1, RELEASE + .45)));
         const keyIn = smooth(t, 2.95, 3.7);
         set("key-opacity", smooth(t, 2.9, 3.1) * (1 - smooth(t, RELEASE + .2, RELEASE + .6)));
-        set("key-x", mix(-140, 24, keyIn) + "px");
+        set("key-x", mix(-90, 16, keyIn) + "px");
         set("key-turn", smooth(t, 3.88, 4.35) * 65 + "deg");
         set("release", smooth(t, RELEASE, RELEASE + .18) * (1 - smooth(t, RELEASE + .3, RELEASE + 1.1)));
         set("swing", reduced ? (t >= end ? 1 : 0) : smooth(t, 5.5, 7.25));
