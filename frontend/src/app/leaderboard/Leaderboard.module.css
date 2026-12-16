@@ -657,3 +657,24 @@
 .hallNav[data-reduced="true"] button:hover:enabled {
   transform: none;
 }
+
+/* Phones: three pedestals side by side in ~340px, and a four-column table (achievement is on the podium and results). */
+@media (max-width: 640px) {
+  .podium { gap: 6px; margin-top: 14px; }
+  .crest { min-height: 196px; padding: 16px 6px 28px; }
+  .pedestal[data-rank="1"] .crest { min-height: 220px; padding-top: 18px; }
+  .medallion { width: 64px; height: 64px; }
+  .pedestal[data-rank="1"] .medallion { width: 76px; height: 76px; }
+  .laurel { display: none; }
+  .crest h2, .pedestal[data-rank="1"] h2 { font-size: 14px; }
+  .podiumScore, .podiumTime { font-size: 12px; }
+  .rankTable { font-size: 13px; }
+  .rankTable thead th, .rankTable td, .rankTable tbody th { padding-inline: 5px; }
+  .rankBadge { min-width: 28px; }
+  .rankTable tr > :nth-child(5) { display: none; }
+  .rankTable thead svg { display: none; }
+  .student { gap: 6px; overflow-wrap: normal; }
+  .student > svg { width: 26px; height: 26px; }
+  .rankTable .tableScore, .rankTable .tableTime { white-space: nowrap; }
+  .tableScore span { display: none; }
+}

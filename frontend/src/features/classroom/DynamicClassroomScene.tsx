@@ -160,6 +160,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
   const bookPullTimerRef = useRef<number | null>(null);
   const drawerPushTimerRef = useRef<number | null>(null);
   const sceneRef = useRef<HTMLElement | null>(null);
+  const cameraRef = useRef<HTMLDivElement | null>(null);
   const keyInventoryRef = useRef<HTMLDivElement | null>(null);
   const disableMotion = Boolean(osReducedMotion || userReducedMotion);
 
@@ -405,6 +406,35 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
     rawParallaxY.set(0);
   };
 
+  const notebookDone = classroom.discoveredIds.includes("notebook") || solved("notebook");
+  const nextRecommended: ClassroomHotspotId = !notebookDone
+    ? "notebook"
+    : !solved("blackboard")
+      ? "blackboard"
+      : !solved("register")
+        ? "register"
+        : !solved("clock")
+          ? "clock"
+          : !solved("bookshelf")
+            ? "bookshelf"
+            : !classroom.keyCollected
+              ? "drawer"
+              : "door";
+
+  // On portrait phones the room is wider than the screen and pans sideways: glide to the next clue.
+  useEffect(() => {
+    const camera = cameraRef.current;
+    if (!camera || closeup || camera.scrollWidth <= camera.clientWidth + 1) return;
+    const target = camera.querySelector<HTMLElement>(`[data-testid="hotspot-${nextRecommended}"]`);
+    if (!target) return;
+    const cr = camera.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    camera.scrollTo({
+      left: camera.scrollLeft + tr.left + tr.width / 2 - (cr.left + cr.width / 2),
+      behavior: disableMotion ? "auto" : "smooth",
+    });
+  }, [nextRecommended, closeup, disableMotion]);
+
   const canContinue = completedLevels.includes(1) && unlockedLevels.includes(2);
   // Until the server confirms the room, show the score this run earned (as the Library and Corridor do).
   const confirmed = completedLevels.includes(1);
@@ -454,21 +484,6 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
     "fragments",
     "lock",
   ].filter((id) => solved(id as ClassroomPuzzleId)).length;
-
-  const notebookDone = classroom.discoveredIds.includes("notebook") || solved("notebook");
-  const nextRecommended: ClassroomHotspotId = !notebookDone
-    ? "notebook"
-    : !solved("blackboard")
-      ? "blackboard"
-      : !solved("register")
-        ? "register"
-        : !solved("clock")
-          ? "clock"
-          : !solved("bookshelf")
-            ? "bookshelf"
-            : !classroom.keyCollected
-              ? "drawer"
-              : "door";
 
   const nextObjectiveText = !notebookDone
     ? "Inspect the Student Notebook."
@@ -527,7 +542,8 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
 
           {/* Artwork and hit regions share measured bounds in the source image's coordinate plane. */}
           <motion.div
-            className="absolute inset-0"
+            ref={cameraRef}
+            className={`absolute inset-0 ${styles.camera}`}
             style={{ zIndex: 2, transformOrigin: "50% 50%" }}
             initial={false}
             animate={
@@ -808,12 +824,12 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
                     className="pointer-events-none select-none object-contain drop-shadow-[0_18px_38px_rgba(0,0,0,0.7)]"
                   />
                   {/* Both content columns sit inside their parchment writing frames. */}
-                  <div className={`${styles.inkWriting} absolute left-[13%] right-[53%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center sm:px-2`}>
+                  <div className={`${styles.inkWriting} ${styles.registerPage} absolute left-[13%] right-[53%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center sm:px-2`}>
                     <p className="font-serif text-xs leading-snug sm:text-sm">
                       Complete the sequence. The <strong>tens digit</strong> of
                       the missing number is the clue.
                     </p>
-                    <p className="mt-3 text-sm font-bold leading-relaxed tracking-wide tabular-nums sm:text-lg">
+                    <p className={`${styles.registerSequence} mt-3 text-sm font-bold leading-relaxed tracking-wide tabular-nums sm:text-lg`}>
                       {puzzle.sequence.sequence.join(", ")},{" "}
                       <span className="underline decoration-dotted underline-offset-4">?</span>
                     </p>
@@ -823,7 +839,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
                       </p>
                     )}
                   </div>
-                  <div className={`${styles.inkWriting} absolute left-[54%] right-[13%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center sm:px-2`}>
+                  <div className={`${styles.inkWriting} ${styles.registerPage} absolute left-[54%] right-[13%] top-[23%] bottom-[17%] z-10 flex flex-col items-center justify-center px-1 text-center sm:px-2`}>
                     <p className="font-serif text-xs font-semibold leading-snug sm:text-sm">Record the number that completes the roll.</p>
                     <form onSubmit={(e) => submit(e, "register")} className="mt-1 flex w-full flex-col items-center">
                       <input

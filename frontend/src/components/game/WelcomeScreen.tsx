@@ -173,16 +173,13 @@ export function WelcomeScreen() {
           variant="minimal"
           leftSlot={
             <>
-              <MidnightClock
-                timeText="12:00 AM"
-                size="sm"
-                className="md:hidden"
-              />
-              <MidnightClock
-                timeText="12:00 AM"
-                size="md"
-                className="hidden md:inline-flex"
-              />
+              {/* The clock sets its own display, so the wrappers decide which size shows. */}
+              <span className="md:hidden">
+                <MidnightClock timeText="12:00 AM" size="sm" />
+              </span>
+              <span className="hidden md:inline">
+                <MidnightClock timeText="12:00 AM" size="md" />
+              </span>
             </>
           }
           rightSlot={
