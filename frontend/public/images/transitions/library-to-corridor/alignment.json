@@ -1,0 +1,91 @@
+{
+  "canvas": {
+    "width": 1448,
+    "height": 1086
+  },
+  "doorway_polygon_px": [
+    [
+      507,
+      874
+    ],
+    [
+      515,
+      339
+    ],
+    [
+      530,
+      300
+    ],
+    [
+      557,
+      261
+    ],
+    [
+      599,
+      224
+    ],
+    [
+      648,
+      195
+    ],
+    [
+      701,
+      179
+    ],
+    [
+      751,
+      171
+    ],
+    [
+      794,
+      169
+    ],
+    [
+      840,
+      173
+    ],
+    [
+      890,
+      186
+    ],
+    [
+      938,
+      207
+    ],
+    [
+      984,
+      236
+    ],
+    [
+      1021,
+      275
+    ],
+    [
+      1051,
+      316
+    ],
+    [
+      1070,
+      361
+    ],
+    [
+      1077,
+      874
+    ]
+  ],
+  "left_hinge_x": 507,
+  "right_hinge_x": 1077,
+  "door_seam_x": 794,
+  "keyhole_center_px": [
+    793,
+    562
+  ],
+  "keyhole_closeup_crop_xyxy": [
+    627,
+    401,
+    967,
+    751
+  ],
+  "key_orientation": "horizontal sprite points right with teeth down; align tip to actual keyhole; adjust pivot after inspection",
+  "note": "All masks and door layers are registered to door-closed.png, not to the wide room view. Approximate hand-traced contours; verify alignment on desktop. Preview frames are illustrative, not a finished animation."
+}

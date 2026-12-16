@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, BookOpen, CheckCircle2, DoorClosed, Lock, ScrollText } from "lucide-react";
 import { LevelCompletion } from "@/components/game";
-import { DoorTransition, preloadPassage } from "@/components/animations/DoorTransition";
 import doorStyles from "@/components/animations/DoorTransition.module.css";
-import { libraryExitPassage } from "@/data/doorTransitions";
+import { LibraryDoorCinematic, preloadLibraryDoor } from "./LibraryDoorCinematic";
 import { StageContainer } from "@/components/layout";
 import { formatElapsedTime } from "@/engine";
 import { createLibraryTrials, initialTrialProgress, libraryTrialScore, replayLibraryTrials, type TrialEvent } from "@/engine/libraryTrials";
@@ -93,6 +92,7 @@ export function LibraryTrialsScene() {
   const [illumination, setIllumination] = useState<{ at: number; step: number } | null>(null);
   const foyer = state.startedAt === null && !completed;
   const exiting = exitPhase === "ready" && !settings;
+  const [entering, setEntering] = useState(false);
   const step = illumination && illumination.at === state.revealAt ? illumination.step : -1;
   // Last stage the lobby has displayed: lets the lobby play a one-off
   // completed → next-unlocked transition when the player returns.
@@ -157,7 +157,7 @@ export function LibraryTrialsScene() {
   }, [completed, state.escapedAt, sync, syncLevel]);
 
   useEffect(() => {
-    if (progress.stage === "key" || progress.stage === "exit") void preloadPassage(libraryExitPassage);
+    if (progress.stage === "key" || progress.stage === "exit") void preloadLibraryDoor();
   }, [progress.stage]);
 
   useEffect(() => {
@@ -224,7 +224,8 @@ export function LibraryTrialsScene() {
     hasKey={!completed && (progress.stage === "exit" || progress.stage === "escaped")} hidden={exiting}
     settings={settings} onSettingsChange={setSettings} />;
 
-  if ((completed || escaped) && !exiting) return (
+  if ((completed || escaped) && !exiting) return (<>
+    {entering && <LibraryDoorCinematic mode="enter" reduced={reduced} onDone={() => router.push("/game/corridor")} />}
     <LevelCompletion completedLevel={2} roomTitle="Library Escaped!" roomBadge="Room 2 of 4 Cleared"
       subtitle="You broke the three seals, claimed the enchanted Library key, and opened the passage."
       pointsEarned={completed ? score : partial} wrongAnswersCount={progress.wrong} wrongAnswerDeduction={progress.wrong * 5}
@@ -236,9 +237,10 @@ export function LibraryTrialsScene() {
       rewardBadgeText="Library Pass added to your inventory." isReviewMode={completed} syncStatus={sync}
       syncError={syncError} onRetrySync={() => void syncLevel(2)}
       skipContinueTransition
-      onContinueAdventure={() => { if (completed && unlockedLevels.includes(3)) router.push("/game/corridor"); }}
+      backdrop={<LibraryDoorCinematic mode="still" reduced={reduced} />}
+      onContinueAdventure={() => { if (completed && unlockedLevels.includes(3) && !entering) setEntering(true); }}
       onReturnToMap={() => router.push("/map")} />
-  );
+  </>);
 
   return (
     <StageContainer hideScrim showFog={false} className={styles.stage} mainClassName={styles.main}>
@@ -246,7 +248,7 @@ export function LibraryTrialsScene() {
         <LibraryAtmosphere point={inspection} reduced={reduced} />
         {hud}
         {exiting ? (
-          <DoorTransition config={libraryExitPassage}
+          <LibraryDoorCinematic mode="exit" reduced={reduced}
             validation={{
               approved: sessionSource === "server" ? completed && unlockedLevels.includes(3) && sync === "synced" : escaped,
               onUnlock: () => {
@@ -258,7 +260,7 @@ export function LibraryTrialsScene() {
               error: sync === "error" ? syncError ?? "Could not confirm your escape." : null,
               onRetry: () => void syncLevel(2),
             }}
-            onComplete={() => setExitPhase("done")} />
+            onDone={() => setExitPhase("done")} />
         ) : (
           <div className={styles.content}>
             {!trials ? (
