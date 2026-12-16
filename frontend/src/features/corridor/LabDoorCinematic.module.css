@@ -1,0 +1,28 @@
+/* Fixed full-viewport clip; every layer lives on the 1672 x 941 plate so nothing can drift or seam. */
+.stage { position:fixed; inset:0; z-index:60; overflow:hidden; isolation:isolate; background:#07060d; opacity:var(--enter,0); }
+.plate { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+.shot { position:absolute; inset:0; background-size:100% 100%; background-repeat:no-repeat; pointer-events:none; }
+.shot[data-shot=closed] { opacity:var(--closed,1); }
+.shot[data-shot=approach] { opacity:var(--approach,1); filter:blur(var(--travel-blur,0px)); }
+.lockShot { position:absolute; background-size:100% 100%; opacity:var(--lock,0);
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 72%,transparent 100%); }
+.release { position:absolute; width:260px; height:260px; translate:-50% -50%; border-radius:50%; pointer-events:none; opacity:var(--release,0);
+  mix-blend-mode:screen; background:radial-gradient(circle,#fff3c4 0%,#f8c25a99 18%,#a855f766 42%,transparent 70%);
+  scale:calc(.7 + var(--release,0) * .5); }
+.keyMask { position:absolute; inset:0; pointer-events:none; }
+.keyAxis { position:absolute; perspective:600px; opacity:var(--key-opacity,0);
+  transform:translateX(var(--key-x,-125px)) rotate(var(--key-tilt,0deg)); transform-origin:100% 50%; }
+.key { position:absolute; inset:0; background-size:100% 100%; transform-origin:50% 50%;
+  transform:rotateX(var(--key-turn,0deg)); filter:drop-shadow(0 3px 3px #12081cc0) drop-shadow(0 0 10px #a855f766); }
+.spill { position:absolute; left:560px; top:700px; width:640px; height:220px; pointer-events:none; opacity:calc(var(--spill,0) * .9);
+  mix-blend-mode:screen; background:radial-gradient(ellipse 50% 45% at 50% 20%,#b57bff66,#7c3aed26 50%,transparent 75%); }
+.fog { position:absolute; inset:auto -10% -6% -10%; height:42%; pointer-events:none; opacity:var(--fog,.35);
+  background:radial-gradient(ellipse 45% 60% at 52% 85%,#9d6bff40,transparent 70%),radial-gradient(ellipse 60% 50% at 20% 100%,#6d4bd033,transparent 70%),
+    radial-gradient(ellipse 60% 50% at 82% 100%,#6d4bd033,transparent 70%);
+  animation:drift 9s ease-in-out infinite alternate; }
+.vignette { position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 46%,transparent 50%,#07050dcc 100%); }
+.status { position:absolute; left:50%; bottom:5vh; translate:-50% 0; display:grid; gap:8px; justify-items:center; text-align:center;
+  padding:10px 18px; border-radius:10px; background:#120c1fcc; color:#f3e7ce; font-family:var(--font-heading),sans-serif; }
+.status button { min-height:44px; padding:0 16px; border:1px solid #c4a77a8a; border-radius:7px; background:#2c2240; color:#f3e7ce; }
+@keyframes drift { to { transform:translateX(2.5%); } }
+@media (prefers-reduced-motion: reduce) { .fog { animation:none; } }

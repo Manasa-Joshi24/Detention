@@ -29,6 +29,8 @@ import {
   SettingsOverlay,
 } from "@/components/game";
 import { StageContainer } from "@/components/layout";
+import { DoorTransition, preloadPassage } from "@/components/animations/DoorTransition";
+import { CLASSROOM_EXIT_TRANSITION } from "@/data/doorTransitions";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type {
@@ -43,7 +45,6 @@ import {
 } from "@/engine";
 import { getCompletionPercentage } from "@/utils";
 import styles from "./ClassroomAtmosphere.module.css";
-import { ClassroomExit, preloadClassroomExit } from "./ClassroomExit";
 import { ClassroomJournal } from "./ClassroomJournal";
 import { ClassroomPuzzleOverlay } from "./ClassroomPuzzleOverlay";
 import { DrawerLockStage } from "./DrawerLockStage";
@@ -75,14 +76,49 @@ const OBJECTS: readonly HotspotConfig[] = [
   { id: "door", label: "Exit Door", x: 1425, y: 184, width: 232, height: 535, labelY: .64 },
 ];
 
+/** Wraps the room so the exit cinematic survives the switch from room view to the score board. */
 export function DynamicClassroomScene() {
+  const [exit, setExit] = useState<null | { arriving: boolean }>(null);
+  const finishRef = useRef<(() => void) | null>(null);
+  const fadeTimer = useRef<number | null>(null);
+  useEffect(() => {
+    void preloadPassage(CLASSROOM_EXIT_TRANSITION);
+    return () => { if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current); };
+  }, []);
+  const playExit = useCallback((finish: () => void) => {
+    if (finishRef.current) return false; // one cinematic at a time
+    finishRef.current = finish;
+    setExit({ arriving: false });
+    return true;
+  }, []);
+  const onExitComplete = useCallback(() => {
+    const finish = finishRef.current;
+    if (!finish) return;
+    finish(); // commits the escape: the score board renders underneath the final hallway frame
+    setExit({ arriving: true });
+    fadeTimer.current = window.setTimeout(() => {
+      fadeTimer.current = null;
+      finishRef.current = null;
+      setExit(null);
+    }, 480);
+  }, []);
+  return (
+    <>
+      <div style={{ display: "contents" }} inert={exit !== null && !exit.arriving}>
+        <DynamicClassroomRoom onExit={playExit} />
+      </div>
+      {exit && <DoorTransition config={CLASSROOM_EXIT_TRANSITION} onComplete={onExitComplete} arriving={exit.arriving} />}
+    </>
+  );
+}
+
+function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => boolean }) {
   const router = useRouter();
   const osReducedMotion = useReducedMotion();
 
   const classroom = useGameStore((state) => state.classroom);
   const completedLevels = useGameStore((state) => state.completedLevels);
   const unlockedLevels = useGameStore((state) => state.unlockedLevels);
-  const sessionSource = useGameStore((state) => state.sessionSource);
   const syncStatus = useGameStore((state) => state.levelSyncStatus[1]);
   const syncError = useGameStore((state) => state.levelSyncErrors[1]);
   const retrySync = useGameStore((state) => state.syncLevelCompletionAction);
@@ -163,7 +199,7 @@ export function DynamicClassroomScene() {
 
   useEffect(() => {
     if (!classroom.keyCollected || classroom.completed) return;
-    preloadClassroomExit();
+    void preloadPassage(CLASSROOM_EXIT_TRANSITION);
     router.prefetch("/game/library");
   }, [classroom.keyCollected, classroom.completed, router]);
 
@@ -336,7 +372,8 @@ export function DynamicClassroomScene() {
       leaving.current = true;
       audioService.playSfx("click");
       setFeedback(null);
-      setExitDoorOpening(true);
+      // Full-screen exit cinematic: push to the door, key turn, door swing, walk out to the score board.
+      if (!onExit(unlockExit)) leaving.current = false;
       return;
     }
     if (id === "drawer") {
@@ -1179,20 +1216,6 @@ export function DynamicClassroomScene() {
           />}
           {!closeup && !exitDoorOpening && feedback?.kind === "warning" && (
             <p className={styles.exitFeedback} role="status">{feedback.message}</p>
-          )}
-          {exitDoorOpening && (
-            <ClassroomExit
-              approved={canContinue
-                && (sessionSource !== "server" || syncStatus === "synced")}
-              reduced={disableMotion}
-              error={syncStatus === "error" ? syncError ?? "Could not confirm your escape." : null}
-              onUnlock={unlockExit}
-              onRetry={() => void retrySync(1)}
-              onComplete={() => {
-                leaving.current = false;
-                setExitDoorOpening(false);
-              }}
-            />
           )}
         </section>
     </StageContainer>
