@@ -490,6 +490,18 @@
   color: var(--gold);
 }
 
+.tableScroll {
+  max-block-size: min(52vh, 29rem);
+  overflow: auto;
+  scrollbar-color: #956d47 #1b1321;
+  scroll-padding-block-start: 38px;
+}
+
+.tableScroll:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .rankTable {
   width: 100%;
   border: 1px solid var(--gold-line);
@@ -497,9 +509,6 @@
   border-spacing: 0;
   text-align: left;
   font-size: 14px;
-}
-/* Previous rankings stay readable while the next page or a refresh loads. */
-.rankTable {
   transition: opacity .2s ease;
 }
 .rankTable[data-stale="true"] {
@@ -507,6 +516,9 @@
 }
 
 .rankTable thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   padding: 9px 12px;
   border-block-end: 1px solid #c28c4d9c;
   color: var(--gold);
@@ -536,13 +548,17 @@
   background: #48264335;
 }
 
-.rankTable tbody tr:hover,
-.rankTable tr[data-current="true"] {
+.rankTable tbody tr:hover {
   background: #703b905e;
 }
 
-.rankTable tr[data-current="true"] th {
-  box-shadow: inset 2px 0 #d193ff;
+.rankTable tbody tr[data-current="true"] {
+  background: linear-gradient(90deg, #f6c6682b, #ad772414);
+  box-shadow: inset 0 0 18px #f3bd541c;
+}
+
+.rankTable tr[data-current="true"] > :first-child {
+  box-shadow: inset 2px 0 #d8ad5d;
 }
 
 .rankBadge {
@@ -570,6 +586,15 @@
   flex: none;
   border: 1px solid #ca9760;
   border-radius: 50%;
+}
+
+.student small {
+  flex: none;
+  padding: 3px 5px;
+  border: 1px solid #b8894b87;
+  border-radius: 4px;
+  color: var(--gold);
+  background: #402b1c;
 }
 
 .rankTable .tableScore {
