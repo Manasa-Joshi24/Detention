@@ -82,6 +82,31 @@ export const CLASSROOM_EXIT_TRANSITION: DoorTransitionConfig = {
   lock: [677, 533], leaves: [[652, 133, 304, 722, "right"]], key: { width: 102, shaftY: 50, angle: 13 },
   light: "#f8ca79", release: "unlock", movement: "libraryDoor",
 };
+const libDir = "/images/transitions/library-to-corridor/assets";
+/**
+ * Library -> Corridor door kit. Door layers are registered to door-closed.png (1448 x 1086, from
+ * alignment.json); the wide room uses the same size canvas. `inRoom` is where that door sits in
+ * the room artwork (the existing in-room door rect), so one camera covers room, door and lock.
+ */
+export const LIBRARY_DOOR = {
+  canvas: [1448, 1086] as const,
+  room: "/images/library/assets/library-background.png",
+  corridor: "/images/corridor/assets/corridor-background.png",
+  closed: `${libDir}/door-closed.png`,
+  left: `${libDir}/door-left.png`,
+  right: `${libDir}/door-right.png`,
+  frame: `${libDir}/doorframe-overlay.png`,
+  mask: `${libDir}/doorway-mask.png`,
+  beyond: `${libDir}/corridor-through-door.png`,
+  lock: `${libDir}/keyhole-closeup.png`,
+  key: `${libDir}/library-key-horizontal.png`,
+  aperture: [507, 169, 570, 705] as const, // x, y, w, h in door coords
+  hinges: [507, 1077] as const,
+  keyhole: [793, 562] as const,
+  lockCrop: [627, 401, 340, 350] as const,
+  inRoom: [1093.96, 348.93, 229.94, 287.25] as const, // room-canvas rect of the door aperture
+  openDeg: 72,
+};
 export function getDoorTransitionConfig(from: number, to: number) {
   return DOOR_TRANSITIONS[`${from}-${to}`] ?? null;
 }
