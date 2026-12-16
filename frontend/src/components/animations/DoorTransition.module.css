@@ -28,6 +28,13 @@
   transform:scale(calc(1 + var(--swing,0)*.38)); }
 .reflection { background:radial-gradient(ellipse at 50% 76%,transparent 15%,#080514 98%); opacity:calc(var(--front,1)*.34); }
 .shadow { opacity:var(--threat,0); background:radial-gradient(ellipse 7% 14% at 7% 64%,#090711cc,transparent),radial-gradient(ellipse 13% 40% at 8% 91%,#070510ee,transparent); transform:scale(calc(1 + var(--threat,0)*.4)); }
+/* The classroom close-up art has two extra open doors at its edges: fade them into the corridor dark so
+   only the Classroom exit door reads. Gradient lives in frame coordinates, so it tracks the camera. */
+.stage[data-passage=classroom] .surround { display:none; } /* a second, smaller door frame would show through the opening */
+.stage[data-passage=classroom] .frame::after { content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,#08060e 0%,#08060e 19.5%,#08060ef0 23%,#08060e00 32%,#08060e00 70%,#08060ef0 80%,#08060e 84%,#08060e 100%),
+    radial-gradient(ellipse 34% 62% at 50% 52%,transparent 60%,#08060e99 100%); }
+.stage[data-passage=classroom] .beyond .image { background-position:90% center; } /* = score-board framing */
 .stage[data-passage=gate] .beyond { filter:sepia(.29) brightness(1.26); }
 .controls { position:absolute; bottom:max(12px,env(safe-area-inset-bottom)); right:14px; display:flex; gap:8px; }
 .controls button { min-height:44px; padding:0 14px; border:1px solid #c4a77a8a; border-radius:7px; background:#130d1ed9; color:#f3e7ce; font-size:.78rem; }
@@ -35,4 +42,37 @@
 .zoomSource,.zoomArtwork { position:absolute; inset:0; background-position:center; background-repeat:no-repeat; background-size:cover; }
 .zoomSource { transform:translate3d(var(--zoom-x,0%),var(--zoom-y,0%),0); will-change:transform; }
 .zoomArtwork { transform-origin:var(--focus,50% 50%); transform:scale(var(--source-scale,1)); will-change:transform; }
+/* Doorway passage: one cover-sized plate keeps art, doorway mask and camera aligned. */
+.doorStage { background:transparent; }
+.doorRig { position:absolute; inset:0; overflow:hidden; opacity:var(--enter,0); }
+.doorPlate { position:absolute; left:0; top:0; transform-origin:0 0; backface-visibility:hidden; }
+.doorRig { transform:perspective(1100px) scale(var(--rig-scale,1)) rotateY(var(--turn,0deg)) rotate(var(--roll,0deg)); transform-origin:50% 50%; }
+.doorArt { position:absolute; inset:0; background-size:100% 100%; background-repeat:no-repeat; }
+.doorPortal { position:absolute; overflow:hidden; border-radius:50% 50% 0 0 / 22% 22% 0 0; opacity:0;
+  mask-image:radial-gradient(ellipse 62% 64% at 50% 56%,#000 70%,transparent 100%);
+  box-shadow:inset 0 0 6px 2px color-mix(in srgb,var(--light) 50%,transparent); }
+.doorBeyond { position:absolute; inset:-4%; background-size:cover; background-position:50% 54%;
+  transform:scale(var(--door-depth,1)); filter:brightness(1.12) saturate(1.1); }
+.doorSpeed { position:absolute; inset:0; pointer-events:none; opacity:var(--speed,0);
+  backdrop-filter:blur(var(--speed-blur,0px)); -webkit-backdrop-filter:blur(var(--speed-blur,0px));
+  mask-image:radial-gradient(ellipse 46% 48% at 50% 50%,transparent 55%,#000 100%);
+  background:radial-gradient(ellipse at 50% 50%,transparent 45%,#05030cb3 100%); }
+.doorBloom { position:absolute; inset:0; pointer-events:none; opacity:var(--bloom,0); mix-blend-mode:screen;
+  background:radial-gradient(ellipse 55% 60% at 50% 52%,#fff4ff 0%,#d9a8ff 22%,#9b4dff99 48%,transparent 78%); }
+.doorDest { position:absolute; inset:0; background-size:cover; background-repeat:no-repeat; opacity:0;
+  transform:scale(var(--dest-scale,1.16)); filter:blur(var(--dest-blur,0px)); }
+/* Same top/bottom shading as the Library level so the hand-off has no visible change. */
+.doorDest::after { content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,#0a0814d9 0%,transparent 28%,transparent 55%,#090814f7 100%); }
+/* Layered doorway on a shared canvas (Corridor -> Laboratory). */
+.doorCanvas { position:absolute; left:0; top:0; transform-origin:0 0; }
+.canvasLayer { position:absolute; inset:0; background-size:100% 100%; background-repeat:no-repeat; }
+.canvasUnder { transform:scale(var(--door-depth,1)); }
+.leafSpace { position:absolute; inset:0; perspective:2100px; transform-style:preserve-3d; }
+.canvasLeaf { backface-visibility:visible; filter:brightness(.82); }
+.canvasGlow { position:absolute; width:520px; height:680px; translate:-50% -50%; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 50% at 50% 55%,#b06bff55,#7c3aed22 55%,transparent 75%); }
+.doorStill { position:absolute; inset:0; z-index:-2; overflow:hidden; background:#090814; }
+.stage[data-passage=labDoor] .doorDest::after { background:linear-gradient(#090814c2,transparent 21%,transparent 56%,#090814eb),
+  radial-gradient(ellipse at 50% 43%,transparent 38%,#0806118c); }
 @media(prefers-reduced-motion:reduce){.stage{transition-duration:.12s}}
