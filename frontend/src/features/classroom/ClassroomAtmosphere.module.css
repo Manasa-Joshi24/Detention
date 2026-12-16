@@ -31,6 +31,8 @@
   min-width: 0;
   flex: 1 1 0%;
   overflow: hidden;
+  /* clip, not just hide: focusing a puzzle input must never scroll the room sideways. */
+  overflow: clip;
   container-type: size;
   perspective: 1500px;
   background: #080612;
@@ -721,6 +723,31 @@
   .bookLeftPage .pageNote { margin-top: .25em; font-size: 9px; line-height: 1.12; }
   .bookAnswerForm { gap: 3px; }
   .bookAnswerForm .writtenInput { height: 24px; font-size: 11px; }
+}
+
+/* Small phones: the register's pages are only ~120px wide, so tighten its writing. */
+@media (max-width: 520px) {
+  .registerPage p { font-size: 10.5px; line-height: 1.25; }
+  .registerPage .registerSequence { margin-top: 6px; font-size: 13px; }
+  .registerPage .pageNote { margin-top: 4px; font-size: 10px; }
+  .registerPage .writtenInput { height: 28px; font-size: 12px; }
+  .registerPage .writtenAction { min-height: 36px; font-size: 11px; }
+}
+
+/* Portrait phones: fill the screen height and let the player swipe across the room. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .scene { --art-width: calc(100cqh * 1672 / 941); }
+  .camera {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+  .camera::-webkit-scrollbar { display: none; }
+  .sceneWorld { left: 0; translate: 0 -50%; }
+  .sceneWorld::before { display: none; }
+  .hotspotLabel { font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

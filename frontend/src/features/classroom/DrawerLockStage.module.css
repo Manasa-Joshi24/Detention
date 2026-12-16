@@ -432,6 +432,11 @@
 .root[data-reduced="true"] .latch { transition: none; }
 .root[data-reduced="true"] .keyImage { animation: none !important; }
 
+/* Phones: the journal's fragment panel covers the top, so the instruction moves under the lock. */
+@media (max-width: 760px) {
+  .instruction { order: 1; padding-inline: 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .camera, .drawerBox, .contactShadow, .frontLight, .plateBody, .latch { transition: none; }
   .keyImage, .sheen { animation: none !important; }
