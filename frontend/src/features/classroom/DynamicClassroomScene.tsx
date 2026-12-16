@@ -406,6 +406,8 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
   };
 
   const canContinue = completedLevels.includes(1) && unlockedLevels.includes(2);
+  // Until the server confirms the room, show the score this run earned (as the Library and Corridor do).
+  const confirmed = completedLevels.includes(1);
 
   if (classroom.completed && !escapedReview && !exitDoorOpening) {
     return (
@@ -414,7 +416,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
         roomTitle="Classroom Escaped!"
         roomBadge="Room 1 of 4 Cleared"
         subtitle="The lock yields, the classroom door opens, and the Library is now within reach."
-        pointsEarned={scores[1]}
+        pointsEarned={confirmed ? scores[1] : roomScore}
         wrongAnswersCount={classroom.wrongAnswers}
         wrongAnswerDeduction={classroom.wrongAnswers * 5}
         hintsUsedCount={classroom.hintedIds.length}
@@ -422,8 +424,8 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
         primaryPenaltyLabel={`Incorrect Submissions (${classroom.wrongAnswers})`}
         secondaryPenaltyLabel={`Hints Used (${classroom.hintedIds.length})`}
         completionTimeFormatted={elapsed}
-        totalScore={totalScore}
-        progressPercent={getCompletionPercentage(completedLevels)}
+        totalScore={confirmed ? totalScore : totalScore + roomScore}
+        progressPercent={getCompletionPercentage(confirmed ? completedLevels : [...completedLevels, 1])}
         nextRoomUnlockedLabel={canContinue ? "The Library is unlocked." : ""}
         rewardBadgeText="Classroom Key stored in your persistent inventory."
         isReviewMode={completedLevels.includes(1)}
