@@ -42,6 +42,7 @@ function ResultsContent() {
   const classroom = useGameStore((state) => state.classroom);
   const library = useGameStore((state) => state.library);
   const corridor = useGameStore((state) => state.corridor);
+  const hunt = useGameStore((state) => state.corridorHunt.snapshot);
   const laboratory = useGameStore((state) => state.laboratory);
   const userReducedMotion = useGameStore((state) => state.soundPreferences.reducedMotion);
   const playAgainSameProfile = useGameStore((state) => state.playAgainSameProfile);
@@ -91,7 +92,12 @@ function ResultsContent() {
   const levelDetails: Record<LevelId, string | null> = {
     1: `Wrong: ${classroom.wrongAnswers} • Hints: ${classroom.hintedIds.length}`,
     2: `Wrong: ${library.incorrectAttempts} • Timeouts: ${library.timeoutCount}`,
-    3: `Moves: ${corridor.winningMoves ?? corridor.moves} • Traps: ${corridor.trapEncounters} • Fails: ${corridor.failedAttempts}`,
+    // Monster's Hunt runs keep their penalties in the hunt snapshot; older maze runs use the legacy fields.
+    3: hunt
+      ? `Traps: ${hunt.traps} • Captures: ${hunt.captures} • Hints: ${Number(hunt.hintedBefore) + Number(hunt.hintedAfter)}`
+      : finalResult.gameVersion === LAB_EXPERIMENT_VERSION
+        ? null
+        : `Moves: ${corridor.winningMoves ?? corridor.moves} • Traps: ${corridor.trapEncounters} • Fails: ${corridor.failedAttempts}`,
     4: finalResult.gameVersion !== LAB_EXPERIMENT_VERSION
       ? `Rotations: ${laboratory.winningRotations ?? laboratory.rotationsUsed} • Fails: ${laboratory.failedAttempts}`
       : null,
