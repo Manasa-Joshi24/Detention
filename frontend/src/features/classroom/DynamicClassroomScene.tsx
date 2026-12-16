@@ -32,6 +32,8 @@ import {
   SettingsOverlay,
 } from "@/components/game";
 import { StageContainer } from "@/components/layout";
+import { DoorTransition, preloadPassage } from "@/components/animations/DoorTransition";
+import { CLASSROOM_EXIT_TRANSITION } from "@/data/doorTransitions";
 import { audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type {
@@ -77,7 +79,43 @@ const OBJECTS: readonly HotspotConfig[] = [
   { id: "door", label: "Exit Door", x: 1425, y: 184, width: 232, height: 535, labelY: .64 },
 ];
 
+/** Wraps the room so the exit cinematic survives the switch from room view to the score board. */
 export function DynamicClassroomScene() {
+  const [exit, setExit] = useState<null | { arriving: boolean }>(null);
+  const finishRef = useRef<(() => void) | null>(null);
+  const fadeTimer = useRef<number | null>(null);
+  useEffect(() => {
+    void preloadPassage(CLASSROOM_EXIT_TRANSITION);
+    return () => { if (fadeTimer.current !== null) window.clearTimeout(fadeTimer.current); };
+  }, []);
+  const playExit = useCallback((finish: () => void) => {
+    if (finishRef.current) return false; // one cinematic at a time
+    finishRef.current = finish;
+    setExit({ arriving: false });
+    return true;
+  }, []);
+  const onExitComplete = useCallback(() => {
+    const finish = finishRef.current;
+    if (!finish) return;
+    finish(); // commits the escape: the score board renders underneath the final hallway frame
+    setExit({ arriving: true });
+    fadeTimer.current = window.setTimeout(() => {
+      fadeTimer.current = null;
+      finishRef.current = null;
+      setExit(null);
+    }, 480);
+  }, []);
+  return (
+    <>
+      <div style={{ display: "contents" }} inert={exit !== null && !exit.arriving}>
+        <DynamicClassroomRoom onExit={playExit} />
+      </div>
+      {exit && <DoorTransition config={CLASSROOM_EXIT_TRANSITION} onComplete={onExitComplete} arriving={exit.arriving} />}
+    </>
+  );
+}
+
+function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => boolean }) {
   const router = useRouter();
   const osReducedMotion = useReducedMotion();
 
@@ -258,7 +296,14 @@ export function DynamicClassroomScene() {
   const complete = () => {
     if (leaving.current || exitDoorOpening) return;
     leaving.current = true;
-    setExitDoorOpening(true);
+    clearAutoReturn();
+    const started = onExit(() => {
+      const result = escape();
+      if (!result.ok) leaving.current = false;
+      setHotspot(null);
+      setFeedback({ message: result.message, kind: result.feedbackKind });
+    });
+    if (!started) leaving.current = false;
   };
 
   const openDrawerFromStage = useCallback(() => {
@@ -319,13 +364,8 @@ export function DynamicClassroomScene() {
       return;
     }
     if (id === "door" && classroom.keyCollected && !classroom.completed) {
-      // Mount the door inspection first; the exit animation lives inside that view.
-      inspectObject(id);
-      if (doorExitTimerRef.current !== null) window.clearTimeout(doorExitTimerRef.current);
-      doorExitTimerRef.current = window.setTimeout(() => {
-        doorExitTimerRef.current = null;
-        complete();
-      }, disableMotion ? 0 : 420);
+      // Full-screen exit cinematic: push to the door, key turn, door swing, walk out.
+      complete();
       return;
     }
     if (id === "drawer") {
