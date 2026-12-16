@@ -430,7 +430,6 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
         syncStatus={!canContinue && syncStatus === "idle" ? "error" : syncStatus}
         syncError={syncError}
         onRetrySync={() => void retrySync(1)}
-        skipContinueTransition
         onContinueAdventure={() => {
           if (canContinue) router.push("/game/library");
         }}
