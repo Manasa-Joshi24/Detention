@@ -31,6 +31,8 @@
 /* The classroom close-up art has two extra open doors at its edges: fade them into the corridor dark so
    only the Classroom exit door reads. Gradient lives in frame coordinates, so it tracks the camera. */
 .stage[data-passage=classroom] .surround { display:none; } /* a second, smaller door frame would show through the opening */
+/* classroom-key art has its teeth pointing up: mirror it about the shaft so it enters teeth-down. */
+.stage[data-passage=classroom] .key { transform:translate(var(--offset-x,-110%),var(--offset-y,78%)) rotate(var(--wrist,-23deg)) rotateX(var(--turn,0deg)) scaleY(-1); }
 .stage[data-passage=classroom] .frame::after { content:""; position:absolute; inset:0;
   background:linear-gradient(90deg,#08060e 0%,#08060e 19.5%,#08060ef0 23%,#08060e00 32%,#08060e00 70%,#08060ef0 80%,#08060e 84%,#08060e 100%),
     radial-gradient(ellipse 34% 62% at 50% 52%,transparent 60%,#08060e99 100%); }
