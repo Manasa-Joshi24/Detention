@@ -76,3 +76,84 @@
 .stage[data-passage=labDoor] .doorDest::after { background:linear-gradient(#090814c2,transparent 21%,transparent 56%,#090814eb),
   radial-gradient(ellipse at 50% 43%,transparent 38%,#0806118c); }
 @media(prefers-reduced-motion:reduce){.stage{transition-duration:.12s}}
+.libraryRoomPlane {
+  position:absolute; left:50%; top:54%; width:max(100%, calc(100dvh * 4 / 3));
+  aspect-ratio:4/3; translate:-50% -54%; pointer-events:none;
+}
+.libraryDoorGeometry {
+  /* Project the lock from the same 4:3 artwork plane used by the wide shot. */
+  --library-lock-x:calc(50% + max(100vw, 133.3333dvh) * .335);
+  --library-lock-y:calc(54% - max(75vw, 100dvh) * .075);
+}
+.libraryRoomPlane::before {
+  content:""; position:absolute; left:75.35%; top:56%; width:10.3%; height:6%;
+  transform:skewY(4deg);
+  background:radial-gradient(ellipse at 49% 15%, #140a20d6 10%, transparent 69%),
+    radial-gradient(ellipse at 76% 32%, #f3a15855, transparent 38%),
+    radial-gradient(ellipse at 82% 62%, #b86de344, transparent 56%);
+  mask-image:linear-gradient(90deg, transparent, #000 18% 75%, transparent),
+    linear-gradient(180deg, #000 20%, transparent);
+  mask-composite:intersect;
+}
+.libraryRoomDoor {
+  position:absolute; left:75.55%; top:32.13%; width:15.88%; height:26.45%;
+  /* The two cut-ins preserve the foreground lantern and the edge of the manuscript stand. */
+  clip-path:polygon(0 92%, 0 35%, 3% 27%, 9% 19%, 17% 12%, 26% 6%, 35% 3%,
+    38% 7%, 41% 11%, 44% 15%, 47% 16%, 50% 13%, 53% 7%, 55% 1%,
+    64% 2%, 74% 6%, 85% 13%, 94% 22%, 100% 34%, 100% 48%, 91% 48%, 84% 49%,
+    79% 52%, 59% 76%, 63% 80%, 63% 86%, 67% 96.4%, 31% 94.5%);
+}
+.libraryRoomDoor::before {
+  content:""; position:absolute; inset:0 0 8%;
+  transform:skewY(4deg); transform-origin:left bottom;
+  background:
+    linear-gradient(90deg, #180c28a0, transparent 16% 83%, #160b246e),
+    linear-gradient(180deg, transparent 82%, #743b9833),
+    url("/images/library/assets/exit-door.png") 57.6% 45.5% / 260% 153% no-repeat;
+  box-shadow:inset 0 -6px 9px #1a102a9c;
+  filter:brightness(.84) saturate(.9);
+  mask-image:linear-gradient(#000 96%, #000d 98%, transparent);
+}
+.stage[data-validating-exit=true] { outline:none; }
+.stage[data-validating-exit=true] .source {
+  transform-origin:var(--library-lock-x) var(--library-lock-y);
+  transform:translate(calc((50% - var(--library-lock-x)) * var(--source-pan,0)),
+    calc((50% - var(--library-lock-y)) * var(--source-pan,0))) scale(var(--source-scale,1));
+}
+.stage[data-validating-exit=true] .source .image { background-position:50% 54%; }
+.stage[data-validating-exit=true] .highlight {
+  background:radial-gradient(ellipse 12% 26% at var(--library-lock-x) var(--library-lock-y),
+    transparent 35%, color-mix(in srgb,var(--light) 24%,transparent) 62%, transparent 78%);
+}
+.stage[data-validating-exit=true] .surround { display:none; }
+.stage[data-validating-exit=true] .frame {
+  clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    34.1% 86.3%, 34.1% 30%, 34.7% 25%, 36.5% 19%, 39.5% 14.2%, 43% 11.2%,
+    47% 9.7%, 50.5% 9.6%, 54.4% 10.3%, 58.4% 12.9%, 62% 16.9%, 65% 22%,
+    66.6% 28.4%, 67% 31%, 67% 86.3%, 34.1% 86.3%, 0 0);
+}
+.stage[data-validating-exit=true] .leaf[data-move=left] {
+  clip-path:polygon(-100% 29%, 0 29%, 4% 21%, 15% 14%, 30% 8%, 49% 4%, 73% 1%, 100% 0, 100% 100%, -100% 100%);
+}
+.stage[data-validating-exit=true] .leaf[data-move=right] {
+  clip-path:polygon(0 0, 27% 1%, 51% 4%, 70% 8%, 85% 14%, 96% 21%, 100% 29%, 100% 100%, 0 100%);
+}
+.stage[data-validating-exit=true] .key {
+  transform:translate(var(--offset-x,-110%),var(--offset-y,78%)) rotate(var(--wrist,-23deg)) rotateX(var(--turn,0deg)) scaleY(-1);
+}
+.stage[data-validating-exit=true] .bolt {
+  background:transparent; box-shadow:0 0 calc(var(--leak,0)*15px) calc(var(--leak,0)*3px) #dd8cff;
+}
+.stage[data-validating-exit=true] .fog {
+  background:radial-gradient(ellipse 28% 12% at 49% 77%,#c28cffa8,transparent 82%),
+    radial-gradient(ellipse 18% 19% at 43% 63%,#edc7ff54,transparent 78%);
+  animation:libraryMist 2.6s ease-in-out infinite alternate;
+}
+.validation {
+  position:absolute; left:50%; bottom:24px; translate:-50% 0; width:max-content; max-width:90%;
+  padding:9px 14px; color:#fff0cf; background:#160e24e8; border-radius:8px; text-align:center;
+}
+.validation p { margin:0; }
+.validation button { min-height:44px; text-decoration:underline; }
+@keyframes libraryMist { to { transform:translate(4%,-5%) scale(1.14); } }
+@media(prefers-reduced-motion:reduce){.stage[data-validating-exit=true] .fog{animation:none}}

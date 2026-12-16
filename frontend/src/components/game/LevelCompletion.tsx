@@ -48,6 +48,7 @@ export interface LevelCompletionProps {
   summaryStatValue?: string;
   inspectReadOnlyLabel?: string;
   continueButtonLabel?: string;
+  skipContinueTransition?: boolean;
   completionTimeFormatted: string;
   totalScore: number;
   maxTotalScore?: number;
@@ -84,6 +85,7 @@ export function LevelCompletion({
   summaryStatValue,
   inspectReadOnlyLabel = "Inspect Solved Room (Read-Only)",
   continueButtonLabel = "Continue Adventure",
+  skipContinueTransition = false,
   completionTimeFormatted,
   totalScore,
   maxTotalScore = 400,
@@ -292,7 +294,7 @@ export function LevelCompletion({
       <nav className={styles.actions}>
         <button onClick={onReturnToMap}><Map/>Return to School Map</button>
         <button disabled={syncStatus === "submitting" || syncStatus === "error"} onClick={() => {
-          if (completedLevel === "final") onContinueAdventure();
+          if (completedLevel === "final" || skipContinueTransition) onContinueAdventure();
           else playDoorTransition(completedLevel, completedLevel + 1, onContinueAdventure);
         }}>{syncStatus === "submitting" ? "Validating..." : continueButtonLabel}<ArrowRight/></button>
         {onInspectReadOnly && <button onClick={onInspectReadOnly} aria-description={isReviewMode ? "Read-only inspection" : undefined}><Eye/>{inspectReadOnlyLabel}</button>}

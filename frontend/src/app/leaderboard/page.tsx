@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronLeft, ChevronRight, Clock, Crown, Gem, Home,
@@ -19,7 +19,8 @@ import type { LeaderboardPeriod, LeaderboardSnapshot, RankedLeaderboardEntry } f
 import { formatDurationSeconds, hasActiveUnfinishedSession } from "@/utils";
 import styles from "./Leaderboard.module.css";
 
-const pageSize = 10;
+const apiPageSize = 50;
+const scrollPageSize = 10;
 const podiumSize = 3;
 const dayMs = 24 * 60 * 60 * 1000;
 const istOffsetMs = (5 * 60 + 30) * 60 * 1000;
@@ -75,27 +76,29 @@ export default function LeaderboardPage() {
   const [confirm, setConfirm] = useState(false);
   const [period, setPeriod] = useState<LeaderboardPeriod>("daily");
   const [day, setDay] = useState<number | null>(null);
-  const [offset, setOffset] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [replaying, setReplaying] = useState(false);
+  const tableScroll = useRef<HTMLDivElement>(null);
+  const [scrollEdges, setScrollEdges] = useState<{ scope: string; atStart: boolean; atEnd: boolean }>();
   const [response, setResponse] = useState<{
-    scope: string; key: string; snapshot?: LeaderboardSnapshot; podium?: RankedLeaderboardEntry[]; error?: string;
+    scope: string; key: string; snapshot?: LeaderboardSnapshot; error?: string;
   }>();
   const scope = JSON.stringify([period, period === "daily" ? day : null, playerId, sessionId, sessionSource]);
-  const requestKey = JSON.stringify([scope, finalResult?.completedAt, offset, refresh]);
+  const requestKey = JSON.stringify([scope, finalResult?.completedAt, refresh]);
   const currentResponse = response?.key === requestKey ? response : undefined;
   const loading = !hydrated || !currentResponse;
   const shownResponse = currentResponse ?? (response?.scope === scope && response.snapshot ? response : undefined);
   const stale = loading && shownResponse !== undefined;
   const snapshot = shownResponse?.snapshot;
-  const podium = shownResponse?.podium ?? [];
+  const entries = snapshot?.topEntries ?? [];
+  const podium = entries.slice(0, podiumSize);
+  const edges = scrollEdges?.scope === scope ? scrollEdges : undefined;
 
   useEffect(() => {
     const syncDay = () => {
       const currentDay = istDay(Date.now());
       if (currentDay === day) return;
       setDay(currentDay);
-      if (period === "daily") setOffset(0);
     };
     const delay = day === null ? 0 : (day + 1) * dayMs - istOffsetMs - Date.now();
     const timer = window.setTimeout(syncDay, Math.max(0, delay));
@@ -104,13 +107,13 @@ export default function LeaderboardPage() {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", syncDay);
     };
-  }, [day, period]);
+  }, [day]);
 
   useEffect(() => {
     if (!hydrated || day === null) return;
     const controller = new AbortController();
-    const requestRankings = (limit: number, start: number) => apiClient.getLeaderboard(
-      limit, sessionSource === "server" ? playerId : null,
+    const requestRankings = (start: number) => apiClient.getLeaderboard(
+      apiPageSize, sessionSource === "server" ? playerId : null,
       sessionSource === "server" ? sessionId : null, { offset: start, period, signal: controller.signal },
     );
     let pending = false;
@@ -118,13 +121,15 @@ export default function LeaderboardPage() {
       if (pending) return;
       pending = true;
       try {
-        const [data, firstPage] = await Promise.all([
-          requestRankings(pageSize, offset),
-          offset > 0 ? requestRankings(podiumSize, 0) : null,
-        ]);
+        const data = await requestRankings(0);
+        const allEntries = [...data.topEntries];
+        for (let start = apiPageSize; start < data.totalPlayers && !controller.signal.aborted; start += apiPageSize) {
+          const page = await requestRankings(start);
+          allEntries.push(...page.topEntries);
+        }
         if (controller.signal.aborted) return;
         if (period === "daily" && istDay(Date.now()) !== day) return;
-        setResponse({ scope, key: requestKey, snapshot: data, podium: (firstPage ?? data).topEntries.slice(0, podiumSize) });
+        setResponse({ scope, key: requestKey, snapshot: { ...data, topEntries: allEntries } });
       } catch (error) {
         if (controller.signal.aborted) return;
         setResponse({ scope, key: requestKey, error: error instanceof Error ? error.message : "Unable to load rankings." });
@@ -141,7 +146,7 @@ export default function LeaderboardPage() {
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", poll);
     };
-  }, [hydrated, playerId, sessionId, sessionSource, offset, period, day, scope, requestKey]);
+  }, [hydrated, playerId, sessionId, sessionSource, period, day, scope, requestKey]);
 
   const hasUnfinished = hydrated && hasActiveUnfinishedSession({ sessionId, playerName, gameStatus });
   const handlePlayAgain = async () => {
@@ -172,11 +177,18 @@ export default function LeaderboardPage() {
   const selectPeriod = (next: LeaderboardPeriod) => {
     if (next === period) return;
     audioService.playSfx("click");
+    setScrollEdges(undefined);
     setPeriod(next);
-    setOffset(0);
   };
-  const myOffset = myRank ? Math.floor((myRank - 1) / pageSize) * pageSize : null;
-  const entries = snapshot?.topEntries.filter((entry) => entry.rank > podiumSize) ?? [];
+  const scrollTable = (direction: number) => {
+    const pane = tableScroll.current;
+    if (!pane) return;
+    const headerHeight = pane.querySelector("thead")?.offsetHeight ?? 0;
+    pane.scrollBy({ top: direction * (pane.clientHeight - headerHeight), behavior: reducedMotion ? "instant" : "smooth" });
+  };
+  const findMyRank = () => {
+    tableScroll.current?.querySelector('[data-current="true"]')?.scrollIntoView({ block: "nearest" });
+  };
   const showResults = () => { audioService.playSfx("click"); router.push("/results"); };
 
   return (
@@ -232,8 +244,8 @@ export default function LeaderboardPage() {
             <p>{period === "daily" ? "Today (IST) · " : ""}Highest score, then fastest time</p>
           </div>
           <div className={styles.tableActions}>
-            {myOffset !== null && myOffset !== offset && (
-              <button type="button" className={styles.action} onClick={() => setOffset(myOffset)}>Find my rank</button>
+            {best && entries.length > scrollPageSize && (
+              <button type="button" className={styles.action} onClick={findMyRank}>Find my rank</button>
             )}
             <button type="button" className={styles.action} onClick={() => setRefresh((value) => value + 1)} disabled={loading}>
               <RefreshCw /> Refresh
@@ -257,20 +269,27 @@ export default function LeaderboardPage() {
               <strong>{period === "daily" ? "No escapes recorded today." : "No escapes recorded yet."}</strong>
               <span>Be the first to claim a place in the Midnight Hall of Fame.</span>
             </div>
-          : !entries.length ? <p className={styles.empty}>No additional ranked students on this page.</p>
-          : <table className={styles.rankTable} data-stale={stale}>
+          : <div key={scope} ref={tableScroll} className={styles.tableScroll} tabIndex={0}
+              role="region" aria-label="Ranking rows" onScroll={(event) => {
+                const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
+                const atStart = scrollTop < 1;
+                const atEnd = scrollTop + clientHeight >= scrollHeight - 1;
+                setScrollEdges((previous) => previous?.scope === scope && previous.atStart === atStart && previous.atEnd === atEnd
+                  ? previous : { scope, atStart, atEnd });
+              }}>
+            <table className={styles.rankTable} data-stale={stale}>
               <thead><tr><th scope="col">Rank</th><th scope="col">Student</th>
                 <th scope="col"><Trophy aria-hidden="true" /> Score</th>
-                <th scope="col"><Clock aria-hidden="true" /> Time</th>
+                <th scope="col"><Clock aria-hidden="true" /> Completion time</th>
                 <th scope="col"><Crown aria-hidden="true" /> Achievement</th></tr></thead>
               <tbody>{entries.map((entry) => {
-                const mine = entry.rank === myRank;
+                const mine = Boolean(playerId && playerId === entry.playerId);
                 return <tr key={entry.rank} data-current={mine}>
                   <td><span className={styles.rankBadge}>{entry.rank}</span></td>
                   <th scope="row">
                     <div className={styles.student}>
                       <AvatarPortrait avatarId={entry.avatarId} size="sm" />
-                      <span>{entry.playerName}</span>{mine && <small>You</small>}
+                      <span>{entry.playerName}</span>{mine && <small>YOU</small>}
                     </div>
                   </th>
                   <td className={styles.tableScore}>{entry.totalScore}<span> / {MAX_TOTAL_SCORE}</span></td>
@@ -278,18 +297,19 @@ export default function LeaderboardPage() {
                   <td>{entry.achievementTitle}</td>
                 </tr>;
               })}</tbody>
-            </table>}
+            </table>
+          </div>}
         <footer className={styles.rankFooter}>
           {playerName.trim().length >= 2 && <button type="button" className={styles.textAction} onClick={switchStudent}>
             <UserPlus /> Register Different Student
           </button>}
-          {snapshot && (snapshot.totalPlayers > pageSize || offset > 0) && (
+          {entries.length > scrollPageSize && (
             <nav aria-label="Ranking pages">
-              <button type="button" className={styles.action} aria-label="Previous page" disabled={offset === 0}
-                onClick={() => setOffset((value) => Math.max(0, value - pageSize))}><ChevronLeft /></button>
-              <span>{entries.length > 0 ? `${entries[0].rank}–${entries[entries.length - 1].rank} of ${snapshot.totalPlayers}` : `${snapshot.totalPlayers} ranked`}</span>
-              <button type="button" className={styles.action} aria-label="Next page" disabled={offset + pageSize >= snapshot.totalPlayers}
-                onClick={() => setOffset((value) => value + pageSize)}><ChevronRight /></button>
+              <button type="button" className={styles.action} aria-label="Previous page" disabled={edges?.atStart ?? true}
+                onClick={() => scrollTable(-1)}><ChevronLeft /></button>
+              <span>{entries.length} ranked</span>
+              <button type="button" className={styles.action} aria-label="Next page" disabled={edges?.atEnd ?? false}
+                onClick={() => scrollTable(1)}><ChevronRight /></button>
             </nav>
           )}
         </footer>
