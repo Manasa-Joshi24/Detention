@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ChevronLeft, ChevronRight, Clock, Crown, Gem, Home,
+  CalendarCheck, ChevronLeft, ChevronRight, Clock, Crown, Gem, Home,
   RefreshCw, RotateCcw, Trophy, UserPlus,
 } from "lucide-react";
 import { AvatarPortrait, ConfirmationModal } from "@/components/game";
@@ -16,7 +16,9 @@ import { useHydrated, useReturnToHome } from "@/hooks";
 import { apiClient, audioService } from "@/services";
 import { useGameStore } from "@/stores";
 import type { LeaderboardPeriod, LeaderboardSnapshot, RankedLeaderboardEntry } from "@/types";
-import { formatDurationSeconds, hasActiveUnfinishedSession } from "@/utils";
+import {
+  formatDurationSeconds, formatFinishedAt, formatFinishedAtFull, hasActiveUnfinishedSession,
+} from "@/utils";
 import styles from "./Leaderboard.module.css";
 
 const apiPageSize = 50;
@@ -172,6 +174,7 @@ export default function LeaderboardPage() {
     if (hasUnfinished) setConfirm(true);
     else void abandon().then(() => router.push("/register"));
   };
+  const finishedMode = period === "daily" ? "time" : "date";
   const myRank = snapshot?.currentPlayerRank;
   const best = snapshot?.currentPlayerEntry;
   const selectPeriod = (next: LeaderboardPeriod) => {
@@ -280,21 +283,33 @@ export default function LeaderboardPage() {
             <table className={styles.rankTable} data-stale={stale}>
               <thead><tr><th scope="col">Rank</th><th scope="col">Student</th>
                 <th scope="col"><Trophy aria-hidden="true" /> Score</th>
-                <th scope="col"><Clock aria-hidden="true" /> Completion time</th>
-                <th scope="col"><Crown aria-hidden="true" /> Achievement</th></tr></thead>
+                <th scope="col"><Clock aria-hidden="true" /> Run time</th>
+                <th scope="col" className={styles.finishedCol}><CalendarCheck aria-hidden="true" /> Finished</th>
+                <th scope="col" className={styles.achievementCol}><Crown aria-hidden="true" /> Achievement</th></tr></thead>
               <tbody>{entries.map((entry) => {
                 const mine = Boolean(playerId && playerId === entry.playerId);
+                const finished = formatFinishedAt(entry.completedAt, finishedMode);
+                const finishedFull = formatFinishedAtFull(entry.completedAt);
+                const finishedIso = entry.completedAt > 0 ? new Date(entry.completedAt).toISOString() : undefined;
                 return <tr key={entry.rank} data-current={mine}>
                   <td><span className={styles.rankBadge}>{entry.rank}</span></td>
                   <th scope="row">
                     <div className={styles.student}>
                       <AvatarPortrait avatarId={entry.avatarId} size="sm" />
-                      <span>{entry.playerName}</span>{mine && <small>YOU</small>}
+                      <span className={styles.studentName}>
+                        <span>{entry.playerName}</span>
+                        <time className={styles.finishedInline} dateTime={finishedIso} title={finishedFull}>
+                          <span className={styles.srOnly}>Finished </span>{finished}
+                        </time>
+                      </span>{mine && <small>YOU</small>}
                     </div>
                   </th>
                   <td className={styles.tableScore}>{entry.totalScore}<span> / {MAX_TOTAL_SCORE}</span></td>
                   <td className={styles.tableTime}>{formatDurationSeconds(entry.durationSeconds)}</td>
-                  <td>{entry.achievementTitle}</td>
+                  <td className={styles.tableFinished}>
+                    <time dateTime={finishedIso} title={finishedFull}>{finished}</time>
+                  </td>
+                  <td className={styles.achievementCol}>{entry.achievementTitle}</td>
                 </tr>;
               })}</tbody>
             </table>

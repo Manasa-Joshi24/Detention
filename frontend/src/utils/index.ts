@@ -1,5 +1,7 @@
 export {
   formatDurationSeconds,
+  formatFinishedAt,
+  formatFinishedAtFull,
   getAchievementForScore,
 } from './achievement';
 export {
