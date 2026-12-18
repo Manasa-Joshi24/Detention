@@ -608,6 +608,39 @@
   font-weight: 400;
 }
 
+.rankTable .tableFinished {
+  color: var(--muted);
+  font-family: var(--font-space-mono), monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.studentName {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.finishedInline {
+  display: none;
+  color: var(--muted);
+  font-family: var(--font-space-mono), monospace;
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .rankFooter {
   padding-block: 5px;
   color: var(--muted);
@@ -658,6 +691,12 @@
   transform: none;
 }
 
+/* Tablets and phones: the finished time moves under the student's name instead of taking a column. */
+@media (max-width: 1023px) {
+  .rankTable .finishedCol, .rankTable .tableFinished { display: none; }
+  .finishedInline { display: block; }
+}
+
 /* Phones: three pedestals side by side in ~340px, and a four-column table (achievement is on the podium and results). */
 @media (max-width: 640px) {
   .podium { gap: 6px; margin-top: 14px; }
@@ -671,7 +710,7 @@
   .rankTable { font-size: 13px; }
   .rankTable thead th, .rankTable td, .rankTable tbody th { padding-inline: 5px; }
   .rankBadge { min-width: 28px; }
-  .rankTable tr > :nth-child(5) { display: none; }
+  .rankTable .achievementCol { display: none; }
   .rankTable thead svg { display: none; }
   .student { gap: 6px; overflow-wrap: normal; }
   .student > svg { width: 26px; height: 26px; }
