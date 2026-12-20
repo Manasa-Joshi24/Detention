@@ -61,7 +61,7 @@ export function DreamEpilogue() {
           <span>{playerName || "The Student"}</span>
         </div>
         <div className={styles.story}>
-          <p>Beyond the open gates, dawn spills over the road. With every step, Oakridge High fades into violet mist—until one final bell rings behind you.</p>
+          <p>Beyond the open gates, dawn spills over the road. With every step, Eastervale Academy fades into violet mist—until one final bell rings behind you.</p>
           <p>You open your eyes beneath the classroom clock. The room is quiet. A brass key rests warm in your palm, and the unfinished equation waits on the board.</p>
           <p className={styles.lastLine}>Whatever happened tonight, the school remembers.</p>
         </div>

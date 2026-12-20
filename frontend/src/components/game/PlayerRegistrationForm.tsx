@@ -45,7 +45,7 @@ export function PlayerRegistrationForm({
               <div aria-hidden="true" className={styles.lanyard} />
               <header className={styles.passHeader}>
                 <Shield size={23} strokeWidth={1.4} aria-hidden="true" />
-                <span className="font-display">Oakridge High</span>
+                <span className="font-display">Eastervale Academy</span>
               </header>
               <AnimatePresence initial={false} mode="wait">
                 <motion.div key={chosen.id} className={styles.passIdentity}

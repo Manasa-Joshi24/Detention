@@ -208,7 +208,7 @@ export function ExperimentScene() {
       <div aria-hidden="true" className={styles.fog} />
       <div className={styles.vignette} />
       <header className={styles.hud} inert={settings || exiting}>
-        <div className={styles.hudTitle}><span>Oakridge High · Room 4</span><strong>The Final Experiment</strong></div>
+        <div className={styles.hudTitle}><span>Eastervale Academy · Room 4</span><strong>The Final Experiment</strong></div>
         <div className={styles.telemetry}>
           <span className={styles.score} aria-live="polite">{score} <small>/ 100</small></span>
           <span className={styles.time} aria-label="Elapsed time"><Clock size={15} />
@@ -283,6 +283,7 @@ export function ExperimentScene() {
                   <Power size={22} /> {stationDetails.submit}
                 </button>
                 <p role="status" className={styles.feedback} data-reaction={reaction}>{message || "Station awaiting input."}</p>
+                {station === "chemistry" && <p>Enter the volume directly or use the + and − buttons to increase or decrease it.</p>}
                 <button className={styles.hint} type="button" onClick={() => {
                   if (dispatch({ type: "hint" })) audioService.playSfx("hint");
                 }} disabled={hintCount >= labHints[station].length || reaction === "mixing" || station !== active}>

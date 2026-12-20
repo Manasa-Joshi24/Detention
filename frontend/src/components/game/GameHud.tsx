@@ -47,7 +47,7 @@ export interface GameHudProps {
 }
 
 export function GameHud({
-  subtitle = "Oakridge High • Midnight Map",
+  subtitle = "Eastervale Academy • Midnight Map",
   showReturnToMapInSettings = false,
   showReturnToMapButton = false,
   gameplayTelemetry,

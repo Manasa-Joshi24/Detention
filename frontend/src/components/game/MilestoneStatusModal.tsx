@@ -64,7 +64,7 @@ export function MilestoneStatusModal({
                   </Badge>
                   <p className="font-body text-body-sm text-on-surface-variant">
                     Clear each room sequentially to earn keys, unlock the next
-                    wing, and open Oakridge High&apos;s main exit gate.
+                    wing, and open Eastervale Academy&apos;s main exit gate.
                   </p>
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function MilestoneStatusModal({
                   ) : (
                     <p className="font-body text-body-sm text-on-surface-variant">
                       No active progress is stored locally yet. Click Start Game
-                      to register your Oakridge High student pass and begin
+                      to register your Eastervale Academy student pass and begin
                       tonight&apos;s escape.
                     </p>
                   )}

@@ -23,7 +23,7 @@ async function loadMap(page: Page, finished = false) {
     }));
   }, { storageKey, finished });
   await page.goto("/map", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "Oakridge High" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Eastervale Academy" })).toBeVisible();
   return errors;
 }
 

@@ -337,7 +337,7 @@ function SchoolMapContent() {
 
 export default function SchoolMapPage() {
   return <RouteGuard requireRegistration requireIntro>
-    <Suspense fallback={<div className="min-h-dvh grid place-items-center bg-surface text-on-surface">Loading Oakridge High School Map...</div>}>
+    <Suspense fallback={<div className="min-h-dvh grid place-items-center bg-surface text-on-surface">Loading Eastervale Academy map...</div>}>
       <SchoolMapContent />
     </Suspense>
   </RouteGuard>;

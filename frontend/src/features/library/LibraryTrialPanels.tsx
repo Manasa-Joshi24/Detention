@@ -100,6 +100,8 @@ export function GhostRiddles({ trials, progress, value, reduced, feedback, updat
   const riddle = trials.riddles[progress.riddle];
   const hinted = progress.hints.includes(riddle.id);
   const lastPage = progress.riddle === 2;
+  const compactQuestion = riddle.question.length > 175 ||
+    (progress.answered && riddle.question.length + riddle.explanation.length > 255);
 
   function turnPage() {
     audioService.playLibraryRustle("page");
@@ -111,14 +113,15 @@ export function GhostRiddles({ trials, progress, value, reduced, feedback, updat
     <Manuscript version={riddle.id} turning={turning} onTurned={() => submit({ type: "next-riddle" })}
       prompt={<>
         <p className={styles.inkLabel}><span>{riddle.category}</span> <span>{["I", "II", "III"][progress.riddle]}</span></p>
-        <h3 id="library-question" aria-label={riddle.question} tabIndex={-1} ref={focusRiddle}>
+        <h3 id="library-question" aria-label={riddle.question} tabIndex={-1} ref={focusRiddle}
+          data-long-question={compactQuestion}>
           <span className={styles.quillWriting} aria-hidden="true">
             {riddle.question.split(" ").map((word, index) => (
               <span key={index} style={{ animationDelay: `${index * 28}ms` }}>{word}{" "}</span>
             ))}
           </span>
         </h3>
-        {hinted && !progress.answered && <p className={styles.reason} role="status"><Feather size={14} aria-hidden="true" /> {riddle.hint}</p>}
+        {hinted && !progress.answered && <p className={`${styles.reason} ${styles.hint}`} role="status"><Feather size={14} aria-hidden="true" /> {riddle.hint}</p>}
         {progress.answered && <p className={styles.reason} role="status">{riddle.explanation}</p>}
       </>}
       response={progress.answered ? (
@@ -198,12 +201,12 @@ export function ForbiddenManuscript({ trials, slots, progress, feedback, update,
             prompt={<>
               <p className={styles.inkLabel}>The inscription</p>
               <ol className={styles.clues}>{trials.arrangement.clues.slice(0, 2).map((clue) => <li key={clue}>{clue}</li>)}</ol>
+              {feedback && <p className={styles.inkNotice} role="status">{feedback}</p>}
             </>}
             response={<>
               <ol className={styles.clues} start={3}>{trials.arrangement.clues.slice(2).map((clue) => <li key={clue}>{clue}</li>)}</ol>
-              {hinted && <p className={styles.reason} role="status">{trials.arrangement.hint}</p>}
+              {hinted && <p className={`${styles.reason} ${styles.hint}`} role="status">{trials.arrangement.hint}</p>}
               {!hinted && <div className={styles.inkControls}><HintInscription submit={submit} /></div>}
-              {feedback && <p className={styles.inkNotice} role="status">{feedback}</p>}
             </>} />
           <div className={styles.placement}>
             <p className={styles.instruction}>Drag an artefact to a slot, or select an artefact and then a slot. Select an occupied slot first to move its artefact.</p>

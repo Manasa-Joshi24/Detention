@@ -198,7 +198,7 @@
 .legend svg, .legend i { width: 12px; height: 12px; flex: none; }
 .legend i { border: 1px solid #b49cb8; border-radius: 2px; background: #695775; }
 .legend i[data-swatch="wall"] { border-top-width: 3px; background: #1b1327; }
-.penalties { display: none; }
+.penalties, .interactionControls { display: none; }
 .notice {
   position: absolute; z-index: 8; inset: auto 12px max(113px, calc(env(safe-area-inset-bottom) + 101px)); pointer-events: none;
   text-align: center; color: #ffe5b2; font: .85rem var(--font-label), sans-serif; text-shadow: 0 2px 6px #0a0514, 0 0 12px #10061a;
@@ -210,7 +210,7 @@
 .hintMessage[data-direction="down"] svg { rotate: 180deg; }
 .hintMessage[data-direction="left"] svg { rotate: 270deg; }
 .verb { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #bd9568; padding: 4px 9px; background: #150e24eb; border-radius: 9px 3px; }
-.verb kbd { border: 1px solid #ad885c; border-radius: 3px; padding: 0 4px; }
+.verb kbd, .interactionControls kbd { border: 1px solid #ad885c; border-radius: 3px; padding: 0 4px; }
 .controls {
   position: absolute; z-index: 9; inset: auto clamp(12px, 3vw, 45px) max(13px, env(safe-area-inset-bottom));
   display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; pointer-events: none;
@@ -342,19 +342,20 @@
   }
   .mapPanel { top: 80px; right: var(--hunt-edge); width: min(192px, var(--hunt-side)); }
   .legend { grid-template-columns: repeat(auto-fit, minmax(45px, 1fr)); gap: 5px; }
-  .penalties {
+  .penalties, .interactionControls {
     display: block; margin-top: 8px; padding: 8px;
     border: 1px solid #c5996569; border-radius: 10px 4px; background: #160e24ed;
     font: .72rem/1.35 var(--font-label), sans-serif;
   }
-  .penalties h2 { margin: 0 0 5px; color: #ffdb9d; font-weight: 700; }
+  :is(.penalties, .interactionControls) h2 { margin: 0 0 5px; color: #ffdb9d; font-weight: 700; }
   .penalties dl { display: grid; gap: 4px; margin: 0; }
   .penalties dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; }
   .penalties dt { display: flex; align-items: center; gap: 4px; }
   .penalties dt svg { width: 12px; height: 12px; color: #ffb0a2; }
   .penalties dd { margin: 0; color: #ffb0a2; font-weight: 700; font-variant-numeric: tabular-nums; }
   .penalties dl > div:last-child :is(dd, svg) { color: #b3ecff; }
-  .penalties p { margin: 5px 0 0; color: #cbbad4; }
+  :is(.penalties, .interactionControls) p { margin: 5px 0 0; color: #cbbad4; }
+  .interactionControls kbd { color: #ffdb9d; background: #27183e; }
   .notice {
     inset: auto auto 115px var(--hunt-edge);
     width: min(252px, var(--hunt-side));

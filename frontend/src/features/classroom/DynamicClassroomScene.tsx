@@ -494,7 +494,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
         : !solved("clock")
           ? "Read the Frozen Clock."
           : !solved("bookshelf")
-            ? "Choose the volume matching the clue."
+            ? "Choose the book from the shelf matching the clue."
             : !classroom.fragmentsAssembled
               ? "Join the two paper fragments."
               : !classroom.drawerUnlocked
@@ -561,7 +561,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
           >
             <Image
               src={classroomBackground}
-              alt="Haunted Oakridge High classroom with interactive hotspots"
+              alt="Haunted Eastervale Academy classroom with interactive hotspots"
               fill
               priority
               sizes="100vw"
@@ -671,7 +671,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
                       <div className="flex flex-col items-center justify-center px-2">
                         <BookOpen size={20} className="mb-2 text-[#77532e]" />
                         <p className="text-sm font-semibold leading-snug sm:text-lg">
-                          “The greater root reveals the book.”
+                          “The greater root reveals the book number in the shelf.”
                         </p>
                         <p className="mt-2 text-xs text-[#654b30] sm:text-sm">
                           Look to the board for the two roots.
@@ -681,7 +681,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
                       {/* Right Page */}
                       <div className="flex flex-col items-center justify-center px-2">
                         <p className="text-sm font-semibold leading-snug sm:text-lg">
-                          “The smaller root reveals its language.”
+                          “The smaller root reveals its cipher language.”
                         </p>
                         <p className="mt-2 text-xs text-[#654b30] sm:text-sm">
                           Every answer leads to the next.
@@ -956,7 +956,7 @@ function DynamicClassroomRoom({ onExit }: { onExit: (finish: () => void) => bool
                           ? "Cipher Hidden Inside"
                           : "An Ordinary Volume"
                       }`
-                    : "Choose a Volume from the Shelf"
+                    : "Choose the book from the Shelf"
                 }
                 solved={solved("bookshelf")}
                 feedback={classroom.selectedBook && !bookOpening ? null : feedback}
@@ -1341,11 +1341,11 @@ function DecoderWheel({
 
   return (
     <div
-      className="my-1 flex flex-col items-center justify-center sm:gap-2"
+      className={`${styles.decoderGroup} my-1 flex flex-col items-center justify-center sm:gap-2`}
       role="group"
       aria-label="Two-ring alphabet decoder wheel"
     >
-      <div className="relative h-[clamp(84px,16vw,184px)] w-[clamp(84px,16vw,184px)] rounded-full border-[3px] border-[#9a6f3b] bg-[#e4cfaa]/60">
+      <div className={`${styles.decoderWheel} relative rounded-full border-[3px] border-[#9a6f3b] bg-[#e4cfaa]/60`}>
         <div className="pointer-events-none absolute inset-2 rounded-full border border-[#947047]/70" />
         <div className="absolute inset-0">{ring("3.5%")}</div>
         <div

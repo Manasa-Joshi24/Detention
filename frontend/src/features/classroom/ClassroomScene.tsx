@@ -223,7 +223,7 @@ export function ClassroomScene() {
           completedLevel={1}
           roomTitle="Classroom Escaped!"
           roomBadge="Room 1 of 4 Cleared"
-          subtitle="You solved all three classroom riddles, unlocked the teacher's drawer, claimed the Classroom Key, and slipped out into Oakridge High's dark hallway."
+          subtitle="You solved all three classroom riddles, unlocked the teacher's drawer, claimed the Classroom Key, and slipped out into Eastervale Academy's dark hallway."
           pointsEarned={recordedRoomScore}
           wrongAnswersCount={classroom.wrongAnswers}
           wrongAnswerDeduction={classroom.wrongAnswers * 5}

@@ -253,6 +253,7 @@
 
 .manuscript {
   position: relative; isolation: isolate; width: min(100%, 1000px); aspect-ratio: 4 / 2.63; margin-inline: auto;
+  container-type: inline-size;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8%;
   padding: 18.9% 13% 16%; animation: unfold .58s ease-out both;
 }
@@ -274,6 +275,7 @@
 .quillWriting > span { animation: writeInk .27s ease-out backwards; }
 @keyframes writeInk { from { opacity: 0; filter: blur(2px); } }
 .reason { margin-top: 9px; color: #62341c; font-size: clamp(.92rem, 1.46vw, 1.075rem); font-weight: 600; line-height: 1.22; }
+.reason.hint { color: #482615; font-weight: 700; }
 .reason svg { display: inline; vertical-align: -.12em; }
 .riddleGhost { z-index: 1; width: min(22%, 200px); left: auto; right: 0; top: 128px; }
 .riddleForm { display: grid; gap: 6px; }
@@ -305,6 +307,7 @@
 .inkControls button:not(:disabled):hover, .pageCurl:not(:disabled):hover { color: #813700; filter: drop-shadow(0 0 5px #fff5c1); text-decoration: underline; }
 .inkControls button:focus-visible, .pageCurl:focus-visible { outline: 2px solid #783f13; outline-offset: 3px; }
 .hintInk svg { filter: drop-shadow(0 0 5px #e69232); }
+.inkControls .hintInk { color: #482615; }
 .waxSeal svg { box-sizing: content-box; padding: 6px; color: #f7c585; border: 2px solid #9c5430; border-radius: 50%;
   background: radial-gradient(circle at 39% 32%, #ad6038, #772d24 65%, #57291d); box-shadow: 1px 2px 3px #53301b67; }
 .inkNotice { color: #783719; font-size: .96rem; font-weight: 700; line-height: 1.19; }
@@ -339,9 +342,6 @@
 @keyframes emerge { 0% { opacity: 0; transform: translate(19%, -14%) scale(.66); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) scale(1); } }
 .altarBook { width: min(100%, 900px); display: block; padding: 0; aspect-ratio: 1068 / 388; }
 .altarBook .manuscriptArtwork { mask-image: radial-gradient(ellipse at 50% 46%, #000 55%, transparent 88%); }
-.altarBook .paper { position: absolute; top: 17%; width: 23%; max-height: 56%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #996136 transparent; }
-.altarBook .prompt { left: 28%; }
-.altarBook .response { right: 22%; }
 .clues { list-style: decimal outside; padding-left: 19px; font: italic 700 clamp(.94rem, 1.52vw, 1.12rem)/1.18 var(--pen); }
 .clues li { margin-block: 5px; }
 .placement { position: relative; display: grid; gap: 6px; width: min(100%, 620px); margin: 7px auto 0; }
@@ -437,10 +437,37 @@
 .sync { width: min(100%, 590px); margin: 105px auto; display: grid; gap: 13px; padding: 24px; border: 1px solid #ad895d; border-radius: 9px; background: #190e2ae8; text-align: center; }
 
 @media (min-width: 881px) {
-  .manuscript:not(.altarBook) { padding: 0; display: block; }
-  .manuscript:not(.altarBook) .paper { position: absolute; top: 25%; bottom: 28%; width: 30%; display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #996136 transparent; }
-  .manuscript:not(.altarBook) .prompt { left: 18%; }
-  .manuscript:not(.altarBook) .response { right: 17%; }
+  .manuscript { padding: 0; display: block; }
+  /* Keep the writing between the corner flourishes and above the lower page curve. */
+  .paper { position: absolute; top: 25.5%; width: 29%; }
+  .prompt { left: 20%; }
+  .response { right: 18%; }
+  .paper h3 { font-size: clamp(16px, 2.15cqi, 22px); line-height: 1.16; }
+  .paper h3[data-long-question="true"] { font-size: clamp(16px, 1.95cqi, 20px); line-height: 1.13; }
+  .inkLabel { align-items: baseline; margin-bottom: .8cqi; padding-bottom: .4cqi; font-size: 1.52cqi; }
+  .reason { margin-top: .9cqi; font-size: clamp(13px, 1.63cqi, 17px); line-height: 1.18; }
+  .reason:not(.hint) { font-size: clamp(13px, 1.52cqi, 16px); }
+  .riddleForm { gap: .35cqi; }
+  .shortAnswer { font-size: clamp(13px, 1.62cqi, 17px); line-height: 1.15; }
+  .choices { font-size: clamp(13px, 1.5cqi, 16px); line-height: 1.12; }
+  .choices label { min-height: 2.7cqi; padding-block: .17cqi; align-items: first baseline; }
+  .choices input { width: .72em; height: .72em; }
+  .shortAnswer input { min-height: 3.8cqi; }
+  .inkControls { gap: .2cqi 1.35cqi; margin-top: .35cqi; }
+  .inkControls button, .pageCurl { min-height: 44px; font-size: clamp(13px, 1.52cqi, 16px); }
+  .waxSeal svg { width: 1.05em; height: 1.05em; padding: .32em; }
+  .inkNotice { font-size: clamp(12px, 1.42cqi, 15px); line-height: 1.16; }
+  .solvedPage { min-height: 0; gap: .75cqi; }
+  .pageCurl { margin-top: 0; margin-right: 9px; }
+
+  /* The chains rise toward the outside edges, so use the inner parchment. */
+  .altarBook .paper { top: 17%; }
+  .altarBook .prompt { left: 31%; width: 18.5%; }
+  .altarBook .response { right: 26.5%; width: 19.5%; }
+  .altarBook .inkLabel { margin-bottom: .4cqi; padding-bottom: .2cqi; font-size: 1.44cqi; }
+  .altarBook .clues { padding-left: 1.15em; font-size: 1.58cqi; line-height: 1.12; }
+  .altarBook .clues li { margin-block: 0 .4cqi; }
+  .altarBook .reason, .altarBook .inkNotice { margin-top: .5cqi; font-size: 1.47cqi; line-height: 1.13; }
 }
 @media (max-width: 880px) {
   .camera img { object-position: 51% 53%; }
@@ -448,7 +475,6 @@
   .manuscriptArtwork { display: none; }
   .paper { padding: 12px; align-self: stretch; background: url("/images/library/assets/sprites/parchment.webp") center / cover; border: 1px solid #b78656; border-radius: 8px 4px; box-shadow: inset 0 0 14px #80512756; }
   .altarBook { display: grid; aspect-ratio: auto; padding: 5px; border: 3px double #b68751; border-radius: 12px; background: #38211d; }
-  .altarBook .paper { position: relative; top: auto; left: auto; right: auto; width: auto; max-height: none; overflow: visible; }
   .turningLeaf { top: 50%; left: 4%; width: 92%; height: 47%; transform-origin: center top; animation-name: leafTurnMobile; }
   .riddleGhost { top: 80px; opacity: .62; width: 105px; z-index: -1; }
 }

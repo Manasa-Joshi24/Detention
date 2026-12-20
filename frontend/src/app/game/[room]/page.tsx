@@ -34,7 +34,7 @@ function DynamicRoomContent() {
   if (!level) {
     return (
       <div className="min-h-dvh w-full bg-surface text-on-surface flex items-center justify-center p-gutter-lg font-mono text-mono-sm text-on-surface-variant">
-        Returning to Oakridge High School Map...
+        Returning to Eastervale Academy map...
       </div>
     );
   }

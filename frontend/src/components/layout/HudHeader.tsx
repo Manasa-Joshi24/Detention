@@ -47,7 +47,7 @@ export function HudHeader(props: HudHeaderProps) {
     avatarInitials,
     avatarNode,
     roomLabel = "Room 1 of 4",
-    subtitle = "Oakridge High • Midnight Map",
+    subtitle = "Eastervale Academy • Midnight Map",
     progressPercent = 0,
     scoreText = "000 / 400",
     muted = false,

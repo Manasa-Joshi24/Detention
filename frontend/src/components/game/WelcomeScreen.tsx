@@ -222,7 +222,7 @@ export function WelcomeScreen() {
           }`}
         >
           <span className="font-mono text-mono-sm tabular-nums">
-            OAKRIDGE HIGH • LOCKDOWN ACTIVE
+            EASTERVALE ACADEMY • LOCKDOWN ACTIVE
           </span>
           <span className="font-body text-body-sm">
             4 Connected Rooms • Ages 14+

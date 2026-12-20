@@ -16,7 +16,7 @@ export const MISSING_WELCOME_IMAGE_ASSET: MissingImageAsset = {
     '/images/school-exterior-midnight.png',
   ],
   purpose:
-    'Haunted Oakridge High exterior under a full midnight moon for the Welcome Screen backdrop',
+    'Haunted Eastervale Academy exterior under a full midnight moon for the Welcome Screen backdrop',
 };
 
 const SCHOOL_EXTERIOR_SVG = `
@@ -83,7 +83,7 @@ const SCHOOL_EXTERIOR_SVG = `
     fill="#0E0C1D"
   />
 
-  <!-- Oakridge High School Silhouette -->
+  <!-- Eastervale Academy Silhouette -->
   <g fill="url(#buildingFill)" stroke="#302F3D" stroke-width="1.5">
     <!-- Left & Right Wings -->
     <rect x="210" y="510" width="290" height="215"/>

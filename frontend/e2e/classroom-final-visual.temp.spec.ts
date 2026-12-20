@@ -16,7 +16,7 @@ test('final classroom viewport and fullscreen screenshot review', async ({ page 
     await page.setViewportSize(size);
     await page.goto('/game/classroom');
     await expect(page.getByRole('region', { name: 'Haunted classroom investigation' })).toBeVisible();
-    await page.locator('img[alt^="Haunted Oakridge"]').evaluate((img) => (img as HTMLImageElement).decode());
+    await page.locator('img[alt^="Haunted Eastervale Academy"]').evaluate((img) => (img as HTMLImageElement).decode());
     const dimensions = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
     expect(dimensions[0]).toBeLessThanOrEqual(size.width);
     expect(dimensions[1]).toBeLessThanOrEqual(size.height + 2);

@@ -252,7 +252,7 @@ export function LabScene() {
           completedLevel={4}
           roomTitle="SCIENCE LAB ESCAPED!"
           roomBadge="Room 4 of 4 Cleared • Security Deactivated"
-          subtitle="You aligned the laboratory mirrors, powered the target sensor, and deactivated Oakridge High's main gate lockdown."
+          subtitle="You aligned the laboratory mirrors, powered the target sensor, and deactivated Eastervale Academy's main gate lockdown."
           pointsEarned={recordedRoomScore}
           summaryStatLabel="Rotations Used"
           summaryStatValue={`${winningRotations} (Min ${LAB_MINIMUM_ROTATIONS})`}
@@ -267,7 +267,7 @@ export function LabScene() {
           totalScore={totalScore}
           progressPercent={progressPercent}
           nextRoomUnlockedLabel="Main School Gate Unlocked — Proceed to the Final Escape!"
-          rewardBadgeText="All 4 Oakridge High security seals are broken."
+          rewardBadgeText="All 4 Eastervale Academy security seals are broken."
           continueButtonLabel="Escape School"
           inspectReadOnlyLabel="Inspect Solved Lab (Read-Only)"
           isReviewMode={completedLevels.includes(4)}

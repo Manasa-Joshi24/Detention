@@ -13,7 +13,7 @@ const mapHeight = 370;
 const locations = [
   {
     name: "Start", subtitle: "Detention", x: 77, y: 209,
-    instructions: "You wake after detention, locked inside Oakridge High at midnight. Clear the Classroom, Library, Forbidden Corridor and Science Lab in order to open the Main School Gate.",
+    instructions: "You wake after detention, locked inside Eastervale Academy at midnight. Clear the Classroom, Library, Forbidden Corridor and Science Lab in order to open the Main School Gate.",
   },
   {
     name: "Classroom", subtitle: "The Teacher’s Secret", x: 242, y: 146, art: "island-classroom",

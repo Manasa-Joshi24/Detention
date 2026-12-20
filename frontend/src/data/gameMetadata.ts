@@ -44,7 +44,7 @@ export const STORY_SCENES: readonly StoryScene[] = [
     badge: 'Scene 1 • Dismissal',
     title: 'The Final Bell Rings at 4:00 PM',
     description:
-      'The school bell rings at 4 PM. Everyone leaves for the day as golden afternoon light fills the hallways, while you stay behind in Room 204 to finish your detention essay.',
+      'The bell rings at Eastervale Academy at 4 PM. Everyone leaves for the day as golden afternoon light fills the hallways, while you stay behind in Room 204 to finish your detention essay.',
     alt: 'School dismissal at 4 PM with golden afternoon light in the hallway',
     backdropKey: 'scene1',
     expectedImagePath: '/images/introduction/scene1.png',
@@ -151,7 +151,7 @@ export const ACHIEVEMENT_BANDS: readonly AchievementBand[] = [
     title: 'Midnight Legend',
     minScore: 400,
     maxScore: 400,
-    description: 'Perfected every room in Oakridge High without a single penalty.',
+    description: 'Perfected every room in Eastervale Academy without a single penalty.',
   },
   {
     id: 'master-escape-artist',
@@ -208,7 +208,7 @@ export const MILESTONE_DESTINATIONS: Record<
     ready: true,
     availableInMilestone: 'Milestone 2.2',
     title: 'Player Registration',
-    message: 'Register your Oakridge High student pass to begin your escape.',
+    message: 'Register your Eastervale Academy student pass to begin your escape.',
   },
   continue: {
     destination: 'continue',
@@ -217,7 +217,7 @@ export const MILESTONE_DESTINATIONS: Record<
     availableInMilestone: 'Milestone 2.2',
     title: 'No Saved Session Yet',
     message:
-      'No active progress is stored locally yet. Start a new adventure to register your student pass and unlock Oakridge High.',
+      'No active progress is stored locally yet. Start a new adventure to register your student pass and unlock Eastervale Academy.',
   },
   leaderboard: {
     destination: 'leaderboard',

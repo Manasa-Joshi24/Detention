@@ -143,6 +143,11 @@ export function HuntMiniMap({ maze, state }: { maze: HuntMaze; state: HuntState 
         </dl>
         <p>Broken glass makes noise.</p>
       </section>
+      <section className={styles.interactionControls} aria-label="Interaction Controls">
+        <h2>Interaction Controls</h2>
+        <p>Press <kbd>E</kbd> to collect the key.</p>
+        <p>Press <kbd>E</kbd> at the exit door to escape after collecting the key.</p>
+      </section>
     </aside>
   );
 }

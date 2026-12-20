@@ -146,7 +146,7 @@ export default function RegisterPage() {
 
       <main className={styles.main}>
         <div className={styles.heading}>
-          <h1 className="font-display">Oakridge High</h1>
+          <h1 className="font-display">Eastervale Academy</h1>
           <p>Student Identity Card</p>
           <span>Register your student pass to begin tonight’s escape.</span>
         </div>

@@ -31,7 +31,7 @@ export const CLASSROOM_INTRO_CHALK =
 export const CLASSROOM_EQUATION = 'x² − 8x + 15 = 0';
 
 export const CLASSROOM_NOTEBOOK_INSTRUCTION =
-  'The greater root reveals the book. The smaller root reveals its language.';
+  'The greater root reveals the book in the self. The smaller root reveals its cipher language.';
 
 export const CLASSROOM_BOOK_INSTRUCTION = 'Move backwards by the smaller root.';
 
@@ -101,7 +101,7 @@ export const CLASSROOM_BOOKS: readonly ClassroomBookDefinition[] = [
   },
   {
     number: 2,
-    title: 'Oakridge Annals',
+    title: 'Eastervale Academy Annals',
     flavor: 'A history of the school. The last page is torn out.',
     isCipherBook: false,
   },

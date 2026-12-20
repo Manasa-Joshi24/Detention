@@ -214,7 +214,7 @@ export default function LeaderboardPage() {
           <h1>THE MIDNIGHT HALL OF FAME</h1>
           <LaurelBranch className={styles.titleLaurel} mirrored />
         </div>
-        <p className={styles.subtitle}>Oakridge High Escape Rankings</p>
+        <p className={styles.subtitle}>Eastervale Academy Escape Rankings</p>
       </header>
 
       <div className={styles.periodTabs} role="tablist" aria-label="Ranking period">

@@ -137,7 +137,7 @@ export function RouteGuard({
           aria-live="polite"
           className="rounded-xl bg-surface-container/85 border border-outline-variant px-gutter-xl py-gutter-lg font-mono text-mono-sm text-on-surface-variant"
         >
-          Loading Oakridge High session...
+          Loading Eastervale Academy session...
         </div>
       </div>
     );

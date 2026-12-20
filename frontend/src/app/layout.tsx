@@ -42,7 +42,7 @@ const spaceMono = Space_Mono({
 export const metadata: Metadata = {
   title: "DETENTION — The Midnight Escape",
   description:
-    "Four rooms. One escape. No turning back. A story-driven haunted-school escape adventure inside Oakridge High at midnight.",
+    "Four rooms. One escape. No turning back. A story-driven haunted-school escape adventure inside Eastervale Academy at midnight.",
 };
 
 export const viewport: Viewport = {

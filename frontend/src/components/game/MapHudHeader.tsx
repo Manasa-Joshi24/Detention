@@ -47,7 +47,7 @@ export function MapHudHeader({
       <div className={styles.profile}>
         <span className={styles.avatar}>{avatar}</span>
         <div><strong>{name}</strong><span className={styles.roomChip}>Room {room} of 4</span>
-          <small>Oakridge High · Midnight Map</small></div>
+          <small>Eastervale Academy · Midnight Map</small></div>
       </div>
       <button className={styles.hudButton} data-home type="button" onClick={onHome} aria-label="Return to Home">
         <Home size={17} /><span>Home</span>

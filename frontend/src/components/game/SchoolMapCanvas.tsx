@@ -190,7 +190,7 @@ export function SchoolMapCanvas({
       <header className={styles.mapTitle}>
         <span className={styles.schoolCrest} aria-hidden="true"><Shield size={40} strokeWidth={1} /><b>OH</b></span>
         <div>
-          <h1 id="map-heading" className="font-display">Oakridge High</h1>
+          <h1 id="map-heading" className="font-display">Eastervale Academy</h1>
           <p>The Midnight Map</p>
         </div>
       </header>

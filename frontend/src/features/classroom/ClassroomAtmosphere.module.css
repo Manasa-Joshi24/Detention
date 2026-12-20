@@ -489,6 +489,7 @@
 }
 .bookSpread {
   position: relative;
+  container-type: inline-size;
   width: min(94vw, 84dvh, 980px);
   aspect-ratio: 958 / 750;
   transform-style: preserve-3d;
@@ -569,6 +570,42 @@
   width: 100%;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px;
+}
+.decoderWheel {
+  width: clamp(84px, 16vw, 184px);
+  aspect-ratio: 1;
+}
+
+@media (min-width: 769px) {
+  .bookLeftPage {
+    top: 8%;
+    left: 10%;
+    width: 35%;
+    height: 65%;
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .bookPageEyebrow { margin-bottom: 1cqi; font-size: 1.65cqi; }
+  .bookLeftPage h3 { margin-bottom: 1cqi; font-size: 3cqi; }
+  .bookCipherText { margin: 0 0 1.5cqi; font-size: 3.9cqi; }
+  .bookPageInstruction { font-size: 2.15cqi; line-height: 1.25; }
+  .bookPreview { margin-top: 1.6cqi; font-size: 1.95cqi; }
+  .bookPreview strong { margin-top: .4cqi; font-size: 2.8cqi; }
+  .bookLeftPage .pageNote { margin-top: 1cqi; font-size: 2.2cqi; line-height: 1.16; }
+  .bookRightPage {
+    top: 11%;
+    left: 54%;
+    width: 35%;
+    height: 62%;
+    justify-content: flex-start;
+    gap: .6cqi;
+    padding: 0;
+  }
+  .bookRightPage .decoderGroup { margin: 0; gap: 0; }
+  .decoderWheel { width: min(28cqi, 184px); }
+  .bookAnswerForm { gap: .45cqi; }
+  .bookAnswerForm .writtenInput { height: 4.8cqi; font-size: 2.4cqi; }
+  .bookAnswerForm .writtenAction { font-size: clamp(11px, 2.2cqi, 15px); }
 }
 .inkWriting,
 .chalkWriting {
